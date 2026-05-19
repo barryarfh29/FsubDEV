@@ -1640,7 +1640,6 @@
               <button type="button" data-template="success">Link Berhasil</button>
               <button type="button" data-template="media-caption">Caption Media</button>
               <button type="button" data-template="protection">Proteksi & Admin</button>
-              <button type="button" data-template="performance">Performa Bot</button>
             </div>
 
             <div>
@@ -1776,12 +1775,6 @@ button: Support | https://t.me/support</div>
                 </div>
 
 
-                <label for="maintenanceMessage" style="margin-top:12px">Pesan Maintenance</label>
-                <textarea id="maintenanceMessage" placeholder="⚠️ Bot sedang maintenance.
-
-Silakan coba lagi beberapa saat lagi."></textarea>
-                <div class="example">Support button: tambahkan baris <code>button: Judul | https://link</code>. Tombol otomatis maksimal 2 per baris.</div>
-
                 <label for="contentAdmins" style="margin-top:12px">Admin Konten Legacy / Semua Izin</label>
                 <textarea id="contentAdmins" placeholder="Satu ID per baris:
 123456789
@@ -1798,121 +1791,10 @@ ID di sini bisa akses /get TXT dan /bcast."></textarea>
                 <div class="example">Agar tidak menumpuk, izin /get TXT dan Broadcast /bcast digabung dalam satu daftar. Owner selalu punya semua izin.</div>
               </div>
 
-              <div class="template-panel" id="tpl-performance">
-                <label>Pengaturan Performa Bot</label>
-                <div class="notice">Setting ini disimpan per bot di database, jadi ENV EasyPanel tidak perlu panjang. Rekomendasi cepat: Fast Join ON, Cache Permanen ON, Recheck 0 detik, Preview Link OFF.</div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Mode /start Cepat</strong>
-                    <p>Jika aktif, /start link FSub tidak mengecek join terus-menerus sebelum perlu.</p>
-                  </div>
-                  <div id="fastJoinToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Smart Fast Check</strong>
-                    <p>Saat pertama kali akses, bot cek paralel dengan timeout pendek agar user yang sudah join bisa langsung dapat konten.</p>
-                  </div>
-                  <div id="smartJoinToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Cache Join Permanen</strong>
-                    <p>User yang sudah valid disimpan di MongoDB. Kalau daftar Force Sub berubah, user otomatis diminta validasi ulang.</p>
-                  </div>
-                  <div id="permanentJoinToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Matikan Link Preview</strong>
-                    <p>Mencegah kartu preview website muncul pada /start, join, help, dan pesan custom.</p>
-                  </div>
-                  <div id="disablePreviewToggle" class="toggle"></div>
-                </div>
-
-                <div class="setup-divider"></div>
-                <label>Pengaturan Generate Cepat</label>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Mode Generate Cepat</strong>
-                    <p>Master ON/OFF untuk optimasi generate media/text to link.</p>
-                  </div>
-                  <div id="generateFastToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Balas Link Dulu, Copy Storage Background</strong>
-                    <p>Link langsung dibalas ke admin, proses copy ke Channel Database berjalan di belakang.</p>
-                  </div>
-                  <div id="instantLinkToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Skip Validasi Storage Tiap Upload</strong>
-                    <p>Tidak mengecek izin Channel Database ke Telegram setiap upload. Tetap wajib sudah punya database valid.</p>
-                  </div>
-                  <div id="skipStorageValidationToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Cache Username Bot</strong>
-                    <p>Pakai username bot yang tersimpan agar tidak perlu getMe saat generate.</p>
-                  </div>
-                  <div id="cacheUsernameToggle" class="toggle"></div>
-                </div>
-
-                <div class="toggle-row">
-                  <div>
-                    <strong>Generate Banyak Link via /get</strong>
-                    <p>Mengaktifkan command /get untuk membuat file TXT berisi link dari Channel Database.</p>
-                  </div>
-                  <div id="getLinksToggle" class="toggle"></div>
-                </div>
-
-                <div class="grid" style="margin-top:10px">
-                  <div class="card half" style="margin-bottom:0;box-shadow:none">
-                    <label for="joinRecheckInterval">Recheck Join DB (detik)</label>
-                    <input id="joinRecheckInterval" type="number" min="0" max="2592000" step="1" placeholder="0" />
-                    <div class="notice">0 = paling cepat, tidak recheck selama daftar Force Sub tidak berubah. Contoh 86400 = recheck 1 hari sekali.</div>
-                  </div>
-
-                  <div class="card half" style="margin-bottom:0;box-shadow:none">
-                    <label for="joinVerifyCacheTtl">Cache Join RAM (detik)</label>
-                    <input id="joinVerifyCacheTtl" type="number" min="0" max="2592000" step="1" placeholder="86400" />
-                    <div class="notice">Cache RAM agar akses berulang lebih ringan. Aman diset 86400 untuk 1 hari.</div>
-                  </div>
-
-                  <div class="card half" style="margin-bottom:0;box-shadow:none">
-                    <label for="joinCheckTimeout">Timeout Cek Join (detik)</label>
-                    <input id="joinCheckTimeout" type="number" min="0.5" max="10" step="0.1" placeholder="2.0" />
-                    <div class="notice">Makin kecil makin cepat, tapi koneksi lambat bisa dianggap belum join. Rekomendasi 2.0.</div>
-                  </div>
-
-                  <div class="card half" style="margin-bottom:0;box-shadow:none">
-                    <label for="itemCacheTtl">Cache Data Konten (detik)</label>
-                    <input id="itemCacheTtl" type="number" min="5" max="86400" step="1" placeholder="300" />
-                    <div class="notice">Menyimpan data kode/link sementara agar MongoDB tidak sering dibaca. Rekomendasi 300.</div>
-                  </div>
-
-                  <div class="card half" style="margin-bottom:0;box-shadow:none">
-                    <label for="botDocCacheTtl">Cache Setting Bot (detik)</label>
-                    <input id="botDocCacheTtl" type="number" min="5" max="3600" step="1" placeholder="60" />
-                    <div class="notice">Setting dari web bisa butuh waktu sesuai TTL untuk terbaca bot. Rekomendasi 60.</div>
-                  </div>
-                </div>
-              </div>
 
               <div class="preset-box">
                 <h2 style="font-size:14px;margin-bottom:4px">Global Template Preset</h2>
-                <p>Preset hanya mengisi template/caption/pesan maintenance ke form. Klik Simpan Template & Proteksi untuk menyimpan ke bot.</p>
+                <p>Preset hanya mengisi template dan caption ke form. Klik Simpan Template & Proteksi untuk menyimpan ke bot.</p>
                 <div class="preset-row">
                   <div>
                     <label for="templatePresetSelect">Pilih Preset</label>
@@ -2421,12 +2303,13 @@ Backend/API: https://apifsub.site</div>
         const status = bot.is_running ? "RUNNING" : "STOPPED";
         const pill = bot.is_running ? "run" : "stop";
         const name = botDisplayName(bot);
+        const maintenancePill = bot.maintenance_mode ? `<span class="pill warn">MAINTENANCE</span>` : "";
         return `<div class="bot-card ${active}" onclick="selectBot('${esc(bot.id)}')">
           <div>
             <div class="bot-name">${esc(name)}</div>
             <div class="bot-meta">${esc(bot.owner_label || "Owner")} ${bot.owner_masked ? `· ${esc(bot.owner_masked)}` : ""}</div>
           </div>
-          <span class="pill ${pill}">${status}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${maintenancePill}<span class="pill ${pill}">${status}</span></div>
         </div>`;
       }).join("");
     }
@@ -2585,7 +2468,6 @@ Backend/API: https://apifsub.site</div>
       $("protectToggle").classList.toggle("on", Boolean(bot.protect_content));
       // Selalu aktif: keamanan rantai bot luar tidak bisa dimatikan dari website.
       $("antiToggle").classList.add("on");
-      $("maintenanceMessage").value = bot.maintenance_message || DEFAULT_TEMPLATES.maintenanceMessage || "";
       $("contentAdmins").value = (bot.content_admin_ids || []).join("\n");
       $("uploadAdmins").value = (bot.upload_admin_ids || []).join("\n");
       const getBroadcastIds = uniqueIds([...(bot.get_admin_ids || []), ...(bot.broadcast_admin_ids || [])]);
@@ -2599,7 +2481,6 @@ Backend/API: https://apifsub.site</div>
       $("invalidCodeMessage").value = customTexts.invalid_code_message || "";
       $("linkCreatedMessage").value = customTexts.link_created_message || "";
       $("mediaCaptionTemplate").value = bot.media_caption_template || "";
-      applyPerformanceToForm(bot);
       renderStorageChannel(bot);
       renderRequiredChannels(bot);
     }
@@ -2916,15 +2797,12 @@ Backend/API: https://apifsub.site</div>
         const data = await api(`/api/bots/${bot.id}/settings`, {method:"POST", body:JSON.stringify({
           protect_content:$("protectToggle").classList.contains("on"),
           anti_external_telegram_links:true,
-          maintenance_mode:Boolean(bot.maintenance_mode),
-          maintenance_message:$("maintenanceMessage").value.trim(),
           content_admin_ids:contentAdminIds,
           upload_admin_ids:uploadAdminIds,
           get_admin_ids:getBroadcastAdminIds,
           broadcast_admin_ids:getBroadcastAdminIds,
           custom_texts:customTexts,
-          media_caption_template:$("mediaCaptionTemplate").value.trim(),
-          performance_settings:currentPerformancePayload()
+          media_caption_template:$("mediaCaptionTemplate").value.trim()
         })});
         showMsg("settingsMsg", data.message || "Pengaturan disimpan.", "ok");
         await loadDashboard();
@@ -3349,8 +3227,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           invalid_code_message:$("invalidCodeMessage").value.trim(),
           link_created_message:$("linkCreatedMessage").value.trim()
         },
-        media_caption_template:$("mediaCaptionTemplate").value.trim(),
-        maintenance_message:$("maintenanceMessage").value.trim()
+        media_caption_template:$("mediaCaptionTemplate").value.trim()
       };
     }
 
@@ -3364,7 +3241,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       $("invalidCodeMessage").value = texts.invalid_code_message || "";
       $("linkCreatedMessage").value = texts.link_created_message || "";
       $("mediaCaptionTemplate").value = settings.media_caption_template || "";
-      $("maintenanceMessage").value = settings.maintenance_message || DEFAULT_TEMPLATES.maintenanceMessage || "";
     }
 
     async function refreshTemplatePresets(){
