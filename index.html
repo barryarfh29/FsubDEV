@@ -1983,6 +1983,7 @@ Backend/API: https://apifsub.site</div>
       selectedBotId: localStorage.getItem(SELECTED_KEY) || "",
       templateSelectedBotId: localStorage.getItem(TEMPLATE_SELECTED_KEY) || "",
       templateReady: false,
+      templatePickerOpen: false,
       storageEditorOpen: false,
       actionChecks: JSON.parse(sessionStorage.getItem("fsub_action_checks") || "{}"),
       templatePresets: []
@@ -2342,18 +2343,21 @@ Backend/API: https://apifsub.site</div>
       const empty = $("botEmptyTemplate");
       if(!choose || !settings) return;
 
+      const activePage = document.querySelector(".page.active")?.id || "";
       const bot = templateBot();
-      if(bot && !state.templateSelectedBotId){
+
+      // Mode normal: halaman Setup langsung memakai bot terpilih.
+      // Mode ganti bot: tampilkan pencarian sampai user memilih bot baru.
+      if(activePage === "page-template" && !state.templatePickerOpen && bot){
         state.templateSelectedBotId = bot.id;
+        state.templateReady = true;
         localStorage.setItem(TEMPLATE_SELECTED_KEY, bot.id);
       }
-      const ready = Boolean(bot && (state.templateReady || state.templateSelectedBotId || state.selectedBotId));
-      if(ready) state.templateReady = true;
+
+      const ready = Boolean(bot && state.templateReady && state.templateSelectedBotId && !state.templatePickerOpen);
       choose.classList.toggle("hidden", ready);
       settings.classList.toggle("hidden", !ready);
 
-      // Setelah bot dipilih, area search di bawah header disembunyikan.
-      // Ganti bot lewat tombol kecil "Ganti" di badge header agar tampilan setting bersih.
       [picker, hint, live, empty].forEach(el => el && el.classList.toggle("hidden", ready));
       if(ready && input){
         input.value = "";
@@ -2564,6 +2568,7 @@ Backend/API: https://apifsub.site</div>
       state.selectedBotId = id;
       state.templateSelectedBotId = id;
       state.templateReady = true;
+      state.templatePickerOpen = false;
       localStorage.setItem(SELECTED_KEY, id);
       localStorage.setItem(TEMPLATE_SELECTED_KEY, id);
 
@@ -3222,6 +3227,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             document.querySelectorAll("[data-setup-page]").forEach(b => b.classList.toggle("active", b.dataset.setupPage === page));
           }
           if(page === "template"){
+            state.templatePickerOpen = false;
             const input = $("botSearchTemplate");
             if(input) input.value = "";
             // Kalau sebelumnya sudah pernah pilih bot Template, buka lagi langsung tampilkan data tersimpan.
@@ -3252,6 +3258,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           $("pageDesc").textContent = pageMeta[page][1];
           document.querySelectorAll("[data-setup-page]").forEach(b => b.classList.toggle("active", b.dataset.setupPage === page));
           if(page === "template"){
+            state.templatePickerOpen = false;
             const input = $("botSearchTemplate");
             if(input) input.value = "";
             // Tab Template mengingat bot terakhir yang dipilih dan langsung render setting yang tersimpan.
@@ -3274,14 +3281,18 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       if(topChangeBotBtn){
         topChangeBotBtn.addEventListener("click", () => {
           state.templateReady = false;
+          state.templatePickerOpen = true;
+          state.templateSelectedBotId = "";
+          localStorage.removeItem(TEMPLATE_SELECTED_KEY);
           renderTemplateGate();
-          renderSelectedInfo(templateBot());
+          renderSelectedInfo(null);
           setTimeout(() => $("botSearchTemplate")?.focus(), 50);
         });
       }
 
       function goBackToChannel(){
         state.templateReady = false;
+        state.templatePickerOpen = false;
         const page = "channel";
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         document.querySelector('.nav-btn[data-page="channel"]')?.classList.add("active");
