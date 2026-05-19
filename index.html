@@ -1988,6 +1988,21 @@ Backend/API: https://apifsub.site</div>
       templatePresets: []
     };
 
+
+
+    const DEFAULT_PERFORMANCE = {
+      fast_join_prompt: true,
+      smart_fast_join_check: true,
+      permanent_join_cache: true,
+      join_recheck_on_delivery: false,
+      join_recheck_interval: 0,
+      join_verify_cache_ttl: 86400,
+      item_cache_ttl: 300,
+      bot_doc_cache_ttl: 60,
+      join_check_timeout: 2.0,
+      disable_link_preview: true
+    };
+
     const DEFAULT_TEMPLATES = {
       startMessage: "Silakan Join Ke Channel & Group Terlebih Dulu\n\n🔴 <a href=\"https://t.me/channelkamu\"><b><i>JOIN VVIP TERUPDATE DISINI</i></b></a>",
       helpMessage: "ℹ️ Bantuan\n\nGunakan link FSub yang sudah dibagikan.\nJika belum bisa membuka konten, pastikan kamu sudah join channel wajib.\n\nJika masih bermasalah, minta link baru ke admin.",
