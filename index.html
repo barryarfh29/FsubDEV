@@ -2002,7 +2002,12 @@ Backend/API: https://apifsub.site</div>
 
     function headers(){ return { "Content-Type":"application/json", Authorization:`Bearer ${state.token}` }; }
     function selectedBot(){ return state.bots.find(b => b.id === state.selectedBotId) || state.bots[0] || null; }
-    function templateBot(){ return state.bots.find(b => b.id === state.templateSelectedBotId) || null; }
+    function templateBot(){
+      return state.bots.find(b => b.id === state.templateSelectedBotId)
+        || state.bots.find(b => b.id === state.selectedBotId)
+        || state.bots[0]
+        || null;
+    }
     function esc(v){ return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
 
     function saveActionChecks(){
@@ -2323,7 +2328,12 @@ Backend/API: https://apifsub.site</div>
       if(!choose || !settings) return;
 
       const bot = templateBot();
-      const ready = Boolean(state.templateReady && state.templateSelectedBotId && bot);
+      if(bot && !state.templateSelectedBotId){
+        state.templateSelectedBotId = bot.id;
+        localStorage.setItem(TEMPLATE_SELECTED_KEY, bot.id);
+      }
+      const ready = Boolean(bot && (state.templateReady || state.templateSelectedBotId || state.selectedBotId));
+      if(ready) state.templateReady = true;
       choose.classList.toggle("hidden", ready);
       settings.classList.toggle("hidden", !ready);
 
@@ -2486,10 +2496,7 @@ Backend/API: https://apifsub.site</div>
 
     function selectBotFromSearch(id, searchId){
       if(searchId === "botSearchTemplate"){
-        state.templateReady = true;
-        state.templateSelectedBotId = id;
-        localStorage.setItem(TEMPLATE_SELECTED_KEY, id);
-        render();
+        openTemplateConfigForBot(id);
       }else{
         selectBot(id);
       }
@@ -2530,16 +2537,14 @@ Backend/API: https://apifsub.site</div>
       const id = $(selectId).value;
       if(!id) return;
       if(selectId === "botSelectTemplate"){
-        state.templateReady = true;
-        state.templateSelectedBotId = id;
-        localStorage.setItem(TEMPLATE_SELECTED_KEY, id);
-        render();
+        openTemplateConfigForBot(id);
       }else{
         selectBot(id);
       }
     }
 
     function openTemplateConfigForBot(id){
+      if(!id) return;
       state.storageEditorOpen = false;
       state.selectedBotId = id;
       state.templateSelectedBotId = id;
@@ -2564,12 +2569,10 @@ Backend/API: https://apifsub.site</div>
       const activePage = document.querySelector(".page.active")?.id || "";
       const pageTitle = String($("pageTitle")?.textContent || "").trim().toLowerCase();
       const isSetupContext = activePage === "page-template" || activePage === "page-channel" || pageTitle === "setup";
-
       if(isSetupContext){
         openTemplateConfigForBot(id);
         return;
       }
-
       state.storageEditorOpen = false;
       state.selectedBotId = id;
       localStorage.setItem(SELECTED_KEY, id);
@@ -3208,7 +3211,16 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             if(input) input.value = "";
             // Kalau sebelumnya sudah pernah pilih bot Template, buka lagi langsung tampilkan data tersimpan.
             // Data tetap diambil dari dashboard/backend, jadi textarea tidak kosong jika template sudah diset.
-            state.templateReady = Boolean(state.templateSelectedBotId && templateBot());
+            {
+              const bot = templateBot();
+              if(bot){
+                state.templateSelectedBotId = bot.id;
+                localStorage.setItem(TEMPLATE_SELECTED_KEY, bot.id);
+                state.templateReady = true;
+              }else{
+                state.templateReady = false;
+              }
+            }
           }
           render();
         });
@@ -3228,7 +3240,16 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             const input = $("botSearchTemplate");
             if(input) input.value = "";
             // Tab Template mengingat bot terakhir yang dipilih dan langsung render setting yang tersimpan.
-            state.templateReady = Boolean(state.templateSelectedBotId && templateBot());
+            {
+              const bot = templateBot();
+              if(bot){
+                state.templateSelectedBotId = bot.id;
+                localStorage.setItem(TEMPLATE_SELECTED_KEY, bot.id);
+                state.templateReady = true;
+              }else{
+                state.templateReady = false;
+              }
+            }
           }
           render();
         });
@@ -3306,7 +3327,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     $("cloneSettingsBtn").addEventListener("click", cloneBotSettings);
     $("saveDefaultOwnerBtn").addEventListener("click", saveDefaultOwner);
 
-    window.openTemplateConfigForBot = openTemplateConfigForBot;
     window.selectBot = selectBot;
     window.syncSelectBot = syncSelectBot;
     window.selectBotFromSearch = selectBotFromSearch;
