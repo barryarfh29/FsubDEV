@@ -1500,13 +1500,14 @@
         <div class="brand-logo">VIP</div>
         <div>
           <div class="brand-title">FSub Panel</div>
-          <div class="brand-sub">Bot • Setup • Backup</div>
+          <div class="brand-sub">Bot • Setup • Global</div>
         </div>
       </div>
 
       <nav class="nav">
         <button class="nav-btn active" data-page="bot" type="button"><span class="nav-icon"></span> Bot</button>
         <button class="nav-btn" data-page="template" type="button"><span class="nav-icon"></span> Setup</button>
+        <button class="nav-btn" data-page="global" type="button"><span class="nav-icon"></span> Global</button>
         <button class="nav-btn" data-page="backup" type="button"><span class="nav-icon"></span> Backup</button>
         <button class="nav-btn" data-page="setting" type="button"><span class="nav-icon"></span> Setting</button>
       </nav>
@@ -1934,6 +1935,86 @@ ID di sini bisa akses /get TXT dan /bcast."></textarea>
         </div>
       </section>
 
+      <section class="page" id="page-global">
+        <div class="grid">
+          <div class="card">
+            <h2>Global Server</h2>
+            <p>Setting default untuk semua bot. Ini menggantikan ENV panjang di EasyPanel/VPS. Default dibuat cepat dan bersih.</p>
+            <label class="switch-row"><input id="globalApplyAllBots" type="checkbox" checked /><span>Terapkan juga ke semua bot yang sudah ada</span></label>
+            <div class="notice">Kalau dicentang, pengaturan performa/generate di bawah akan disalin ke semua bot. Jadi tidak perlu setting satu-satu di config bot.</div>
+          </div>
+
+          <div class="card half">
+            <h2>Log & Webhook</h2>
+            <div class="toggle-row"><div><strong>Log hanya error</strong><p>EasyPanel/VPS tidak penuh oleh log /start, generate, dan storage background.</p></div><div id="globalLogOnlyErrors" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Drop pending webhook saat restart</strong><p>Bot tidak memproses update lama yang menumpuk setelah deploy.</p></div><div id="globalDropPending" class="toggle on"></div></div>
+          </div>
+
+          <div class="card half">
+            <h2>Storage & Generate</h2>
+            <div class="toggle-row"><div><strong>Wajib Database sebelum generate</strong><p>Link baru hanya dibuat kalau Channel Database sudah diset/valid.</p></div><div id="globalRequireStorage" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Cek admin Database sebelum generate</strong><p>Aman, tapi bisa dimatikan kalau pakai mode pending/skip validasi.</p></div><div id="globalCheckStorageMember" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Mode Generate Cepat</strong><p>Semua optimasi generate aktif sebagai default.</p></div><div id="globalGenerateFast" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Balas link dulu</strong><p>Media dicopy ke Channel Database di background.</p></div><div id="globalInstantLink" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Skip validasi storage tiap upload</strong><p>Lebih cepat karena tidak cek admin/storage di setiap upload.</p></div><div id="globalSkipStorageValidation" class="toggle on"></div></div>
+          </div>
+
+          <div class="card half">
+            <h2>Performa /start & Join</h2>
+            <div class="toggle-row"><div><strong>Fast /start</strong><p>/start KODE langsung masuk flow tanpa cek Telegram berulang.</p></div><div id="globalFastJoin" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Smart fast check</strong><p>Gunakan cache dan cek seperlunya.</p></div><div id="globalSmartJoin" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Cache join permanen</strong><p>User yang sudah valid disimpan di MongoDB.</p></div><div id="globalPermanentJoin" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Matikan preview link</strong><p>Pesan /start/template tidak menampilkan kartu preview website.</p></div><div id="globalDisablePreview" class="toggle on"></div></div>
+            <label for="globalJoinRecheckInterval">Recheck Join DB (detik)</label>
+            <input id="globalJoinRecheckInterval" type="number" min="0" max="2592000" step="1" />
+            <label for="globalJoinVerifyCacheTtl">Cache Join RAM (detik)</label>
+            <input id="globalJoinVerifyCacheTtl" type="number" min="0" max="2592000" step="1" />
+            <label for="globalJoinCheckTimeout">Timeout Cek Join (detik)</label>
+            <input id="globalJoinCheckTimeout" type="number" min="0.5" max="10" step="0.1" />
+          </div>
+
+          <div class="card half">
+            <h2>Cache, Import, /get</h2>
+            <div class="toggle-row"><div><strong>Direct Channel Import</strong><p>Media yang dikirim ke Channel Database bisa diklaim via /get.</p></div><div id="globalDirectImport" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Command /get</strong><p>Admin bisa mengambil link massal dari Channel Database.</p></div><div id="globalGetLinksCommand" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Reset setelah /get</strong><p>Link yang sudah diexport tidak dikirim lagi di /get berikutnya.</p></div><div id="globalGetResetAfterSend" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Cache username bot</strong><p>Kurangi lookup username bot saat generate.</p></div><div id="globalCacheUsername" class="toggle on"></div></div>
+            <label for="globalItemCacheTtl">Cache Data Konten (detik)</label>
+            <input id="globalItemCacheTtl" type="number" min="5" max="86400" step="1" />
+            <label for="globalBotDocCacheTtl">Cache Setting Bot (detik)</label>
+            <input id="globalBotDocCacheTtl" type="number" min="5" max="3600" step="1" />
+            <label for="globalClaimBatchLimit">Limit Claim /get</label>
+            <input id="globalClaimBatchLimit" type="number" min="1" max="10000" step="1" />
+            <label for="globalStorageIgnoreTtl">Storage Ignore TTL (detik)</label>
+            <input id="globalStorageIgnoreTtl" type="number" min="0" max="86400" step="1" />
+          </div>
+
+          <div class="card half">
+            <h2>Caption Media</h2>
+            <div class="toggle-row"><div><strong>Custom caption aktif</strong><p>Gunakan template caption media dari bot.</p></div><div id="globalCustomCaption" class="toggle on"></div></div>
+            <div class="toggle-row"><div><strong>Override caption asli</strong><p>Caption asli media diganti oleh template panel.</p></div><div id="globalCustomCaptionOverride" class="toggle"></div></div>
+          </div>
+
+          <div class="card half">
+            <h2>Broadcast</h2>
+            <div class="toggle-row"><div><strong>Command Broadcast</strong><p>Aktifkan command broadcast admin.</p></div><div id="globalBcastCommand" class="toggle on"></div></div>
+            <label for="globalBcastDelay">Delay Broadcast (detik)</label>
+            <input id="globalBcastDelay" type="number" min="0" max="10" step="0.01" />
+            <label for="globalBcastBatchLimit">Limit Broadcast (0 = semua)</label>
+            <input id="globalBcastBatchLimit" type="number" min="0" max="1000000" step="1" />
+            <label for="globalBcastProgressEvery">Progress setiap N user</label>
+            <input id="globalBcastProgressEvery" type="number" min="0" max="10000" step="1" />
+            <label for="globalBcastProgressMinSeconds">Minimal jeda progress (detik)</label>
+            <input id="globalBcastProgressMinSeconds" type="number" min="0" max="60" step="0.1" />
+          </div>
+
+          <div class="card">
+            <button id="saveGlobalRuntimeBtn" type="button">Simpan Global Server</button>
+            <div id="globalRuntimeMsg" class="notice hidden"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="page" id="page-backup">
         <div class="grid">
           <div class="card half">
@@ -2028,6 +2109,7 @@ Backend/API: https://apifsub.site</div>
       templateReady: false,
       templatePickerOpen: false,
       storageEditorOpen: false,
+      globalRuntime: {...DEFAULT_GLOBAL_RUNTIME},
       actionChecks: JSON.parse(sessionStorage.getItem("fsub_action_checks") || "{}"),
       templatePresets: []
     };
@@ -2050,6 +2132,39 @@ Backend/API: https://apifsub.site</div>
       skip_storage_validation_each_upload: true,
       cache_bot_username: true,
       get_links_command: true
+    };
+
+    const DEFAULT_GLOBAL_RUNTIME = {
+      log_only_errors: true,
+      webhook_drop_pending_updates: true,
+      require_storage_for_generate: true,
+      check_storage_member_before_generate: true,
+      direct_channel_import: true,
+      get_links_command: true,
+      get_reset_after_send: true,
+      direct_channel_claim_batch_limit: 1000,
+      storage_ignore_ttl: 300,
+      custom_media_caption: true,
+      custom_media_caption_override: false,
+      bcast_command: true,
+      bcast_delay_seconds: 0.04,
+      bcast_batch_limit: 0,
+      bcast_progress_every: 25,
+      bcast_progress_min_seconds: 3,
+      fast_join_prompt: true,
+      smart_fast_join_check: true,
+      permanent_join_cache: true,
+      join_recheck_on_delivery: false,
+      join_recheck_interval: 0,
+      join_verify_cache_ttl: 86400,
+      item_cache_ttl: 300,
+      bot_doc_cache_ttl: 60,
+      join_check_timeout: 2.0,
+      disable_link_preview: true,
+      generate_fast_mode: true,
+      instant_link_response: true,
+      skip_storage_validation_each_upload: true,
+      cache_bot_username: true
     };
 
     const DEFAULT_TEMPLATES = {
@@ -2212,14 +2327,16 @@ Backend/API: https://apifsub.site</div>
     }
 
     async function loadDashboard(){
-      const [data, presetData] = await Promise.all([
+      const [data, presetData, globalData] = await Promise.all([
         api("/api/dashboard"),
-        api("/api/template-presets").catch(() => ({presets:[]}))
+        api("/api/template-presets").catch(() => ({presets:[]})),
+        api("/api/settings/global-runtime").catch(() => ({settings:{}}))
       ]);
       state.bots = data.bots || [];
       state.stats = data.stats || {};
       state.settings = data.settings || {};
       state.templatePresets = presetData.presets || [];
+      state.globalRuntime = {...DEFAULT_GLOBAL_RUNTIME, ...(globalData.settings || {})};
       $("defaultOwnerId").value = state.settings.default_owner_id || "";
       if(!state.bots.find(b => b.id === state.selectedBotId)) state.selectedBotId = state.bots[0]?.id || "";
       if(!state.bots.find(b => b.id === state.templateSelectedBotId)){
@@ -2249,6 +2366,7 @@ Backend/API: https://apifsub.site</div>
       renderTemplateGate();
       renderBackupTools();
       renderTemplatePresets();
+      renderGlobalRuntime();
     }
 
     function renderStats(){
@@ -2952,6 +3070,116 @@ Backend/API: https://apifsub.site</div>
       }catch(err){ showMsg("manageMsg", err.message, "error"); }
     }
 
+    function setToggle(id, value){
+      const el = $(id);
+      if(el) el.classList.toggle("on", Boolean(value));
+    }
+
+    function toggleValue(id, fallback=true){
+      const el = $(id);
+      return el ? el.classList.contains("on") : fallback;
+    }
+
+    function setInputValue(id, value){
+      const el = $(id);
+      if(el) el.value = value ?? "";
+    }
+
+    function inputNumberValue(id, fallback, isFloat=false){
+      const el = $(id);
+      if(!el) return fallback;
+      const raw = String(el.value || "").trim();
+      if(raw === "") return fallback;
+      const value = isFloat ? Number.parseFloat(raw) : Number.parseInt(raw, 10);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function renderGlobalRuntime(){
+      const cfg = {...DEFAULT_GLOBAL_RUNTIME, ...(state.globalRuntime || {})};
+      setToggle("globalLogOnlyErrors", cfg.log_only_errors);
+      setToggle("globalDropPending", cfg.webhook_drop_pending_updates);
+      setToggle("globalRequireStorage", cfg.require_storage_for_generate);
+      setToggle("globalCheckStorageMember", cfg.check_storage_member_before_generate);
+      setToggle("globalGenerateFast", cfg.generate_fast_mode);
+      setToggle("globalInstantLink", cfg.instant_link_response);
+      setToggle("globalSkipStorageValidation", cfg.skip_storage_validation_each_upload);
+      setToggle("globalFastJoin", cfg.fast_join_prompt);
+      setToggle("globalSmartJoin", cfg.smart_fast_join_check);
+      setToggle("globalPermanentJoin", cfg.permanent_join_cache);
+      setToggle("globalDisablePreview", cfg.disable_link_preview);
+      setToggle("globalDirectImport", cfg.direct_channel_import);
+      setToggle("globalGetLinksCommand", cfg.get_links_command);
+      setToggle("globalGetResetAfterSend", cfg.get_reset_after_send);
+      setToggle("globalCacheUsername", cfg.cache_bot_username);
+      setToggle("globalCustomCaption", cfg.custom_media_caption);
+      setToggle("globalCustomCaptionOverride", cfg.custom_media_caption_override);
+      setToggle("globalBcastCommand", cfg.bcast_command);
+      setInputValue("globalJoinRecheckInterval", cfg.join_recheck_interval);
+      setInputValue("globalJoinVerifyCacheTtl", cfg.join_verify_cache_ttl);
+      setInputValue("globalJoinCheckTimeout", cfg.join_check_timeout);
+      setInputValue("globalItemCacheTtl", cfg.item_cache_ttl);
+      setInputValue("globalBotDocCacheTtl", cfg.bot_doc_cache_ttl);
+      setInputValue("globalClaimBatchLimit", cfg.direct_channel_claim_batch_limit);
+      setInputValue("globalStorageIgnoreTtl", cfg.storage_ignore_ttl);
+      setInputValue("globalBcastDelay", cfg.bcast_delay_seconds);
+      setInputValue("globalBcastBatchLimit", cfg.bcast_batch_limit);
+      setInputValue("globalBcastProgressEvery", cfg.bcast_progress_every);
+      setInputValue("globalBcastProgressMinSeconds", cfg.bcast_progress_min_seconds);
+    }
+
+    function currentGlobalRuntimePayload(){
+      return {
+        log_only_errors: toggleValue("globalLogOnlyErrors", true),
+        webhook_drop_pending_updates: toggleValue("globalDropPending", true),
+        require_storage_for_generate: toggleValue("globalRequireStorage", true),
+        check_storage_member_before_generate: toggleValue("globalCheckStorageMember", true),
+        direct_channel_import: toggleValue("globalDirectImport", true),
+        get_links_command: toggleValue("globalGetLinksCommand", true),
+        get_reset_after_send: toggleValue("globalGetResetAfterSend", true),
+        custom_media_caption: toggleValue("globalCustomCaption", true),
+        custom_media_caption_override: toggleValue("globalCustomCaptionOverride", false),
+        bcast_command: toggleValue("globalBcastCommand", true),
+        fast_join_prompt: toggleValue("globalFastJoin", true),
+        smart_fast_join_check: toggleValue("globalSmartJoin", true),
+        permanent_join_cache: toggleValue("globalPermanentJoin", true),
+        disable_link_preview: toggleValue("globalDisablePreview", true),
+        generate_fast_mode: toggleValue("globalGenerateFast", true),
+        instant_link_response: toggleValue("globalInstantLink", true),
+        skip_storage_validation_each_upload: toggleValue("globalSkipStorageValidation", true),
+        cache_bot_username: toggleValue("globalCacheUsername", true),
+        join_recheck_interval: inputNumberValue("globalJoinRecheckInterval", DEFAULT_GLOBAL_RUNTIME.join_recheck_interval),
+        join_verify_cache_ttl: inputNumberValue("globalJoinVerifyCacheTtl", DEFAULT_GLOBAL_RUNTIME.join_verify_cache_ttl),
+        join_check_timeout: inputNumberValue("globalJoinCheckTimeout", DEFAULT_GLOBAL_RUNTIME.join_check_timeout, true),
+        item_cache_ttl: inputNumberValue("globalItemCacheTtl", DEFAULT_GLOBAL_RUNTIME.item_cache_ttl),
+        bot_doc_cache_ttl: inputNumberValue("globalBotDocCacheTtl", DEFAULT_GLOBAL_RUNTIME.bot_doc_cache_ttl),
+        direct_channel_claim_batch_limit: inputNumberValue("globalClaimBatchLimit", DEFAULT_GLOBAL_RUNTIME.direct_channel_claim_batch_limit),
+        storage_ignore_ttl: inputNumberValue("globalStorageIgnoreTtl", DEFAULT_GLOBAL_RUNTIME.storage_ignore_ttl),
+        bcast_delay_seconds: inputNumberValue("globalBcastDelay", DEFAULT_GLOBAL_RUNTIME.bcast_delay_seconds, true),
+        bcast_batch_limit: inputNumberValue("globalBcastBatchLimit", DEFAULT_GLOBAL_RUNTIME.bcast_batch_limit),
+        bcast_progress_every: inputNumberValue("globalBcastProgressEvery", DEFAULT_GLOBAL_RUNTIME.bcast_progress_every),
+        bcast_progress_min_seconds: inputNumberValue("globalBcastProgressMinSeconds", DEFAULT_GLOBAL_RUNTIME.bcast_progress_min_seconds, true)
+      };
+    }
+
+    async function saveGlobalRuntime(){
+      const btn = $("saveGlobalRuntimeBtn");
+      if(btn) btn.disabled = true;
+      try{
+        const data = await api("/api/settings/global-runtime", {
+          method:"POST",
+          body:JSON.stringify({
+            settings: currentGlobalRuntimePayload(),
+            apply_to_existing_bots: Boolean($("globalApplyAllBots")?.checked)
+          })
+        });
+        state.globalRuntime = {...DEFAULT_GLOBAL_RUNTIME, ...(data.settings || {})};
+        renderGlobalRuntime();
+        showMsg("globalRuntimeMsg", data.message || "Pengaturan global disimpan.", "ok");
+        await loadDashboard();
+      }catch(err){ showMsg("globalRuntimeMsg", err.message, "error"); }
+      finally{ if(btn) btn.disabled = false; }
+    }
+
     async function saveDefaultOwner(){
       const owner = $("defaultOwnerId").value.trim();
       const applyAll = $("applyDefaultOwnerAll").checked;
@@ -3267,6 +3495,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       bot:["Bot","Pilih bot dulu, lalu kelola setup-nya di menu lain."],
       channel:["Setup","Kelola channel, template, proteksi, admin, dan caption media."],
       template:["Setup","Kelola channel, template, proteksi, admin, dan caption media."],
+      global:["Global","Pengaturan default semua bot agar ENV EasyPanel/VPS tetap pendek."],
       backup:["Backup","Download backup MongoDB dengan aman."],
       setting:["Setting","Default owner dan pengaturan global panel."]
     };
@@ -3382,6 +3611,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const el = $(id);
         if(el) el.addEventListener("click", () => el.classList.toggle("on"));
       });
+      ["globalLogOnlyErrors","globalDropPending","globalRequireStorage","globalCheckStorageMember","globalGenerateFast","globalInstantLink","globalSkipStorageValidation","globalFastJoin","globalSmartJoin","globalPermanentJoin","globalDisablePreview","globalDirectImport","globalGetLinksCommand","globalGetResetAfterSend","globalCacheUsername","globalCustomCaption","globalCustomCaptionOverride","globalBcastCommand"].forEach(id => {
+        const el = $(id);
+        if(el) el.addEventListener("click", () => el.classList.toggle("on"));
+      });
       $("antiToggle").addEventListener("click", () => $("antiToggle").classList.add("on"));
       const maintenanceQuickToggle = $("maintenanceQuickToggle");
       if(maintenanceQuickToggle) maintenanceQuickToggle.addEventListener("click", toggleMaintenanceQuick);
@@ -3410,6 +3643,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     $("importBotSettingsBtn").addEventListener("click", importBotSettings);
     $("cloneSettingsBtn").addEventListener("click", cloneBotSettings);
     $("saveDefaultOwnerBtn").addEventListener("click", saveDefaultOwner);
+    if($("saveGlobalRuntimeBtn")) $("saveGlobalRuntimeBtn").addEventListener("click", saveGlobalRuntime);
 
     window.selectBot = selectBot;
     window.syncSelectBot = syncSelectBot;
