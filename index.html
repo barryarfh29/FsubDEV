@@ -2539,7 +2539,37 @@ Backend/API: https://apifsub.site</div>
       }
     }
 
+    function openTemplateConfigForBot(id){
+      state.storageEditorOpen = false;
+      state.selectedBotId = id;
+      state.templateSelectedBotId = id;
+      state.templateReady = true;
+      localStorage.setItem(SELECTED_KEY, id);
+      localStorage.setItem(TEMPLATE_SELECTED_KEY, id);
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('.nav-btn[data-page="template"]')?.classList.add("active");
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      $("page-template")?.classList.add("active");
+      if($("pageTitle")) $("pageTitle").textContent = pageMeta.template[0];
+      if($("pageDesc")) $("pageDesc").textContent = pageMeta.template[1];
+      document.querySelectorAll("[data-setup-page]").forEach(b => b.classList.toggle("active", b.dataset.setupPage === "template"));
+
+      const input = $("botSearchTemplate");
+      if(input) input.value = "";
+      render();
+    }
+
     function selectBot(id){
+      const activePage = document.querySelector(".page.active")?.id || "";
+      const pageTitle = String($("pageTitle")?.textContent || "").trim().toLowerCase();
+      const isSetupContext = activePage === "page-template" || activePage === "page-channel" || pageTitle === "setup";
+
+      if(isSetupContext){
+        openTemplateConfigForBot(id);
+        return;
+      }
+
       state.storageEditorOpen = false;
       state.selectedBotId = id;
       localStorage.setItem(SELECTED_KEY, id);
@@ -3276,6 +3306,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     $("cloneSettingsBtn").addEventListener("click", cloneBotSettings);
     $("saveDefaultOwnerBtn").addEventListener("click", saveDefaultOwner);
 
+    window.openTemplateConfigForBot = openTemplateConfigForBot;
     window.selectBot = selectBot;
     window.syncSelectBot = syncSelectBot;
     window.selectBotFromSearch = selectBotFromSearch;
