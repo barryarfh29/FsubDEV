@@ -1639,6 +1639,7 @@
               <button type="button" data-template="success">Link Berhasil</button>
               <button type="button" data-template="media-caption">Caption Media</button>
               <button type="button" data-template="protection">Proteksi & Admin</button>
+              <button type="button" data-template="performance">Performa Bot</button>
             </div>
 
             <div>
@@ -1794,6 +1795,75 @@ Silakan coba lagi beberapa saat lagi."></textarea>
 
 ID di sini bisa akses /get TXT dan /bcast."></textarea>
                 <div class="example">Agar tidak menumpuk, izin /get TXT dan Broadcast /bcast digabung dalam satu daftar. Owner selalu punya semua izin.</div>
+              </div>
+
+              <div class="template-panel" id="tpl-performance">
+                <label>Pengaturan Performa Bot</label>
+                <div class="notice">Setting ini disimpan per bot di database, jadi ENV EasyPanel tidak perlu panjang. Rekomendasi cepat: Fast Join ON, Cache Permanen ON, Recheck 0 detik, Preview Link OFF.</div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Mode /start Cepat</strong>
+                    <p>Jika aktif, /start link FSub tidak mengecek join terus-menerus sebelum perlu.</p>
+                  </div>
+                  <div id="fastJoinToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Smart Fast Check</strong>
+                    <p>Saat pertama kali akses, bot cek paralel dengan timeout pendek agar user yang sudah join bisa langsung dapat konten.</p>
+                  </div>
+                  <div id="smartJoinToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Cache Join Permanen</strong>
+                    <p>User yang sudah valid disimpan di MongoDB. Kalau daftar Force Sub berubah, user otomatis diminta validasi ulang.</p>
+                  </div>
+                  <div id="permanentJoinToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Matikan Link Preview</strong>
+                    <p>Mencegah kartu preview website muncul pada /start, join, help, dan pesan custom.</p>
+                  </div>
+                  <div id="disablePreviewToggle" class="toggle"></div>
+                </div>
+
+                <div class="grid" style="margin-top:10px">
+                  <div class="card half" style="margin-bottom:0;box-shadow:none">
+                    <label for="joinRecheckInterval">Recheck Join DB (detik)</label>
+                    <input id="joinRecheckInterval" type="number" min="0" max="2592000" step="1" placeholder="0" />
+                    <div class="notice">0 = paling cepat, tidak recheck selama daftar Force Sub tidak berubah. Contoh 86400 = recheck 1 hari sekali.</div>
+                  </div>
+
+                  <div class="card half" style="margin-bottom:0;box-shadow:none">
+                    <label for="joinVerifyCacheTtl">Cache Join RAM (detik)</label>
+                    <input id="joinVerifyCacheTtl" type="number" min="0" max="2592000" step="1" placeholder="86400" />
+                    <div class="notice">Cache RAM agar akses berulang lebih ringan. Aman diset 86400 untuk 1 hari.</div>
+                  </div>
+
+                  <div class="card half" style="margin-bottom:0;box-shadow:none">
+                    <label for="joinCheckTimeout">Timeout Cek Join (detik)</label>
+                    <input id="joinCheckTimeout" type="number" min="0.5" max="10" step="0.1" placeholder="2.0" />
+                    <div class="notice">Makin kecil makin cepat, tapi koneksi lambat bisa dianggap belum join. Rekomendasi 2.0.</div>
+                  </div>
+
+                  <div class="card half" style="margin-bottom:0;box-shadow:none">
+                    <label for="itemCacheTtl">Cache Data Konten (detik)</label>
+                    <input id="itemCacheTtl" type="number" min="5" max="86400" step="1" placeholder="300" />
+                    <div class="notice">Menyimpan data kode/link sementara agar MongoDB tidak sering dibaca. Rekomendasi 300.</div>
+                  </div>
+
+                  <div class="card half" style="margin-bottom:0;box-shadow:none">
+                    <label for="botDocCacheTtl">Cache Setting Bot (detik)</label>
+                    <input id="botDocCacheTtl" type="number" min="5" max="3600" step="1" placeholder="60" />
+                    <div class="notice">Setting dari web bisa butuh waktu sesuai TTL untuk terbaca bot. Rekomendasi 60.</div>
+                  </div>
+                </div>
               </div>
 
               <div class="preset-box">
@@ -2334,6 +2404,7 @@ Backend/API: https://apifsub.site</div>
       $("invalidCodeMessage").value = customTexts.invalid_code_message || "";
       $("linkCreatedMessage").value = customTexts.link_created_message || "";
       $("mediaCaptionTemplate").value = bot.media_caption_template || "";
+      applyPerformanceToForm(bot);
       renderStorageChannel(bot);
       renderRequiredChannels(bot);
     }
@@ -2563,6 +2634,40 @@ Backend/API: https://apifsub.site</div>
         .map(Number).filter(v => Number.isInteger(v) && v > 0));
     }
 
+    function numFromInput(id, fallback, isFloat=false){
+      const raw = ($(id)?.value || "").trim();
+      if(raw === "") return fallback;
+      const value = isFloat ? Number.parseFloat(raw) : Number.parseInt(raw, 10);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function currentPerformancePayload(){
+      return {
+        fast_join_prompt:$('fastJoinToggle')?.classList.contains('on') ?? true,
+        smart_fast_join_check:$('smartJoinToggle')?.classList.contains('on') ?? true,
+        permanent_join_cache:$('permanentJoinToggle')?.classList.contains('on') ?? true,
+        disable_link_preview:$('disablePreviewToggle')?.classList.contains('on') ?? true,
+        join_recheck_interval:numFromInput('joinRecheckInterval', DEFAULT_PERFORMANCE.join_recheck_interval),
+        join_verify_cache_ttl:numFromInput('joinVerifyCacheTtl', DEFAULT_PERFORMANCE.join_verify_cache_ttl),
+        item_cache_ttl:numFromInput('itemCacheTtl', DEFAULT_PERFORMANCE.item_cache_ttl),
+        bot_doc_cache_ttl:numFromInput('botDocCacheTtl', DEFAULT_PERFORMANCE.bot_doc_cache_ttl),
+        join_check_timeout:numFromInput('joinCheckTimeout', DEFAULT_PERFORMANCE.join_check_timeout, true)
+      };
+    }
+
+    function applyPerformanceToForm(bot){
+      const perf = {...DEFAULT_PERFORMANCE, ...((bot && bot.performance_settings) || {})};
+      $('fastJoinToggle')?.classList.toggle('on', Boolean(perf.fast_join_prompt));
+      $('smartJoinToggle')?.classList.toggle('on', Boolean(perf.smart_fast_join_check));
+      $('permanentJoinToggle')?.classList.toggle('on', Boolean(perf.permanent_join_cache));
+      $('disablePreviewToggle')?.classList.toggle('on', Boolean(perf.disable_link_preview));
+      if($('joinRecheckInterval')) $('joinRecheckInterval').value = Number(perf.join_recheck_interval ?? 0);
+      if($('joinVerifyCacheTtl')) $('joinVerifyCacheTtl').value = Number(perf.join_verify_cache_ttl ?? 86400);
+      if($('itemCacheTtl')) $('itemCacheTtl').value = Number(perf.item_cache_ttl ?? 300);
+      if($('botDocCacheTtl')) $('botDocCacheTtl').value = Number(perf.bot_doc_cache_ttl ?? 60);
+      if($('joinCheckTimeout')) $('joinCheckTimeout').value = Number(perf.join_check_timeout ?? 2.0);
+    }
+
     async function saveSettings(){
       const bot = templateBot();
       if(!bot) return;
@@ -2589,7 +2694,8 @@ Backend/API: https://apifsub.site</div>
           get_admin_ids:getBroadcastAdminIds,
           broadcast_admin_ids:getBroadcastAdminIds,
           custom_texts:customTexts,
-          media_caption_template:$("mediaCaptionTemplate").value.trim()
+          media_caption_template:$("mediaCaptionTemplate").value.trim(),
+          performance_settings:currentPerformancePayload()
         })});
         showMsg("settingsMsg", data.message || "Pengaturan disimpan.", "ok");
         await loadDashboard();
@@ -3137,6 +3243,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       });
 
       $("protectToggle").addEventListener("click", () => $("protectToggle").classList.toggle("on"));
+      ["fastJoinToggle","smartJoinToggle","permanentJoinToggle","disablePreviewToggle"].forEach(id => {
+        const el = $(id);
+        if(el) el.addEventListener("click", () => el.classList.toggle("on"));
+      });
       $("antiToggle").addEventListener("click", () => $("antiToggle").classList.add("on"));
       const maintenanceQuickToggle = $("maintenanceQuickToggle");
       if(maintenanceQuickToggle) maintenanceQuickToggle.addEventListener("click", toggleMaintenanceQuick);
