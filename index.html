@@ -1833,6 +1833,49 @@ ID di sini bisa akses /get TXT dan /bcast."></textarea>
                   <div id="disablePreviewToggle" class="toggle"></div>
                 </div>
 
+                <div class="setup-divider"></div>
+                <label>Pengaturan Generate Cepat</label>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Mode Generate Cepat</strong>
+                    <p>Master ON/OFF untuk optimasi generate media/text to link.</p>
+                  </div>
+                  <div id="generateFastToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Balas Link Dulu, Copy Storage Background</strong>
+                    <p>Link langsung dibalas ke admin, proses copy ke Channel Database berjalan di belakang.</p>
+                  </div>
+                  <div id="instantLinkToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Skip Validasi Storage Tiap Upload</strong>
+                    <p>Tidak mengecek izin Channel Database ke Telegram setiap upload. Tetap wajib sudah punya database valid.</p>
+                  </div>
+                  <div id="skipStorageValidationToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Cache Username Bot</strong>
+                    <p>Pakai username bot yang tersimpan agar tidak perlu getMe saat generate.</p>
+                  </div>
+                  <div id="cacheUsernameToggle" class="toggle"></div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <strong>Generate Banyak Link via /get</strong>
+                    <p>Mengaktifkan command /get untuk membuat file TXT berisi link dari Channel Database.</p>
+                  </div>
+                  <div id="getLinksToggle" class="toggle"></div>
+                </div>
+
                 <div class="grid" style="margin-top:10px">
                   <div class="card half" style="margin-bottom:0;box-shadow:none">
                     <label for="joinRecheckInterval">Recheck Join DB (detik)</label>
@@ -2001,7 +2044,12 @@ Backend/API: https://apifsub.site</div>
       item_cache_ttl: 300,
       bot_doc_cache_ttl: 60,
       join_check_timeout: 2.0,
-      disable_link_preview: true
+      disable_link_preview: true,
+      generate_fast_mode: true,
+      instant_link_response: true,
+      skip_storage_validation_each_upload: true,
+      cache_bot_username: true,
+      get_links_command: true
     };
 
     const DEFAULT_TEMPLATES = {
@@ -2700,6 +2748,11 @@ Backend/API: https://apifsub.site</div>
         smart_fast_join_check:$('smartJoinToggle')?.classList.contains('on') ?? true,
         permanent_join_cache:$('permanentJoinToggle')?.classList.contains('on') ?? true,
         disable_link_preview:$('disablePreviewToggle')?.classList.contains('on') ?? true,
+        generate_fast_mode:$('generateFastToggle')?.classList.contains('on') ?? true,
+        instant_link_response:$('instantLinkToggle')?.classList.contains('on') ?? true,
+        skip_storage_validation_each_upload:$('skipStorageValidationToggle')?.classList.contains('on') ?? true,
+        cache_bot_username:$('cacheUsernameToggle')?.classList.contains('on') ?? true,
+        get_links_command:$('getLinksToggle')?.classList.contains('on') ?? true,
         join_recheck_interval:numFromInput('joinRecheckInterval', DEFAULT_PERFORMANCE.join_recheck_interval),
         join_verify_cache_ttl:numFromInput('joinVerifyCacheTtl', DEFAULT_PERFORMANCE.join_verify_cache_ttl),
         item_cache_ttl:numFromInput('itemCacheTtl', DEFAULT_PERFORMANCE.item_cache_ttl),
@@ -2714,6 +2767,11 @@ Backend/API: https://apifsub.site</div>
       $('smartJoinToggle')?.classList.toggle('on', Boolean(perf.smart_fast_join_check));
       $('permanentJoinToggle')?.classList.toggle('on', Boolean(perf.permanent_join_cache));
       $('disablePreviewToggle')?.classList.toggle('on', Boolean(perf.disable_link_preview));
+      $('generateFastToggle')?.classList.toggle('on', Boolean(perf.generate_fast_mode));
+      $('instantLinkToggle')?.classList.toggle('on', Boolean(perf.instant_link_response));
+      $('skipStorageValidationToggle')?.classList.toggle('on', Boolean(perf.skip_storage_validation_each_upload));
+      $('cacheUsernameToggle')?.classList.toggle('on', Boolean(perf.cache_bot_username));
+      $('getLinksToggle')?.classList.toggle('on', Boolean(perf.get_links_command));
       if($('joinRecheckInterval')) $('joinRecheckInterval').value = Number(perf.join_recheck_interval ?? 0);
       if($('joinVerifyCacheTtl')) $('joinVerifyCacheTtl').value = Number(perf.join_verify_cache_ttl ?? 86400);
       if($('itemCacheTtl')) $('itemCacheTtl').value = Number(perf.item_cache_ttl ?? 300);
@@ -3320,7 +3378,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       });
 
       $("protectToggle").addEventListener("click", () => $("protectToggle").classList.toggle("on"));
-      ["fastJoinToggle","smartJoinToggle","permanentJoinToggle","disablePreviewToggle"].forEach(id => {
+      ["fastJoinToggle","smartJoinToggle","permanentJoinToggle","disablePreviewToggle","generateFastToggle","instantLinkToggle","skipStorageValidationToggle","cacheUsernameToggle","getLinksToggle"].forEach(id => {
         const el = $(id);
         if(el) el.addEventListener("click", () => el.classList.toggle("on"));
       });
