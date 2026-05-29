@@ -1968,6 +1968,10 @@ Backend/API: https://apifsub.site</div>
             <div id="assistantStatusBox" style="margin-top:8px">
               <span class="pill warn">⏳ Memuat status...</span>
             </div>
+            <div style="margin-top:12px">
+              <button class="btn-red" id="assistantResetBtn" type="button">🔄 Reset Assistant</button>
+            </div>
+            <div id="assistantResetMsg" class="notice hidden"></div>
           </div>
 
           <!-- Login / Logout -->
@@ -3717,6 +3721,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       $("extraSendCodeBtn").addEventListener("click", extraSendCode);
       $("extraVerifyBtn").addEventListener("click", extraVerifyCode);
       $("extraCancelBtn").addEventListener("click", extraCancelLogin);
+      $("assistantResetBtn").addEventListener("click", assistantReset);
     }
 
     function loadAssistantPage(){
@@ -3729,6 +3734,26 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
     window.assistantRemoveGroup = assistantRemoveGroup;
     window.extraRemoveAccount = extraRemoveAccount;
+
+    /* ===== RESET ASSISTANT ===== */
+    async function assistantReset(){
+      const ok = await confirmAction({
+        title:"Reset Assistant?",
+        message:"Yakin reset? Semua monitoring aktif akan dihentikan dan cache dibersihkan.",
+        okText:"Ya, Reset",
+        okClass:"btn-red",
+        delayMs:1000
+      });
+      if(!ok) return;
+      $("assistantResetBtn").disabled = true;
+      try{
+        const data = await api("/api/assistant/reset", {method:"POST"});
+        const stopped = data.stopped_monitors ?? 0;
+        showMsg("assistantResetMsg", `✅ ${data.message || "Reset berhasil."} (${stopped} monitor dihentikan)`, "ok");
+        await loadAssistantStatus();
+      }catch(err){ showMsg("assistantResetMsg", err.message, "error"); }
+      finally{ $("assistantResetBtn").disabled = false; }
+    }
 
     /* ===== EXTRA ACCOUNTS (Anti-Flood Rotation) ===== */
     const extraState = {
