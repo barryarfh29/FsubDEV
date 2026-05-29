@@ -565,7 +565,7 @@
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
       .sidebar{position:relative;height:auto;padding:12px}
-      .nav{display:grid;grid-template-columns:1fr 1fr}
+      .nav{display:grid;grid-template-columns:1fr 1fr 1fr}
       .main{padding:12px}
       .top{flex-direction:column}
       .top-bot-pill{white-space:normal;line-height:1.25}
@@ -1169,7 +1169,7 @@
 
       .nav{
         display:grid !important;
-        grid-template-columns:repeat(4,minmax(0,1fr));
+        grid-template-columns:repeat(3,minmax(0,1fr));
         gap:7px;
       }
 
@@ -1510,6 +1510,7 @@
         <button class="nav-btn" data-page="global" type="button"><span class="nav-icon"></span> Global</button>
         <button class="nav-btn" data-page="backup" type="button"><span class="nav-icon"></span> Backup</button>
         <button class="nav-btn" data-page="setting" type="button"><span class="nav-icon"></span> Setting</button>
+        <button class="nav-btn" data-page="assistant" type="button"><span class="nav-icon"></span> Assistant</button>
       </nav>
 
     </aside>
@@ -1958,6 +1959,82 @@ Backend/API: https://apifsub.site</div>
           </div>
         </div>
       </section>
+      <section class="page" id="page-assistant">
+        <div class="grid">
+          <!-- Status Assistant -->
+          <div class="card">
+            <h2>Status Assistant</h2>
+            <p>Status login userbot Telegram untuk Barter Checker.</p>
+            <div id="assistantStatusBox" class="notice">Memuat status...</div>
+            <div id="assistantLogoutBox" class="hidden" style="margin-top:10px">
+              <button class="btn-red" id="assistantLogoutBtn" type="button">Logout Assistant</button>
+            </div>
+          </div>
+
+          <!-- Login Form -->
+          <div class="card" id="assistantLoginCard">
+            <h2>Login Assistant</h2>
+            <p>Masukkan nomor HP Telegram untuk login userbot barter checker.</p>
+
+            <div id="assistantStep1">
+              <label for="assistantPhone">Nomor HP (format internasional)</label>
+              <input id="assistantPhone" type="tel" placeholder="+6281234567890" />
+              <button id="assistantSendCodeBtn" type="button" style="margin-top:10px">Kirim Kode</button>
+            </div>
+
+            <div id="assistantStep2" class="hidden">
+              <label for="assistantCode">Kode OTP</label>
+              <input id="assistantCode" type="text" placeholder="Masukkan kode dari Telegram" />
+              <label for="assistantPassword">Password 2FA (opsional)</label>
+              <input id="assistantPassword" type="password" placeholder="Kosongkan jika tidak pakai 2FA" />
+              <button id="assistantVerifyBtn" type="button" style="margin-top:10px">Verifikasi</button>
+            </div>
+
+            <div id="assistantLoginMsg" class="notice hidden"></div>
+          </div>
+
+          <!-- Manage Group -->
+          <div class="card">
+            <h2>Manage Group</h2>
+            <p>Daftar group yang dimonitor oleh assistant untuk barter checking.</p>
+
+            <div id="assistantGroupList"></div>
+
+            <div class="setup-divider"></div>
+            <label for="assistantGroupId">Chat ID Group</label>
+            <input id="assistantGroupId" type="text" placeholder="-100xxxxxxxxxx" />
+            <label for="assistantGroupTitle">Nama Group</label>
+            <input id="assistantGroupTitle" type="text" placeholder="Nama group untuk label" />
+            <button id="assistantAddGroupBtn" type="button" style="margin-top:10px">Tambah Group</button>
+            <div id="assistantGroupMsg" class="notice hidden"></div>
+          </div>
+
+          <!-- Manual Check -->
+          <div class="card">
+            <h2>Manual Check Barter</h2>
+            <p>Paste list barter untuk dicek secara manual oleh assistant.</p>
+            <label for="assistantBarterText">List Barter</label>
+            <textarea id="assistantBarterText" placeholder="Paste list barter di sini..."></textarea>
+            <label class="switch-row" style="margin-top:8px">
+              <input id="assistantOnlyPassed" type="checkbox" />
+              <span>Tampilkan hanya slot yang lolos</span>
+            </label>
+            <button id="assistantCheckBtn" type="button" style="margin-top:10px">Cek Sekarang</button>
+            <div id="assistantCheckMsg" class="notice hidden"></div>
+            <div id="assistantCheckResult" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d1623;overflow:auto;max-height:400px"></div>
+          </div>
+
+          <!-- History -->
+          <div class="card">
+            <h2>History Barter</h2>
+            <p>Riwayat pengecekan barter yang pernah dilakukan.</p>
+            <button id="assistantRefreshHistoryBtn" class="btn-secondary" type="button" style="margin-bottom:10px">Refresh History</button>
+            <div id="assistantHistoryList"></div>
+            <div id="assistantHistoryMsg" class="notice hidden"></div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -3313,6 +3390,200 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       });
     }
 
+    /* ===== ASSISTANT (Barter Checker) ===== */
+    const assistantState = {
+      phoneCodeHash: "",
+      phone: ""
+    };
+
+    async function loadAssistantStatus(){
+      try{
+        const data = await api("/api/assistant/status");
+        const logged = data.logged_in || data.is_logged_in || false;
+        const statusBox = $("assistantStatusBox");
+        const logoutBox = $("assistantLogoutBox");
+        const loginCard = $("assistantLoginCard");
+        if(logged){
+          statusBox.className = "notice ok";
+          statusBox.textContent = `✅ Assistant sudah login${data.username ? ` sebagai @${data.username}` : ""}${data.phone ? ` (${data.phone})` : ""}`;
+          if(logoutBox) logoutBox.classList.remove("hidden");
+          if(loginCard) loginCard.classList.add("hidden");
+        }else{
+          statusBox.className = "notice";
+          statusBox.textContent = "❌ Assistant belum login. Silakan login di bawah.";
+          if(logoutBox) logoutBox.classList.add("hidden");
+          if(loginCard) loginCard.classList.remove("hidden");
+        }
+      }catch(err){
+        const statusBox = $("assistantStatusBox");
+        statusBox.className = "notice error";
+        statusBox.textContent = err.message;
+      }
+    }
+
+    async function assistantSendCode(){
+      const phone = $("assistantPhone").value.trim();
+      if(!phone) return showMsg("assistantLoginMsg", "Nomor HP wajib diisi.", "error");
+      $("assistantSendCodeBtn").disabled = true;
+      try{
+        const data = await api("/api/assistant/send-code", {method:"POST", body:JSON.stringify({phone})});
+        assistantState.phoneCodeHash = data.phone_code_hash || "";
+        assistantState.phone = phone;
+        $("assistantStep1").classList.add("hidden");
+        $("assistantStep2").classList.remove("hidden");
+        showMsg("assistantLoginMsg", data.message || "Kode OTP terkirim. Cek Telegram.", "ok");
+      }catch(err){ showMsg("assistantLoginMsg", err.message, "error"); }
+      finally{ $("assistantSendCodeBtn").disabled = false; }
+    }
+
+    async function assistantVerifyCode(){
+      const code = $("assistantCode").value.trim();
+      if(!code) return showMsg("assistantLoginMsg", "Kode OTP wajib diisi.", "error");
+      const password = $("assistantPassword").value.trim();
+      $("assistantVerifyBtn").disabled = true;
+      try{
+        const body = {
+          phone: assistantState.phone,
+          code,
+          password: password || undefined,
+          phone_code_hash: assistantState.phoneCodeHash
+        };
+        const data = await api("/api/assistant/verify-code", {method:"POST", body:JSON.stringify(body)});
+        showMsg("assistantLoginMsg", data.message || "Login berhasil!", "ok");
+        $("assistantStep2").classList.add("hidden");
+        await loadAssistantStatus();
+      }catch(err){ showMsg("assistantLoginMsg", err.message, "error"); }
+      finally{ $("assistantVerifyBtn").disabled = false; }
+    }
+
+    async function assistantLogout(){
+      const ok = await confirmAction({
+        title:"Logout Assistant?",
+        message:"Userbot assistant akan dilogout dari Telegram.",
+        okText:"Logout",
+        okClass:"btn-red"
+      });
+      if(!ok) return;
+      try{
+        const data = await api("/api/assistant/logout", {method:"POST"});
+        showMsg("assistantLoginMsg", data.message || "Logout berhasil.", "ok");
+        $("assistantStep1").classList.remove("hidden");
+        $("assistantStep2").classList.add("hidden");
+        await loadAssistantStatus();
+      }catch(err){ showMsg("assistantLoginMsg", err.message, "error"); }
+    }
+
+    async function loadAssistantGroups(){
+      try{
+        const data = await api("/api/assistant/groups");
+        const groups = data.groups || data || [];
+        const box = $("assistantGroupList");
+        if(!Array.isArray(groups) || !groups.length){
+          box.innerHTML = `<div class="notice">Belum ada group yang dimonitor.</div>`;
+          return;
+        }
+        box.innerHTML = groups.map(g => `<div class="channel-item">
+          <div>
+            <strong>${esc(g.title || g.chat_id)}</strong><br>
+            <span class="muted small">ID: <code>${esc(g.chat_id)}</code></span>
+          </div>
+          <button class="btn-red" onclick="assistantRemoveGroup('${esc(g.chat_id)}')" type="button">Hapus</button>
+        </div>`).join("");
+      }catch(err){
+        $("assistantGroupList").innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function assistantAddGroup(){
+      const chatId = $("assistantGroupId").value.trim();
+      const title = $("assistantGroupTitle").value.trim();
+      if(!chatId) return showMsg("assistantGroupMsg", "Chat ID wajib diisi.", "error");
+      $("assistantAddGroupBtn").disabled = true;
+      try{
+        const data = await api("/api/assistant/groups", {method:"POST", body:JSON.stringify({chat_id:chatId, title})});
+        showMsg("assistantGroupMsg", data.message || "Group ditambahkan.", "ok");
+        $("assistantGroupId").value = "";
+        $("assistantGroupTitle").value = "";
+        await loadAssistantGroups();
+      }catch(err){ showMsg("assistantGroupMsg", err.message, "error"); }
+      finally{ $("assistantAddGroupBtn").disabled = false; }
+    }
+
+    async function assistantRemoveGroup(chatId){
+      const ok = await confirmAction({
+        title:"Hapus Group?",
+        message:"Group ini akan dihapus dari monitoring assistant.",
+        target:chatId,
+        okText:"Hapus",
+        okClass:"btn-red"
+      });
+      if(!ok) return;
+      try{
+        await api(`/api/assistant/groups/${encodeURIComponent(chatId)}`, {method:"DELETE"});
+        await loadAssistantGroups();
+      }catch(err){ alert(err.message); }
+    }
+
+    async function assistantCheckBarter(){
+      const text = $("assistantBarterText").value.trim();
+      if(!text) return showMsg("assistantCheckMsg", "List barter wajib diisi.", "error");
+      const onlyPassed = $("assistantOnlyPassed").checked;
+      $("assistantCheckBtn").disabled = true;
+      showMsg("assistantCheckMsg", "Sedang mengecek barter...", "");
+      try{
+        const data = await api("/api/assistant/check-barter", {method:"POST", body:JSON.stringify({text, only_passed_slots:onlyPassed})});
+        $("assistantCheckMsg").classList.add("hidden");
+        const resultBox = $("assistantCheckResult");
+        resultBox.classList.remove("hidden");
+        resultBox.innerHTML = data.report || data.html || `<pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
+      }catch(err){
+        showMsg("assistantCheckMsg", err.message, "error");
+        $("assistantCheckResult").classList.add("hidden");
+      }
+      finally{ $("assistantCheckBtn").disabled = false; }
+    }
+
+    async function loadAssistantHistory(){
+      try{
+        const data = await api("/api/assistant/barter-history");
+        const history = data.history || data || [];
+        const box = $("assistantHistoryList");
+        if(!Array.isArray(history) || !history.length){
+          box.innerHTML = `<div class="notice">Belum ada riwayat pengecekan.</div>`;
+          return;
+        }
+        box.innerHTML = history.map(h => {
+          const date = h.created_at || h.date || "";
+          const label = h.title || h.summary || `Cek ${date}`;
+          return `<div class="channel-item">
+            <div>
+              <strong>${esc(label)}</strong><br>
+              <span class="muted small">${esc(date)}${h.total ? ` · ${h.total} slot` : ""}${h.passed !== undefined ? ` · ${h.passed} lolos` : ""}</span>
+            </div>
+          </div>`;
+        }).join("");
+      }catch(err){
+        $("assistantHistoryList").innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+      }
+    }
+
+    function initAssistant(){
+      $("assistantSendCodeBtn").addEventListener("click", assistantSendCode);
+      $("assistantVerifyBtn").addEventListener("click", assistantVerifyCode);
+      $("assistantLogoutBtn").addEventListener("click", assistantLogout);
+      $("assistantAddGroupBtn").addEventListener("click", assistantAddGroup);
+      $("assistantCheckBtn").addEventListener("click", assistantCheckBarter);
+      $("assistantRefreshHistoryBtn").addEventListener("click", loadAssistantHistory);
+    }
+
+    function loadAssistantPage(){
+      loadAssistantStatus();
+      loadAssistantGroups();
+      loadAssistantHistory();
+    }
+
+    window.assistantRemoveGroup = assistantRemoveGroup;
+
 
     const DEFAULT_TEMPLATE_TEXTS = {
       start: "Silakan Join Ke Channel & Group Terlebih Dulu\n\n🔴 <a href=\"https://t.me/channelkamu\"><b><i>JOIN VVIP TERUPDATE DISINI</i></b></a>",
@@ -3373,7 +3644,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       template:["Setup","Kelola channel, template, proteksi, admin, dan caption media."],
       global:["Global","Pengaturan default semua bot agar ENV EasyPanel/VPS tetap pendek."],
       backup:["Backup","Download backup MongoDB dengan aman."],
-      setting:["Setting","Default owner dan pengaturan global panel."]
+      setting:["Setting","Default owner dan pengaturan global panel."],
+      assistant:["Assistant","Barter Checker Assistant — userbot Telegram untuk cek barter otomatis."]
     };
 
     function initNav(){
@@ -3405,6 +3677,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
                 state.templateReady = false;
               }
             }
+          }
+          if(page === "assistant"){
+            loadAssistantPage();
           }
           render();
         });
@@ -3532,6 +3807,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     (async function init(){
       initNav();
       initBotSearch();
+      initAssistant();
       if(!state.token){ setLoginView(false); return; }
       setLoginView(true);
       try{ await loadDashboard(); }
