@@ -2069,6 +2069,35 @@ Contoh:
             <div id="assistantHistoryList"></div>
             <div id="assistantHistoryMsg" class="notice hidden"></div>
           </div>
+
+          <!-- Extra Accounts -->
+          <div class="card">
+            <h2>Extra Accounts (Anti-Flood Rotation)</h2>
+            <p>Akun tambahan untuk rotasi otomatis saat akun utama kena flood. Semakin banyak akun, semakin kecil kemungkinan flood mengganggu pengecekan.</p>
+
+            <div id="extraAccountsList" style="margin-bottom:12px"></div>
+
+            <div class="setup-divider"></div>
+            <h3 style="font-size:13px;margin:0 0 8px">Tambah Akun Extra</h3>
+
+            <div id="extraStep1">
+              <label for="extraPhone">Nomor HP (format internasional)</label>
+              <input id="extraPhone" type="tel" placeholder="+628xxxxxxxxxx" />
+              <button id="extraSendCodeBtn" type="button" style="margin-top:10px">Kirim Kode OTP</button>
+            </div>
+
+            <div id="extraStep2" class="hidden">
+              <label for="extraCode">Kode OTP</label>
+              <input id="extraCode" type="text" placeholder="12345" />
+              <label for="extraPassword">Password 2FA</label>
+              <input id="extraPassword" type="password" placeholder="Kosongkan jika tidak ada 2FA" />
+              <button id="extraVerifyBtn" type="button" style="margin-top:10px" class="btn-green">Verifikasi & Simpan</button>
+              <button id="extraCancelBtn" type="button" class="btn-secondary" style="margin-top:8px">Batal</button>
+            </div>
+
+            <div id="extraAccountMsg" class="notice hidden"></div>
+            <div class="notice" style="margin-top:10px">Backend handle rotation otomatis. Tidak perlu setting tambahan — cukup tambahkan akun di sini.</div>
+          </div>
         </div>
       </section>
 
@@ -3685,6 +3714,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       $("assistantCheckBtn").addEventListener("click", assistantCheckBarter);
       $("assistantRefreshHistoryBtn").addEventListener("click", loadAssistantHistory);
       $("assistantDeleteLinksBtn").addEventListener("click", assistantDeleteContentLinks);
+      $("extraSendCodeBtn").addEventListener("click", extraSendCode);
+      $("extraVerifyBtn").addEventListener("click", extraVerifyCode);
+      $("extraCancelBtn").addEventListener("click", extraCancelLogin);
     }
 
     function loadAssistantPage(){
@@ -3692,9 +3724,116 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       loadAssistantGroups();
       loadAssistantContentLinks();
       loadAssistantHistory();
+      loadExtraAccounts();
     }
 
     window.assistantRemoveGroup = assistantRemoveGroup;
+    window.extraRemoveAccount = extraRemoveAccount;
+
+    /* ===== EXTRA ACCOUNTS (Anti-Flood Rotation) ===== */
+    const extraState = {
+      phoneCodeHash: "",
+      phone: ""
+    };
+
+    async function loadExtraAccounts(){
+      const box = $("extraAccountsList");
+      try{
+        const data = await api("/api/assistant/extra/accounts");
+        const accounts = data.accounts || [];
+        if(!accounts.length){
+          box.innerHTML = `<div class="notice">Belum ada akun extra. Tambahkan di bawah untuk rotasi anti-flood.</div>`;
+          return;
+        }
+        box.innerHTML = accounts.map(acc => `<div class="channel-item">
+          <div>
+            <strong>${esc(acc.phone || acc.session_id)}</strong><br>
+            <span class="muted small">Session: <code>${esc(acc.session_id)}</code>${acc.updated_at ? ` · ${esc(acc.updated_at)}` : ""}</span>
+          </div>
+          <button class="btn-red" onclick="extraRemoveAccount('${esc(acc.session_id)}')" type="button">Hapus</button>
+        </div>`).join("");
+      }catch(err){
+        box.innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function extraSendCode(){
+      const phone = $("extraPhone").value.trim();
+      if(!phone) return showMsg("extraAccountMsg", "Nomor HP wajib diisi.", "error");
+      $("extraSendCodeBtn").disabled = true;
+      try{
+        const data = await api("/api/assistant/extra/send-code", {method:"POST", body:JSON.stringify({phone})});
+        extraState.phoneCodeHash = data.phone_code_hash || "";
+        extraState.phone = phone;
+        $("extraStep1").classList.add("hidden");
+        $("extraStep2").classList.remove("hidden");
+        showMsg("extraAccountMsg", data.message || "Kode OTP terkirim. Cek Telegram.", "ok");
+      }catch(err){ showMsg("extraAccountMsg", err.message, "error"); }
+      finally{ $("extraSendCodeBtn").disabled = false; }
+    }
+
+    async function extraVerifyCode(){
+      const code = $("extraCode").value.trim();
+      if(!code) return showMsg("extraAccountMsg", "Kode OTP wajib diisi.", "error");
+      const password = $("extraPassword").value.trim();
+      $("extraVerifyBtn").disabled = true;
+      try{
+        const body = {
+          phone: extraState.phone,
+          code,
+          password: password || undefined,
+          phone_code_hash: extraState.phoneCodeHash || undefined
+        };
+        const data = await api("/api/assistant/extra/verify-code", {method:"POST", body:JSON.stringify(body)});
+        if(data.ok === false && data.need_2fa){
+          showMsg("extraAccountMsg", "Akun memiliki 2FA. Masukkan password di field Password 2FA.", "error");
+          $("extraPassword").focus();
+        }else{
+          showMsg("extraAccountMsg", data.message || "Akun extra ditambahkan.", "ok");
+          extraResetForm();
+          await loadExtraAccounts();
+        }
+      }catch(err){
+        if(err.message && (err.message.toLowerCase().includes("2fa") || err.message.toLowerCase().includes("password"))){
+          showMsg("extraAccountMsg", "Akun memiliki 2FA. Masukkan password di field Password 2FA.", "error");
+          $("extraPassword").focus();
+        }else{
+          showMsg("extraAccountMsg", err.message, "error");
+        }
+      }
+      finally{ $("extraVerifyBtn").disabled = false; }
+    }
+
+    function extraCancelLogin(){
+      extraResetForm();
+      $("extraAccountMsg").classList.add("hidden");
+    }
+
+    function extraResetForm(){
+      $("extraStep1").classList.remove("hidden");
+      $("extraStep2").classList.add("hidden");
+      $("extraPhone").value = "";
+      $("extraCode").value = "";
+      $("extraPassword").value = "";
+      extraState.phone = "";
+      extraState.phoneCodeHash = "";
+    }
+
+    async function extraRemoveAccount(sessionId){
+      const ok = await confirmAction({
+        title:"Hapus Akun Extra?",
+        message:"Akun ini akan dihapus dari rotasi anti-flood.",
+        target:sessionId,
+        okText:"Hapus",
+        okClass:"btn-red"
+      });
+      if(!ok) return;
+      try{
+        await api(`/api/assistant/extra/accounts/${encodeURIComponent(sessionId)}`, {method:"DELETE"});
+        showMsg("extraAccountMsg", "Akun extra dihapus.", "ok");
+        await loadExtraAccounts();
+      }catch(err){ showMsg("extraAccountMsg", err.message, "error"); }
+    }
 
 
     const DEFAULT_TEMPLATE_TEXTS = {
