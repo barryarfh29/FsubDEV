@@ -1964,49 +1964,80 @@ Backend/API: https://apifsub.site</div>
           <!-- Status Assistant -->
           <div class="card">
             <h2>Status Assistant</h2>
-            <p>Status login userbot Telegram untuk Barter Checker.</p>
-            <div id="assistantStatusBox" class="notice">Memuat status...</div>
-            <div id="assistantLogoutBox" class="hidden" style="margin-top:10px">
-              <button class="btn-red" id="assistantLogoutBtn" type="button">Logout Assistant</button>
+            <p>Status userbot Telegram untuk Barter Checker.</p>
+            <div id="assistantStatusBox" style="margin-top:8px">
+              <span class="pill warn">⏳ Memuat status...</span>
             </div>
           </div>
 
-          <!-- Login Form -->
+          <!-- Login / Logout -->
           <div class="card" id="assistantLoginCard">
             <h2>Login Assistant</h2>
             <p>Masukkan nomor HP Telegram untuk login userbot barter checker.</p>
 
             <div id="assistantStep1">
               <label for="assistantPhone">Nomor HP (format internasional)</label>
-              <input id="assistantPhone" type="tel" placeholder="+6281234567890" />
-              <button id="assistantSendCodeBtn" type="button" style="margin-top:10px">Kirim Kode</button>
+              <input id="assistantPhone" type="tel" placeholder="+628xxxxxxxxxx" />
+              <button id="assistantSendCodeBtn" type="button" style="margin-top:10px">Kirim Kode OTP</button>
             </div>
 
             <div id="assistantStep2" class="hidden">
               <label for="assistantCode">Kode OTP</label>
-              <input id="assistantCode" type="text" placeholder="Masukkan kode dari Telegram" />
-              <label for="assistantPassword">Password 2FA (opsional)</label>
-              <input id="assistantPassword" type="password" placeholder="Kosongkan jika tidak pakai 2FA" />
-              <button id="assistantVerifyBtn" type="button" style="margin-top:10px">Verifikasi</button>
+              <input id="assistantCode" type="text" placeholder="12345" />
+              <label for="assistantPassword">Password 2FA</label>
+              <input id="assistantPassword" type="password" placeholder="Kosongkan jika tidak ada 2FA" />
+              <button id="assistantVerifyBtn" type="button" style="margin-top:10px" class="btn-green">Verifikasi & Login</button>
             </div>
 
             <div id="assistantLoginMsg" class="notice hidden"></div>
           </div>
 
+          <div class="card hidden" id="assistantLogoutCard">
+            <h2>Session Aktif</h2>
+            <p>Userbot assistant sedang aktif. Logout akan menghentikan monitoring.</p>
+            <button class="btn-red" id="assistantLogoutBtn" type="button">Logout Assistant</button>
+            <div id="assistantLogoutMsg" class="notice hidden"></div>
+          </div>
+
           <!-- Manage Group -->
           <div class="card">
             <h2>Manage Group</h2>
-            <p>Daftar group yang dimonitor oleh assistant untuk barter checking.</p>
+            <p>Group yang dimonitor oleh assistant.</p>
 
-            <div id="assistantGroupList"></div>
+            <div class="notice" style="margin-bottom:10px">
+              <strong>Group List Barter</strong> = tempat admin kirim jadwal/list channel barter. Format: XX-XX = link<br>
+              <strong>Group Konten</strong> = tempat admin kirim link bot kamu yang harus ada di channel barter lawan
+            </div>
+
+            <h3 style="font-size:14px;margin:14px 0 6px">📋 Group List Barter</h3>
+            <div id="assistantGroupListBarter"></div>
+
+            <h3 style="font-size:14px;margin:14px 0 6px">📦 Group Konten</h3>
+            <div id="assistantGroupListContent"></div>
 
             <div class="setup-divider"></div>
             <label for="assistantGroupId">Chat ID Group</label>
-            <input id="assistantGroupId" type="text" placeholder="-100xxxxxxxxxx" />
+            <input id="assistantGroupId" type="number" placeholder="-100xxxxxxxxxx" />
             <label for="assistantGroupTitle">Nama Group</label>
-            <input id="assistantGroupTitle" type="text" placeholder="Nama group untuk label" />
+            <input id="assistantGroupTitle" type="text" placeholder="Nama untuk label" />
+            <label for="assistantGroupType">Tipe Group</label>
+            <select id="assistantGroupType">
+              <option value="list">List Barter</option>
+              <option value="content">Konten</option>
+            </select>
             <button id="assistantAddGroupBtn" type="button" style="margin-top:10px">Tambah Group</button>
             <div id="assistantGroupMsg" class="notice hidden"></div>
+          </div>
+
+          <!-- Link Konten Tersimpan -->
+          <div class="card">
+            <h2>Link Konten Tersimpan</h2>
+            <p>Link bot kamu yang tersimpan dari Group Konten.</p>
+            <div id="assistantContentLinksCount" style="margin-bottom:8px"><span class="pill warn">Memuat...</span></div>
+            <div id="assistantContentLinksList" style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:#0d1623;margin-bottom:10px"></div>
+            <button class="btn-red" id="assistantDeleteLinksBtn" type="button">Hapus Semua Link Konten</button>
+            <div class="notice" style="margin-top:8px">Link ini otomatis tersimpan saat admin kirim di Group Konten. Dipakai sebagai referensi saat scan channel barter.</div>
+            <div id="assistantLinksMsg" class="notice hidden"></div>
           </div>
 
           <!-- Manual Check -->
@@ -2014,20 +2045,26 @@ Backend/API: https://apifsub.site</div>
             <h2>Manual Check Barter</h2>
             <p>Paste list barter untuk dicek secara manual oleh assistant.</p>
             <label for="assistantBarterText">List Barter</label>
-            <textarea id="assistantBarterText" placeholder="Paste list barter di sini..."></textarea>
+            <textarea id="assistantBarterText" style="min-height:150px" placeholder="Paste list barter di sini...
+
+Contoh:
+02-04 = https://t.me/+xxxxx
+04-06 = @username
+06-08 = https://t.me/+yyyyy"></textarea>
             <label class="switch-row" style="margin-top:8px">
-              <input id="assistantOnlyPassed" type="checkbox" />
-              <span>Tampilkan hanya slot yang lolos</span>
+              <input id="assistantOnlyPassed" type="checkbox" checked />
+              <span>Tampilkan hanya slot yang sudah lewat</span>
             </label>
             <button id="assistantCheckBtn" type="button" style="margin-top:10px">Cek Sekarang</button>
             <div id="assistantCheckMsg" class="notice hidden"></div>
-            <div id="assistantCheckResult" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d1623;overflow:auto;max-height:400px"></div>
+            <div id="assistantCheckResult" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d1623;overflow:auto;max-height:420px"></div>
+            <div id="assistantCheckBots" class="hidden" style="margin-top:8px;color:var(--muted);font-size:12px"></div>
           </div>
 
           <!-- History -->
           <div class="card">
             <h2>History Barter</h2>
-            <p>Riwayat pengecekan barter yang pernah dilakukan.</p>
+            <p>Riwayat pengecekan barter yang pernah dilakukan (maks 20).</p>
             <button id="assistantRefreshHistoryBtn" class="btn-secondary" type="button" style="margin-bottom:10px">Refresh History</button>
             <div id="assistantHistoryList"></div>
             <div id="assistantHistoryMsg" class="notice hidden"></div>
@@ -3397,27 +3434,27 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     };
 
     async function loadAssistantStatus(){
+      const statusBox = $("assistantStatusBox");
+      const loginCard = $("assistantLoginCard");
+      const logoutCard = $("assistantLogoutCard");
       try{
         const data = await api("/api/assistant/status");
-        const logged = data.logged_in || data.is_logged_in || false;
-        const statusBox = $("assistantStatusBox");
-        const logoutBox = $("assistantLogoutBox");
-        const loginCard = $("assistantLoginCard");
-        if(logged){
-          statusBox.className = "notice ok";
-          statusBox.textContent = `✅ Assistant sudah login${data.username ? ` sebagai @${data.username}` : ""}${data.phone ? ` (${data.phone})` : ""}`;
-          if(logoutBox) logoutBox.classList.remove("hidden");
+        if(!data.configured){
+          statusBox.innerHTML = `<span class="pill warn">⚠️ TELEGRAM_API_ID belum diset di ENV backend</span>`;
           if(loginCard) loginCard.classList.add("hidden");
+          if(logoutCard) logoutCard.classList.add("hidden");
+        }else if(data.logged_in){
+          const listeningText = data.listening ? " & listening" : "";
+          statusBox.innerHTML = `<span class="pill run">✅ Assistant aktif${listeningText}</span>`;
+          if(loginCard) loginCard.classList.add("hidden");
+          if(logoutCard) logoutCard.classList.remove("hidden");
         }else{
-          statusBox.className = "notice";
-          statusBox.textContent = "❌ Assistant belum login. Silakan login di bawah.";
-          if(logoutBox) logoutBox.classList.add("hidden");
+          statusBox.innerHTML = `<span class="pill stop">❌ Assistant belum login</span>`;
           if(loginCard) loginCard.classList.remove("hidden");
+          if(logoutCard) logoutCard.classList.add("hidden");
         }
       }catch(err){
-        const statusBox = $("assistantStatusBox");
-        statusBox.className = "notice error";
-        statusBox.textContent = err.message;
+        statusBox.innerHTML = `<span class="pill stop">❌ ${esc(err.message)}</span>`;
       }
     }
 
@@ -3451,56 +3488,87 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const data = await api("/api/assistant/verify-code", {method:"POST", body:JSON.stringify(body)});
         showMsg("assistantLoginMsg", data.message || "Login berhasil!", "ok");
         $("assistantStep2").classList.add("hidden");
+        $("assistantCode").value = "";
+        $("assistantPassword").value = "";
         await loadAssistantStatus();
-      }catch(err){ showMsg("assistantLoginMsg", err.message, "error"); }
+      }catch(err){
+        // Handle 2FA required
+        if(err.message && (err.message.toLowerCase().includes("2fa") || err.message.toLowerCase().includes("two-step"))){
+          showMsg("assistantLoginMsg", "Akun memiliki 2FA, masukkan password di field Password 2FA.", "error");
+          $("assistantPassword").focus();
+        }else{
+          showMsg("assistantLoginMsg", err.message, "error");
+        }
+      }
       finally{ $("assistantVerifyBtn").disabled = false; }
     }
 
     async function assistantLogout(){
       const ok = await confirmAction({
         title:"Logout Assistant?",
-        message:"Userbot assistant akan dilogout dari Telegram.",
+        message:"Userbot assistant akan dilogout dari Telegram. Monitoring barter akan berhenti.",
         okText:"Logout",
         okClass:"btn-red"
       });
       if(!ok) return;
       try{
         const data = await api("/api/assistant/logout", {method:"POST"});
-        showMsg("assistantLoginMsg", data.message || "Logout berhasil.", "ok");
+        showMsg("assistantLogoutMsg", data.message || "Logout berhasil.", "ok");
         $("assistantStep1").classList.remove("hidden");
         $("assistantStep2").classList.add("hidden");
+        $("assistantPhone").value = "";
+        $("assistantCode").value = "";
+        $("assistantPassword").value = "";
         await loadAssistantStatus();
-      }catch(err){ showMsg("assistantLoginMsg", err.message, "error"); }
+      }catch(err){ showMsg("assistantLogoutMsg", err.message, "error"); }
     }
 
     async function loadAssistantGroups(){
+      const boxList = $("assistantGroupListBarter");
+      const boxContent = $("assistantGroupListContent");
       try{
         const data = await api("/api/assistant/groups");
-        const groups = data.groups || data || [];
-        const box = $("assistantGroupList");
-        if(!Array.isArray(groups) || !groups.length){
-          box.innerHTML = `<div class="notice">Belum ada group yang dimonitor.</div>`;
-          return;
+        const groups = data.groups || [];
+        const listGroups = groups.filter(g => g.type === "list");
+        const contentGroups = groups.filter(g => g.type === "content");
+
+        if(!listGroups.length){
+          boxList.innerHTML = `<div class="notice">Belum ada group list barter.</div>`;
+        }else{
+          boxList.innerHTML = listGroups.map(g => `<div class="channel-item">
+            <div>
+              <strong>${esc(g.title || "Tanpa nama")}</strong><br>
+              <span class="muted small">ID: <code>${esc(String(g.chat_id))}</code></span>
+            </div>
+            <button class="btn-red" onclick="assistantRemoveGroup('${esc(String(g.chat_id))}')" type="button">Hapus</button>
+          </div>`).join("");
         }
-        box.innerHTML = groups.map(g => `<div class="channel-item">
-          <div>
-            <strong>${esc(g.title || g.chat_id)}</strong><br>
-            <span class="muted small">ID: <code>${esc(g.chat_id)}</code></span>
-          </div>
-          <button class="btn-red" onclick="assistantRemoveGroup('${esc(g.chat_id)}')" type="button">Hapus</button>
-        </div>`).join("");
+
+        if(!contentGroups.length){
+          boxContent.innerHTML = `<div class="notice">Belum ada group konten.</div>`;
+        }else{
+          boxContent.innerHTML = contentGroups.map(g => `<div class="channel-item">
+            <div>
+              <strong>${esc(g.title || "Tanpa nama")}</strong><br>
+              <span class="muted small">ID: <code>${esc(String(g.chat_id))}</code></span>
+            </div>
+            <button class="btn-red" onclick="assistantRemoveGroup('${esc(String(g.chat_id))}')" type="button">Hapus</button>
+          </div>`).join("");
+        }
       }catch(err){
-        $("assistantGroupList").innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+        boxList.innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+        boxContent.innerHTML = "";
       }
     }
 
     async function assistantAddGroup(){
       const chatId = $("assistantGroupId").value.trim();
       const title = $("assistantGroupTitle").value.trim();
+      const type = $("assistantGroupType").value;
       if(!chatId) return showMsg("assistantGroupMsg", "Chat ID wajib diisi.", "error");
       $("assistantAddGroupBtn").disabled = true;
       try{
-        const data = await api("/api/assistant/groups", {method:"POST", body:JSON.stringify({chat_id:chatId, title})});
+        const data = await api("/api/assistant/groups", {method:"POST", body:JSON.stringify({chat_id:Number(chatId), title, type})});
         showMsg("assistantGroupMsg", data.message || "Group ditambahkan.", "ok");
         $("assistantGroupId").value = "";
         $("assistantGroupTitle").value = "";
@@ -3524,6 +3592,40 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       }catch(err){ alert(err.message); }
     }
 
+    async function loadAssistantContentLinks(){
+      const countBox = $("assistantContentLinksCount");
+      const listBox = $("assistantContentLinksList");
+      try{
+        const data = await api("/api/assistant/content-links");
+        const links = data.links || [];
+        const count = data.count ?? links.length;
+        countBox.innerHTML = `<span class="pill ${count > 0 ? "run" : "warn"}">📦 ${count} link konten tersimpan</span>`;
+        if(!links.length){
+          listBox.innerHTML = `<span class="muted small">Belum ada link tersimpan.</span>`;
+        }else{
+          listBox.innerHTML = links.map(link => `<div style="padding:4px 0;border-bottom:1px solid var(--line);font-size:12px;word-break:break-all"><code>${esc(link)}</code></div>`).join("");
+        }
+      }catch(err){
+        countBox.innerHTML = `<span class="pill stop">Error</span>`;
+        listBox.innerHTML = `<span class="muted small">${esc(err.message)}</span>`;
+      }
+    }
+
+    async function assistantDeleteContentLinks(){
+      const ok = await confirmAction({
+        title:"Hapus Semua Link Konten?",
+        message:"Semua link konten tersimpan akan dihapus. Link baru akan tersimpan lagi saat admin kirim di Group Konten.",
+        okText:"Hapus Semua",
+        okClass:"btn-red"
+      });
+      if(!ok) return;
+      try{
+        const data = await api("/api/assistant/content-links", {method:"DELETE"});
+        showMsg("assistantLinksMsg", data.message || "Link konten dihapus.", "ok");
+        await loadAssistantContentLinks();
+      }catch(err){ showMsg("assistantLinksMsg", err.message, "error"); }
+    }
+
     async function assistantCheckBarter(){
       const text = $("assistantBarterText").value.trim();
       if(!text) return showMsg("assistantCheckMsg", "List barter wajib diisi.", "error");
@@ -3535,35 +3637,43 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         $("assistantCheckMsg").classList.add("hidden");
         const resultBox = $("assistantCheckResult");
         resultBox.classList.remove("hidden");
-        resultBox.innerHTML = data.report || data.html || `<pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
+        resultBox.innerHTML = data.report || `<pre>${esc(JSON.stringify(data.results || data, null, 2))}</pre>`;
+        const botsBox = $("assistantCheckBots");
+        if(data.bot_usernames_checked && data.bot_usernames_checked.length){
+          botsBox.classList.remove("hidden");
+          botsBox.textContent = `Bot yang dicek: ${data.bot_usernames_checked.map(b => "@" + b).join(", ")}`;
+        }else{
+          botsBox.classList.add("hidden");
+        }
       }catch(err){
         showMsg("assistantCheckMsg", err.message, "error");
         $("assistantCheckResult").classList.add("hidden");
+        $("assistantCheckBots").classList.add("hidden");
       }
       finally{ $("assistantCheckBtn").disabled = false; }
     }
 
     async function loadAssistantHistory(){
+      const box = $("assistantHistoryList");
       try{
         const data = await api("/api/assistant/barter-history");
-        const history = data.history || data || [];
-        const box = $("assistantHistoryList");
-        if(!Array.isArray(history) || !history.length){
+        const lists = data.lists || data.history || [];
+        if(!Array.isArray(lists) || !lists.length){
           box.innerHTML = `<div class="notice">Belum ada riwayat pengecekan.</div>`;
           return;
         }
-        box.innerHTML = history.map(h => {
-          const date = h.created_at || h.date || "";
-          const label = h.title || h.summary || `Cek ${date}`;
+        box.innerHTML = lists.slice(0, 20).map(h => {
+          const date = h.date || h.created_at || "";
+          const chatId = h.chat_id || "";
           return `<div class="channel-item">
             <div>
-              <strong>${esc(label)}</strong><br>
-              <span class="muted small">${esc(date)}${h.total ? ` · ${h.total} slot` : ""}${h.passed !== undefined ? ` · ${h.passed} lolos` : ""}</span>
+              <strong>${esc(date)}</strong><br>
+              <span class="muted small">Chat ID: <code>${esc(String(chatId))}</code></span>
             </div>
           </div>`;
         }).join("");
       }catch(err){
-        $("assistantHistoryList").innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+        box.innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
       }
     }
 
@@ -3574,11 +3684,13 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       $("assistantAddGroupBtn").addEventListener("click", assistantAddGroup);
       $("assistantCheckBtn").addEventListener("click", assistantCheckBarter);
       $("assistantRefreshHistoryBtn").addEventListener("click", loadAssistantHistory);
+      $("assistantDeleteLinksBtn").addEventListener("click", assistantDeleteContentLinks);
     }
 
     function loadAssistantPage(){
       loadAssistantStatus();
       loadAssistantGroups();
+      loadAssistantContentLinks();
       loadAssistantHistory();
     }
 
