@@ -934,6 +934,17 @@
       }
     }
 
+    /* ===== AUTO CONTENT ===== */
+    #page-autocontent .checklist{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    @media(max-width:620px){
+      #page-autocontent .checklist{
+        grid-template-columns:1fr;
+      }
+    }
+    /* ===== END AUTO CONTENT ===== */
+
   
 
     /* Hide validasi/webhook setelah hasil aman */
@@ -1511,6 +1522,7 @@
         <button class="nav-btn" data-page="backup" type="button"><span class="nav-icon"></span> Backup</button>
         <button class="nav-btn" data-page="setting" type="button"><span class="nav-icon"></span> Setting</button>
         <button class="nav-btn" data-page="assistant" type="button"><span class="nav-icon"></span> Assistant</button>
+        <button class="nav-btn" data-page="autocontent" type="button"><span class="nav-icon"></span> Auto Content</button>
       </nav>
 
     </aside>
@@ -2104,6 +2116,117 @@ Contoh:
           </div>
         </div>
       </section>
+
+      <!-- ===== PAGE AUTO CONTENT ===== -->
+      <section class="page" id="page-autocontent">
+        <div class="grid">
+
+          <!-- SECTION 1: STATUS & ANTRIAN -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+              <div>
+                <h2>Status &amp; Antrian</h2>
+                <p>Status konfigurasi dan antrian media yang menunggu diproses.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span id="acStatusBadge" class="pill warn">Belum dikonfigurasi</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+              <span id="acQueueText" class="muted small">–</span>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button id="acTriggerBtn" type="button" class="btn-green" disabled>▶ Jalankan Sekarang</button>
+              <button id="acValidateBtn" type="button" class="btn-secondary">✓ Validasi Channel</button>
+            </div>
+
+            <div id="acTriggerResult" class="notice hidden" style="margin-top:10px"></div>
+
+            <!-- Hasil validasi -->
+            <div id="acValidateResult" class="hidden" style="margin-top:12px">
+              <div id="acValidateItems" class="checklist"></div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: KONFIGURASI -->
+          <div class="card">
+            <h2>Konfigurasi Auto Content</h2>
+            <p>Atur channel sumber, channel distribusi, jadwal, dan template caption.</p>
+
+            <div id="acDistribWarning" class="notice error hidden" style="margin-top:0;margin-bottom:10px">
+              ⚠️ Channel Distribusi belum siap — bot perlu dijadikan admin di channel tersebut.
+            </div>
+
+            <div class="grid" style="gap:8px">
+              <div class="half">
+                <label for="acSourceChannel">Channel Sumber</label>
+                <input id="acSourceChannel" type="text" placeholder="@channel_sumber atau -100123456" />
+              </div>
+              <div class="half">
+                <label for="acDistribChannel">Channel Distribusi</label>
+                <input id="acDistribChannel" type="text" placeholder="@channel_distribusi atau -100123456" />
+              </div>
+            </div>
+
+            <!-- Toggle Enable -->
+            <div class="toggle-row" style="margin-top:10px">
+              <div>
+                <strong>Auto Content Aktif</strong>
+                <p>Aktifkan proses otomatis harian sesuai jadwal di bawah.</p>
+              </div>
+              <div id="acEnabledToggle" class="toggle"></div>
+            </div>
+
+            <!-- Jadwal -->
+            <label style="margin-top:12px">Jadwal Harian (WIB)</label>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px">
+                <input id="acHour" type="number" min="0" max="23" step="1" placeholder="HH" style="width:72px" />
+                <span class="muted">:</span>
+                <input id="acMinute" type="number" min="0" max="59" step="1" placeholder="MM" style="width:72px" />
+              </div>
+              <span class="muted small" id="acScheduleLabel">Jalankan otomatis setiap hari pukul --:-- WIB</span>
+            </div>
+
+            <!-- Batch Limit -->
+            <label for="acBatchLimit" style="margin-top:10px">Batch Limit</label>
+            <input id="acBatchLimit" type="number" min="1" max="500" step="1" placeholder="50" style="max-width:140px" />
+            <div class="muted small" style="margin-top:4px">Jumlah media per eksekusi (1–500)</div>
+
+            <!-- Caption Template -->
+            <label for="acCaptionTemplate" style="margin-top:10px">Caption Template</label>
+            <textarea id="acCaptionTemplate" placeholder="Kosongkan untuk pakai default.&#10;&#10;Placeholder tersedia: {title} {link} {code} {footer} {bot_name} {bot_username} {date} {index} {total}"></textarea>
+
+            <!-- Footer Text -->
+            <label for="acFooterText" style="margin-top:6px">Footer Text</label>
+            <textarea id="acFooterText" style="min-height:60px" placeholder="Teks footer, boleh kosong."></textarea>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <button id="acSaveBtn" type="button">Simpan Config</button>
+              <button id="acDeleteBtn" type="button" class="btn-red">Hapus Config</button>
+            </div>
+            <div id="acSaveMsg" class="notice hidden" style="margin-top:10px"></div>
+          </div>
+
+          <!-- SECTION 3: RIWAYAT JOB -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <div>
+                <h2 style="margin-bottom:0">Riwayat Job</h2>
+                <p style="margin:2px 0 0">Riwayat eksekusi Auto Content pada bot ini.</p>
+              </div>
+              <button id="acRefreshHistoryBtn" type="button" class="btn-secondary">↻ Refresh</button>
+            </div>
+            <div id="acHistoryBox">
+              <span class="muted small">Belum ada riwayat.</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      <!-- ===== END PAGE AUTO CONTENT ===== -->
 
     </main>
   </div>
@@ -3921,7 +4044,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       global:["Global","Pengaturan default semua bot agar ENV EasyPanel/VPS tetap pendek."],
       backup:["Backup","Download backup MongoDB dengan aman."],
       setting:["Setting","Default owner dan pengaturan global panel."],
-      assistant:["Assistant","Barter Checker Assistant — userbot Telegram untuk cek barter otomatis."]
+      assistant:["Assistant","Barter Checker Assistant — userbot Telegram untuk cek barter otomatis."],
+      autocontent:["Auto Content","Distribusi otomatis media dari channel sumber ke channel distribusi."]
     };
 
     function initNav(){
@@ -3956,6 +4080,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           }
           if(page === "assistant"){
             loadAssistantPage();
+          }
+          if(page === "autocontent"){
+            loadAutoContent();
           }
           render();
         });
@@ -4080,10 +4207,437 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.editStorageChannel = editStorageChannel;
     window.validateBot = validateBot;
 
+    // ===== AUTO CONTENT MODULE =====
+    (function(){
+      const acState = {
+        botId: null,
+        config: null,
+        defaults: {},
+        queueCount: 0,
+        configExists: false
+      };
+
+      // ---- helpers ----
+      function acBot(){
+        return window._acSelectedBot || null;
+      }
+
+      function acHeaders(){
+        return { "Content-Type":"application/json", Authorization:`Bearer ${state.token}` };
+      }
+
+      async function acApi(path, options={}){
+        const res = await fetch(`${API_BASE}${path}`, {
+          ...options,
+          headers:{ ...acHeaders(), ...(options.headers||{}) }
+        });
+        const raw = await res.text();
+        let data = {};
+        if(raw){ try{ data = JSON.parse(raw); }catch{ data = {detail:raw}; } }
+        if(!res.ok) throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        return data;
+      }
+
+      function acShowMsg(id, text, type=""){
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.className = `notice ${type}`.trim();
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+
+      function acHideMsg(id){
+        const el = document.getElementById(id);
+        if(el){ el.classList.add("hidden"); el.textContent = ""; }
+      }
+
+      function acEsc(v){ return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+      // ---- render helpers ----
+      function renderStatusBadge(enabled, configExists){
+        const badge = document.getElementById("acStatusBadge");
+        if(!badge) return;
+        if(!configExists){
+          badge.className = "pill warn";
+          badge.textContent = "Belum dikonfigurasi";
+        } else if(enabled){
+          badge.className = "pill run";
+          badge.textContent = "Aktif";
+        } else {
+          badge.className = "pill stop";
+          badge.textContent = "Nonaktif";
+        }
+      }
+
+      function renderQueueText(count, configExists){
+        const el = document.getElementById("acQueueText");
+        if(!el) return;
+        if(!configExists){ el.textContent = "–"; return; }
+        el.textContent = `${count} media menunggu di antrian`;
+      }
+
+      function renderTriggerBtn(count, configExists){
+        const btn = document.getElementById("acTriggerBtn");
+        if(!btn) return;
+        btn.disabled = !configExists || count === 0;
+      }
+
+      function renderForm(config, defaults){
+        const cfg = config || {};
+        const def = defaults || {};
+
+        const srcEl = document.getElementById("acSourceChannel");
+        const distEl = document.getElementById("acDistribChannel");
+        const hourEl = document.getElementById("acHour");
+        const minEl = document.getElementById("acMinute");
+        const batchEl = document.getElementById("acBatchLimit");
+        const captionEl = document.getElementById("acCaptionTemplate");
+        const footerEl = document.getElementById("acFooterText");
+        const toggle = document.getElementById("acEnabledToggle");
+
+        if(srcEl) srcEl.value = cfg.source_channel?.input || cfg.source_channel?.username ? `@${cfg.source_channel.username}` : (cfg.source_channel?.chat_id ? String(cfg.source_channel.chat_id) : "");
+        if(distEl) distEl.value = cfg.distribution_channel?.input || cfg.distribution_channel?.username ? `@${cfg.distribution_channel.username}` : (cfg.distribution_channel?.chat_id ? String(cfg.distribution_channel.chat_id) : "");
+        if(hourEl) hourEl.value = cfg.schedule_hour ?? def.hour ?? 8;
+        if(minEl) minEl.value = cfg.schedule_minute ?? def.minute ?? 0;
+        if(batchEl) batchEl.value = cfg.batch_limit ?? def.batch_limit ?? 50;
+        if(captionEl) captionEl.value = cfg.caption_template || "";
+        if(footerEl) footerEl.value = cfg.footer_text || "";
+        if(toggle) toggle.classList.toggle("on", Boolean(cfg.enabled));
+
+        updateScheduleLabel();
+
+        // Distribution channel warning
+        const distWarn = document.getElementById("acDistribWarning");
+        if(distWarn){
+          const distOk = cfg.distribution_channel?.ok;
+          distWarn.classList.toggle("hidden", distOk !== false);
+        }
+      }
+
+      function updateScheduleLabel(){
+        const h = document.getElementById("acHour");
+        const m = document.getElementById("acMinute");
+        const lbl = document.getElementById("acScheduleLabel");
+        if(!lbl) return;
+        const hv = String(h?.value ?? "").padStart(2,"0");
+        const mv = String(m?.value ?? "").padStart(2,"0");
+        lbl.textContent = `Jalankan otomatis setiap hari pukul ${hv}:${mv} WIB`;
+      }
+
+      function renderHistory(jobs){
+        const box = document.getElementById("acHistoryBox");
+        if(!box) return;
+        if(!jobs || !jobs.length){
+          box.innerHTML = `<span class="muted small">Belum ada riwayat.</span>`;
+          return;
+        }
+        const triggerLabel = { scheduled:"Terjadwal", manual:"Manual", manual_api:"Manual API" };
+        const triggerClass = { scheduled:"warn", manual:"run", manual_api:"stop" };
+        const statusLabel = { done:"Selesai", running:"Berjalan" };
+        const statusClass = { done:"run", running:"warn" };
+
+        box.innerHTML = `
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:12px">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,.09);color:#9aa8ba">
+                  <th style="padding:7px 8px;text-align:left;font-weight:720">Waktu</th>
+                  <th style="padding:7px 8px;text-align:left;font-weight:720">Trigger</th>
+                  <th style="padding:7px 8px;text-align:right;font-weight:720">Total</th>
+                  <th style="padding:7px 8px;text-align:right;font-weight:720">Berhasil</th>
+                  <th style="padding:7px 8px;text-align:right;font-weight:720">Gagal</th>
+                  <th style="padding:7px 8px;text-align:left;font-weight:720">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${jobs.map(j => {
+                  const tCls = triggerClass[j.trigger] || "warn";
+                  const sCls = statusClass[j.status] || "warn";
+                  const tLbl = triggerLabel[j.trigger] || j.trigger || "-";
+                  const sLbl = statusLabel[j.status] || j.status || "-";
+                  const dt = j.created_at ? new Date(j.created_at).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}) : "-";
+                  return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)">
+                    <td style="padding:7px 8px;color:#dce5f3">${acEsc(dt)}</td>
+                    <td style="padding:7px 8px"><span class="pill ${tCls}">${acEsc(tLbl)}</span></td>
+                    <td style="padding:7px 8px;text-align:right">${j.total_queued ?? "-"}</td>
+                    <td style="padding:7px 8px;text-align:right;color:#bbf7d0">${j.total_posted ?? "-"}</td>
+                    <td style="padding:7px 8px;text-align:right;color:#fecaca">${j.total_failed ?? "-"}</td>
+                    <td style="padding:7px 8px"><span class="pill ${sCls}">${acEsc(sLbl)}</span></td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      // ---- load / fetch ----
+      async function loadAutoContent(){
+        const bot = selectedBot();
+        if(!bot){
+          resetAcPage();
+          return;
+        }
+        window._acSelectedBot = bot;
+        acState.botId = bot.id;
+
+        acHideMsg("acSaveMsg");
+        acHideMsg("acTriggerResult");
+
+        try{
+          const data = await acApi(`/api/bots/${bot.id}/auto-content`);
+          const cfg = data.config || {};
+          const configExists = Object.keys(cfg).length > 0;
+          acState.config = configExists ? cfg : null;
+          acState.defaults = data.defaults || {};
+          acState.queueCount = data.queue_count || 0;
+          acState.configExists = configExists;
+
+          renderStatusBadge(cfg.enabled, configExists);
+          renderQueueText(acState.queueCount, configExists);
+          renderTriggerBtn(acState.queueCount, configExists);
+          renderForm(configExists ? cfg : {}, acState.defaults);
+
+          // load history juga
+          loadAcHistory();
+        }catch(err){
+          renderStatusBadge(false, false);
+          renderQueueText(0, false);
+          renderTriggerBtn(0, false);
+        }
+      }
+
+      async function loadAcHistory(){
+        const bot = selectedBot();
+        if(!bot) return;
+        try{
+          const data = await acApi(`/api/bots/${bot.id}/auto-content/history`);
+          renderHistory(data.jobs || []);
+        }catch(e){
+          renderHistory([]);
+        }
+      }
+
+      function resetAcPage(){
+        renderStatusBadge(false, false);
+        renderQueueText(0, false);
+        renderTriggerBtn(0, false);
+        renderForm({}, {});
+        renderHistory([]);
+        document.getElementById("acValidateResult")?.classList.add("hidden");
+        acHideMsg("acSaveMsg");
+        acHideMsg("acTriggerResult");
+      }
+
+      // ---- actions ----
+      async function acSaveConfig(){
+        const bot = selectedBot();
+        if(!bot) return acShowMsg("acSaveMsg","Pilih bot dulu.","error");
+
+        const sourceVal = document.getElementById("acSourceChannel")?.value.trim() || "";
+        const distribVal = document.getElementById("acDistribChannel")?.value.trim() || "";
+        const hour = parseInt(document.getElementById("acHour")?.value ?? "8", 10);
+        const minute = parseInt(document.getElementById("acMinute")?.value ?? "0", 10);
+        const batch = parseInt(document.getElementById("acBatchLimit")?.value ?? "50", 10);
+        const caption = document.getElementById("acCaptionTemplate")?.value || "";
+        const footer = document.getElementById("acFooterText")?.value || "";
+        const enabled = document.getElementById("acEnabledToggle")?.classList.contains("on") || false;
+
+        if(!sourceVal) return acShowMsg("acSaveMsg","Channel Sumber wajib diisi.","error");
+        if(!distribVal) return acShowMsg("acSaveMsg","Channel Distribusi wajib diisi.","error");
+        if(isNaN(hour)||hour<0||hour>23) return acShowMsg("acSaveMsg","Jam harus 0–23.","error");
+        if(isNaN(minute)||minute<0||minute>59) return acShowMsg("acSaveMsg","Menit harus 0–59.","error");
+        if(isNaN(batch)||batch<1||batch>500) return acShowMsg("acSaveMsg","Batch limit harus 1–500.","error");
+
+        const saveBtn = document.getElementById("acSaveBtn");
+        if(saveBtn) saveBtn.disabled = true;
+        acHideMsg("acSaveMsg");
+
+        try{
+          await acApi(`/api/bots/${bot.id}/auto-content`, {
+            method:"POST",
+            body: JSON.stringify({
+              source_channel: sourceVal,
+              distribution_channel: distribVal,
+              batch_limit: batch,
+              schedule_hour: hour,
+              schedule_minute: minute,
+              caption_template: caption,
+              footer_text: footer,
+              enabled
+            })
+          });
+          acShowMsg("acSaveMsg","Config berhasil disimpan.","ok");
+          await loadAutoContent();
+        }catch(err){
+          acShowMsg("acSaveMsg", err.message || "Gagal menyimpan config.", "error");
+        }finally{
+          if(saveBtn) saveBtn.disabled = false;
+        }
+      }
+
+      async function acDeleteConfig(){
+        const bot = selectedBot();
+        if(!bot) return;
+
+        const ok = await confirmAction({
+          title:"Hapus Config Auto Content",
+          message:`Seluruh konfigurasi Auto Content bot ini akan dihapus permanen. Lanjutkan?`,
+          target: bot.username ? `@${bot.username}` : (bot.first_name || bot.id),
+          okText:"Hapus",
+          okClass:"btn-red",
+          delayMs: 2000
+        });
+        if(!ok) return;
+
+        const delBtn = document.getElementById("acDeleteBtn");
+        if(delBtn) delBtn.disabled = true;
+        acHideMsg("acSaveMsg");
+
+        try{
+          await acApi(`/api/bots/${bot.id}/auto-content`, {method:"DELETE"});
+          acShowMsg("acSaveMsg","Config berhasil dihapus.","ok");
+          await loadAutoContent();
+        }catch(err){
+          acShowMsg("acSaveMsg", err.message || "Gagal menghapus config.", "error");
+        }finally{
+          if(delBtn) delBtn.disabled = false;
+        }
+      }
+
+      async function acValidateChannels(){
+        const bot = selectedBot();
+        if(!bot) return;
+
+        const btn = document.getElementById("acValidateBtn");
+        if(btn){ btn.disabled = true; btn.textContent = "Memvalidasi..."; }
+
+        const resultBox = document.getElementById("acValidateResult");
+        const itemsBox = document.getElementById("acValidateItems");
+        if(resultBox) resultBox.classList.add("hidden");
+
+        try{
+          const data = await acApi(`/api/bots/${bot.id}/auto-content/validate`, {method:"POST"});
+
+          const items = [];
+          if(data.source){
+            const src = data.source;
+            items.push({
+              ok: src.ok,
+              label: `Sumber: ${src.title || src.chat_id || "-"}`,
+              detail: src.detail || (src.ok ? "Channel valid" : "Channel tidak valid")
+            });
+          }
+          if(data.distribution){
+            const dist = data.distribution;
+            items.push({
+              ok: dist.ok,
+              label: `Distribusi: ${dist.title || dist.chat_id || "-"}`,
+              detail: dist.detail || (dist.ok ? "Channel valid, bot admin" : "Bot belum admin atau channel tidak valid")
+            });
+          }
+          (data.summary || []).forEach(s => {
+            if(!items.find(i => i.label === s.label)) items.push(s);
+          });
+
+          if(itemsBox){
+            itemsBox.innerHTML = items.map(it => `
+              <div class="check ${it.ok ? "" : "warn"}">
+                <div class="check-dot">${it.ok ? "✓" : "!"}</div>
+                <div>
+                  <strong>${acEsc(it.label)}</strong>
+                  <span>${acEsc(it.detail || "")}</span>
+                </div>
+              </div>`).join("");
+          }
+          if(resultBox) resultBox.classList.remove("hidden");
+
+          // Update distribusi warning
+          if(data.distribution && data.distribution.ok === false){
+            const dw = document.getElementById("acDistribWarning");
+            if(dw) dw.classList.remove("hidden");
+          }
+        }catch(err){
+          if(itemsBox) itemsBox.innerHTML = `<div class="notice error">${acEsc(err.message)}</div>`;
+          if(resultBox) resultBox.classList.remove("hidden");
+        }finally{
+          if(btn){ btn.disabled = false; btn.textContent = "✓ Validasi Channel"; }
+        }
+      }
+
+      async function acTrigger(){
+        const bot = selectedBot();
+        if(!bot) return;
+
+        const triggerBtn = document.getElementById("acTriggerBtn");
+        const resultEl = document.getElementById("acTriggerResult");
+
+        if(triggerBtn){ triggerBtn.disabled = true; triggerBtn.textContent = "⏳ Memproses..."; }
+        acHideMsg("acTriggerResult");
+
+        try{
+          const batch = parseInt(document.getElementById("acBatchLimit")?.value ?? "0", 10) || null;
+          const data = await acApi(`/api/bots/${bot.id}/auto-content/trigger`, {
+            method:"POST",
+            body: JSON.stringify({ batch_limit: batch || null })
+          });
+
+          if(resultEl){
+            resultEl.className = `notice ${data.ok ? "ok" : "error"}`;
+            resultEl.textContent = `${data.message || "Selesai"} — Diproses: ${data.total_processed ?? 0}, Berhasil: ${data.total_posted ?? 0}, Gagal: ${data.total_failed ?? 0}`;
+            resultEl.classList.remove("hidden");
+          }
+          // refresh data & history
+          await loadAutoContent();
+        }catch(err){
+          if(resultEl){
+            resultEl.className = "notice error";
+            resultEl.textContent = err.message || "Trigger gagal.";
+            resultEl.classList.remove("hidden");
+          }
+          // still try refresh trigger button state
+          renderTriggerBtn(acState.queueCount, acState.configExists);
+        }finally{
+          if(triggerBtn){ triggerBtn.disabled = !acState.configExists || acState.queueCount === 0; triggerBtn.textContent = "▶ Jalankan Sekarang"; }
+        }
+      }
+
+      // ---- event bindings ----
+      function initAutoContent(){
+        const togEl = document.getElementById("acEnabledToggle");
+        if(togEl) togEl.addEventListener("click", () => togEl.classList.toggle("on"));
+
+        const hourEl = document.getElementById("acHour");
+        const minEl = document.getElementById("acMinute");
+        if(hourEl) hourEl.addEventListener("input", updateScheduleLabel);
+        if(minEl) minEl.addEventListener("input", updateScheduleLabel);
+
+        const saveBtn = document.getElementById("acSaveBtn");
+        if(saveBtn) saveBtn.addEventListener("click", acSaveConfig);
+
+        const delBtn = document.getElementById("acDeleteBtn");
+        if(delBtn) delBtn.addEventListener("click", acDeleteConfig);
+
+        const valBtn = document.getElementById("acValidateBtn");
+        if(valBtn) valBtn.addEventListener("click", acValidateChannels);
+
+        const trigBtn = document.getElementById("acTriggerBtn");
+        if(trigBtn) trigBtn.addEventListener("click", acTrigger);
+
+        const refreshHistBtn = document.getElementById("acRefreshHistoryBtn");
+        if(refreshHistBtn) refreshHistBtn.addEventListener("click", loadAcHistory);
+      }
+
+      // expose to outer scope
+      window.loadAutoContent = loadAutoContent;
+      window._initAutoContent = initAutoContent;
+    })();
+    // ===== END AUTO CONTENT MODULE =====
+
     (async function init(){
       initNav();
       initBotSearch();
       initAssistant();
+      if(window._initAutoContent) window._initAutoContent();
       if(!state.token){ setLoginView(false); return; }
       setLoginView(true);
       try{ await loadDashboard(); }
