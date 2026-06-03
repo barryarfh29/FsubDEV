@@ -2138,8 +2138,8 @@ Contoh:
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-              <button id="acTriggerBtn" type="button" class="btn-green" disabled>▶ Jalankan Sekarang</button>
-              <button id="acValidateBtn" type="button" class="btn-secondary">✓ Validasi Channel</button>
+              <button id="acTriggerBtn" type="button" class="btn-green" disabled>▶ Kirim Sekarang</button>
+              <button id="acValidateBtn" type="button" class="btn-secondary">✓ Cek Channel</button>
             </div>
 
             <div id="acTriggerResult" class="notice hidden" style="margin-top:10px"></div>
@@ -2153,57 +2153,61 @@ Contoh:
           <!-- SECTION 2: KONFIGURASI -->
           <div class="card">
             <h2>Konfigurasi Auto Content</h2>
-            <p>Atur channel sumber, channel distribusi, jadwal, dan template caption.</p>
+            <p>Bot akan mengambil media dari <b>Channel Sumber</b>, lalu mengirimnya secara otomatis ke <b>Channel Tujuan</b> sesuai jadwal yang kamu set.</p>
 
             <div id="acDistribWarning" class="notice error hidden" style="margin-top:0;margin-bottom:10px">
-              ⚠️ Channel Distribusi belum siap — bot perlu dijadikan admin di channel tersebut.
+              ⚠️ Channel Tujuan belum siap — bot perlu dijadikan admin di channel tersebut agar bisa mengirim konten.
             </div>
 
             <div class="grid" style="gap:8px">
               <div class="half">
-                <label for="acSourceChannel">Channel Sumber</label>
-                <input id="acSourceChannel" type="text" placeholder="@channel_sumber atau -100123456" />
+                <label for="acSourceChannel">📥 Channel Sumber <span class="muted" style="font-weight:400">(tempat media diambil)</span></label>
+                <input id="acSourceChannel" type="text" placeholder="Contoh: @channelmedia atau -100123456" />
+                <div class="muted small" style="margin-top:4px">Channel berisi foto/video/dokumen yang ingin disebar otomatis. Bot harus sudah ada di channel ini.</div>
               </div>
               <div class="half">
-                <label for="acDistribChannel">Channel Distribusi</label>
-                <input id="acDistribChannel" type="text" placeholder="@channel_distribusi atau -100123456" />
+                <label for="acDistribChannel">📤 Channel Tujuan <span class="muted" style="font-weight:400">(tempat media dikirim)</span></label>
+                <input id="acDistribChannel" type="text" placeholder="Contoh: @channelpublik atau -100789012" />
+                <div class="muted small" style="margin-top:4px">Channel tempat hasil konten dikirim. Bot wajib menjadi <b>admin</b> di channel ini agar bisa posting.</div>
               </div>
             </div>
 
             <!-- Toggle Enable -->
-            <div class="toggle-row" style="margin-top:10px">
+            <div class="toggle-row" style="margin-top:12px">
               <div>
-                <strong>Auto Content Aktif</strong>
-                <p>Aktifkan proses otomatis harian sesuai jadwal di bawah.</p>
+                <strong>Aktifkan Auto Content</strong>
+                <p>Jika ON, bot akan otomatis mengirim konten ke Channel Tujuan setiap hari sesuai jadwal di bawah.</p>
               </div>
               <div id="acEnabledToggle" class="toggle"></div>
             </div>
 
             <!-- Jadwal -->
-            <label style="margin-top:12px">Jadwal Harian (WIB)</label>
+            <label style="margin-top:14px">🕐 Jadwal Kirim Harian (WIB)</label>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:6px">
                 <input id="acHour" type="number" min="0" max="23" step="1" placeholder="HH" style="width:72px" />
                 <span class="muted">:</span>
                 <input id="acMinute" type="number" min="0" max="59" step="1" placeholder="MM" style="width:72px" />
               </div>
-              <span class="muted small" id="acScheduleLabel">Jalankan otomatis setiap hari pukul --:-- WIB</span>
+              <span class="muted small" id="acScheduleLabel">Bot akan otomatis kirim konten setiap hari pukul --:-- WIB</span>
             </div>
 
             <!-- Batch Limit -->
-            <label for="acBatchLimit" style="margin-top:10px">Batch Limit</label>
+            <label for="acBatchLimit" style="margin-top:12px">📦 Jumlah Konten per Eksekusi</label>
             <input id="acBatchLimit" type="number" min="1" max="500" step="1" placeholder="50" style="max-width:140px" />
-            <div class="muted small" style="margin-top:4px">Jumlah media per eksekusi (1–500)</div>
+            <div class="muted small" style="margin-top:4px">Misal isi <b>10</b> = setiap jadwal bot kirim 10 media ke Channel Tujuan. Maksimal 500.</div>
 
             <!-- Caption Template -->
-            <label for="acCaptionTemplate" style="margin-top:10px">Caption Template</label>
-            <textarea id="acCaptionTemplate" placeholder="Kosongkan untuk pakai default.&#10;&#10;Placeholder tersedia: {title} {link} {code} {footer} {bot_name} {bot_username} {date} {index} {total}"></textarea>
+            <label for="acCaptionTemplate" style="margin-top:12px">✏️ Template Caption <span class="muted" style="font-weight:400">(opsional)</span></label>
+            <textarea id="acCaptionTemplate" placeholder="Kosongkan = pakai caption bawaan dari media aslinya.&#10;&#10;Contoh caption custom:&#10;📢 Konten terbaru!&#10;🔗 Link: {link}&#10;📅 Tanggal: {date}&#10;&#10;Variabel yang bisa dipakai: {title} {link} {code} {footer} {bot_name} {bot_username} {date} {index} {total}"></textarea>
+            <div class="muted small" style="margin-top:4px">Caption ini akan ditambahkan ke setiap media yang dikirim ke Channel Tujuan.</div>
 
             <!-- Footer Text -->
-            <label for="acFooterText" style="margin-top:6px">Footer Text</label>
-            <textarea id="acFooterText" style="min-height:60px" placeholder="Teks footer, boleh kosong."></textarea>
+            <label for="acFooterText" style="margin-top:10px">📝 Teks Footer <span class="muted" style="font-weight:400">(opsional)</span></label>
+            <textarea id="acFooterText" style="min-height:60px" placeholder="Contoh: Cek bot kami @namabot | t.me/channelkamu&#10;Boleh kosong jika tidak ingin ada footer."></textarea>
+            <div class="muted small" style="margin-top:4px">Teks ini muncul di bagian bawah setiap caption. Gunakan variabel <code>{footer}</code> di Caption Template untuk menampilkannya.</div>
 
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
               <button id="acSaveBtn" type="button">Simpan Config</button>
               <button id="acDeleteBtn" type="button" class="btn-red">Hapus Config</button>
             </div>
@@ -4597,7 +4601,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           // still try refresh trigger button state
           renderTriggerBtn(acState.queueCount, acState.configExists);
         }finally{
-          if(triggerBtn){ triggerBtn.disabled = !acState.configExists || acState.queueCount === 0; triggerBtn.textContent = "▶ Jalankan Sekarang"; }
+          if(triggerBtn){ triggerBtn.disabled = !acState.configExists || acState.queueCount === 0; triggerBtn.textContent = "▶ Kirim Sekarang"; }
         }
       }
 
