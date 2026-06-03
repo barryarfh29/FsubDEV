@@ -1523,6 +1523,7 @@
         <button class="nav-btn" data-page="setting" type="button"><span class="nav-icon"></span> Setting</button>
         <button class="nav-btn" data-page="assistant" type="button"><span class="nav-icon"></span> Assistant</button>
         <button class="nav-btn" data-page="autocontent" type="button"><span class="nav-icon"></span> Auto Content</button>
+        <button class="nav-btn" data-page="contentplan" type="button"><span class="nav-icon"></span> Content Plan</button>
       </nav>
 
     </aside>
@@ -2116,6 +2117,113 @@ Contoh:
           </div>
         </div>
       </section>
+
+      <!-- ===== PAGE CONTENT PLAN ===== -->
+      <section class="page" id="page-contentplan">
+        <div class="grid">
+
+          <!-- HEADER: list plans -->
+          <div class="card" id="cpListSection">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <div>
+                <h2 style="margin-bottom:2px">Content Plans</h2>
+                <p style="margin:0">Bot chain berlapis — media dari sumber disebarkan melalui urutan bot ke channel distribusi.</p>
+              </div>
+              <button id="cpNewBtn" type="button" class="btn-green">+ Buat Plan Baru</button>
+            </div>
+            <div id="cpListBox">
+              <span class="muted small">Memuat plans...</span>
+            </div>
+          </div>
+
+          <!-- FORM BUAT / EDIT -->
+          <div class="card hidden" id="cpFormSection">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <h2 id="cpFormTitle" style="margin:0">Buat Plan Baru</h2>
+              <button id="cpCancelBtn" type="button" class="btn-secondary">✕ Batal</button>
+            </div>
+
+            <label for="cpName">Nama Plan</label>
+            <input id="cpName" type="text" placeholder="Contoh: Plan Pagi - Konten Hiburan" />
+
+            <!-- Bot Chain -->
+            <label style="margin-top:12px">🔗 Bot Chain <span class="muted" style="font-weight:400">(urutan dari Terdalam ke Terluar)</span></label>
+            <div class="notice" style="margin-top:0;margin-bottom:8px;font-size:11.5px">
+              <b>Bot Terdalam</b> = Bot yang menyimpan media asli &nbsp;→&nbsp; <b>Bot Terluar</b> = Bot yang menghasilkan link publik untuk disebar.<br>
+              User akan diarahkan join channel tiap bot dari luar ke dalam.
+            </div>
+            <div id="cpChainList" style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px"></div>
+            <button id="cpAddBotBtn" type="button" class="btn-secondary" style="width:100%;margin-top:2px">+ Tambah Bot ke Chain</button>
+
+            <div class="grid" style="gap:8px;margin-top:12px">
+              <div class="half">
+                <label for="cpSourceChannel">📥 Channel Sumber <span class="muted" style="font-weight:400">(tempat media diambil)</span></label>
+                <input id="cpSourceChannel" type="text" placeholder="@channelmedia atau -100123456" />
+                <div class="muted small" style="margin-top:3px">Bot terdalam harus sudah ada di channel/group ini.</div>
+              </div>
+              <div class="half">
+                <label for="cpDistribChannel">📤 Channel Tujuan <span class="muted" style="font-weight:400">(tempat link dikirim)</span></label>
+                <input id="cpDistribChannel" type="text" placeholder="@channelpublik atau -100789012" />
+                <div class="muted small" style="margin-top:3px">Bot terluar wajib menjadi admin di channel ini.</div>
+              </div>
+            </div>
+
+            <div class="toggle-row" style="margin-top:12px">
+              <div>
+                <strong>Aktifkan Plan</strong>
+                <p>Plan akan berjalan otomatis sesuai jadwal yang diset.</p>
+              </div>
+              <div id="cpEnabledToggle" class="toggle on"></div>
+            </div>
+
+            <label style="margin-top:14px">🕐 Jadwal Kirim Harian (WIB)</label>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px">
+                <input id="cpHour" type="number" min="0" max="23" step="1" placeholder="HH" style="width:72px" />
+                <span class="muted">:</span>
+                <input id="cpMinute" type="number" min="0" max="59" step="1" placeholder="MM" style="width:72px" />
+              </div>
+              <span class="muted small" id="cpScheduleLabel">Kirim otomatis setiap hari pukul --:-- WIB</span>
+            </div>
+
+            <label for="cpBatchLimit" style="margin-top:12px">📦 Jumlah Konten per Eksekusi</label>
+            <input id="cpBatchLimit" type="number" min="1" max="500" step="1" placeholder="50" style="max-width:140px" />
+            <div class="muted small" style="margin-top:3px">Misal isi 10 = setiap jadwal kirim 10 link ke Channel Tujuan. Maks 500.</div>
+
+            <label for="cpCaptionTemplate" style="margin-top:12px">✏️ Caption Template <span class="muted" style="font-weight:400">(opsional)</span></label>
+            <textarea id="cpCaptionTemplate" placeholder="Kosongkan = pakai caption bawaan.&#10;&#10;Variabel: {title} {link} {code} {footer} {bot_name} {bot_username} {date} {index} {total} {chain_depth}"></textarea>
+
+            <label for="cpFooterText" style="margin-top:8px">📝 Footer Text <span class="muted" style="font-weight:400">(opsional)</span></label>
+            <textarea id="cpFooterText" style="min-height:60px" placeholder="Contoh: Cek bot kami @namabot | t.me/channelkamu"></textarea>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+              <button id="cpSaveBtn" type="button">💾 Simpan Plan</button>
+              <button id="cpCancelBtn2" type="button" class="btn-secondary">Batal</button>
+            </div>
+            <div id="cpFormMsg" class="notice hidden" style="margin-top:10px"></div>
+          </div>
+
+          <!-- TRIGGER RESULT -->
+          <div id="cpTriggerResultCard" class="card hidden">
+            <h2 style="margin-bottom:6px">Hasil Eksekusi</h2>
+            <div id="cpTriggerResultBox"></div>
+          </div>
+
+          <!-- RIWAYAT JOB -->
+          <div class="card hidden" id="cpHistorySection">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <div>
+                <h2 style="margin-bottom:0">Riwayat Job</h2>
+                <p style="margin:2px 0 0" id="cpHistoryPlanName" class="muted small"></p>
+              </div>
+              <button id="cpRefreshHistoryBtn" type="button" class="btn-secondary">↻ Refresh</button>
+            </div>
+            <div id="cpHistoryBox"><span class="muted small">Belum ada riwayat.</span></div>
+          </div>
+
+        </div>
+      </section>
+      <!-- ===== END PAGE CONTENT PLAN ===== -->
 
       <!-- ===== PAGE AUTO CONTENT ===== -->
       <section class="page" id="page-autocontent">
@@ -4049,7 +4157,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       backup:["Backup","Download backup MongoDB dengan aman."],
       setting:["Setting","Default owner dan pengaturan global panel."],
       assistant:["Assistant","Barter Checker Assistant — userbot Telegram untuk cek barter otomatis."],
-      autocontent:["Auto Content","Distribusi otomatis media dari channel sumber ke channel distribusi."]
+      autocontent:["Auto Content","Distribusi otomatis media dari channel sumber ke channel distribusi."],
+      contentplan:["Content Plan","Sistem Bot Chain — distribusi konten melewati beberapa bot berlapis."]
     };
 
     function initNav(){
@@ -4087,6 +4196,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           }
           if(page === "autocontent"){
             loadAutoContent();
+          }
+          if(page === "contentplan"){
+            loadContentPlans();
           }
           render();
         });
@@ -4211,7 +4323,344 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.editStorageChannel = editStorageChannel;
     window.validateBot = validateBot;
 
-    // ===== AUTO CONTENT MODULE =====
+    // ===== CONTENT PLAN MODULE =====
+    (function(){
+      const cpState = {
+        plans: [],
+        bots: [],
+        editingPlanId: null,
+        chainBotIds: [],
+        currentHistoryPlanId: null
+      };
+
+      function cpEsc(v){ return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+      function cpShowMsg(id,text,type=''){
+        const el=document.getElementById(id);
+        if(!el)return;
+        el.className=`notice ${type}`.trim();
+        el.textContent=text;
+        el.classList.remove('hidden');
+      }
+      function cpHideMsg(id){ const el=document.getElementById(id); if(el){el.classList.add('hidden');el.textContent='';} }
+
+      async function cpApi(path,options={}){
+        const res=await fetch(`${API_BASE}${path}`,{...options,headers:{'Content-Type':'application/json',Authorization:`Bearer ${state.token}`,...(options.headers||{})}});
+        const raw=await res.text();
+        let data={};
+        if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
+        if(!res.ok) throw new Error(data.detail||data.message||`HTTP ${res.status}`);
+        return data;
+      }
+
+      function cpBotName(botId){
+        const b=cpState.bots.find(b=>b.id===botId);
+        if(!b) return botId;
+        return b.username?`@${b.username}`:(b.first_name||'Bot');
+      }
+
+      function renderChainVisual(chain){
+        if(!chain||!chain.length) return '<span class="muted small">–</span>';
+        return chain.map((id,i)=>{
+          const name=cpEsc(cpBotName(id));
+          const isFirst=i===0, isLast=i===chain.length-1;
+          const label=isFirst&&isLast?'<span class="muted small">(Satu-satunya)</span>':isFirst?'<span class="muted small">(Terdalam)</span>':isLast?'<span class="muted small">(Terluar)</span>':'';
+          const arrow=i<chain.length-1?'<span class="muted" style="margin:0 4px">→</span>':'';
+          return `<span style="display:inline-flex;align-items:center;gap:3px"><b>${name}</b>${label}</span>${arrow}`;
+        }).join('');
+      }
+
+      function renderPlansList(){
+        const box=document.getElementById('cpListBox');
+        if(!box)return;
+        if(!cpState.plans.length){
+          box.innerHTML=`<div class="notice">Belum ada Content Plan. Klik <b>+ Buat Plan Baru</b> untuk mulai.</div>`;
+          return;
+        }
+        box.innerHTML=cpState.plans.map(plan=>{
+          const enabled=plan.enabled;
+          const srcName=plan.source_channel?.title||plan.source_channel?.username?`@${plan.source_channel.username}`:(plan.source_channel?.input||'–');
+          const distName=plan.distribution_channel?.title||plan.distribution_channel?.username?`@${plan.distribution_channel.username}`:(plan.distribution_channel?.input||'–');
+          const distWarn=plan.distribution_channel?.ok===false?`<span class="pill warn" style="margin-left:6px">⚠ Bot belum admin</span>`:'';
+          const hh=String(plan.schedule_hour??0).padStart(2,'0');
+          const mm=String(plan.schedule_minute??0).padStart(2,'0');
+          return `<div class="channel-item" style="flex-direction:column;align-items:stretch;gap:10px;padding:13px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong style="font-size:14px">${cpEsc(plan.name)}</strong>
+                  <span class="pill ${enabled?'run':'stop'}">${enabled?'Aktif':'Nonaktif'}</span>
+                </div>
+                <div style="margin-top:6px;font-size:12px;color:#dce5f3;flex-wrap:wrap;display:flex;align-items:center;gap:4px">
+                  ${renderChainVisual(plan.bot_chain)}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <div class="toggle ${enabled?'on':''}" id="cpToggle_${cpEsc(plan.id)}" title="${enabled?'Nonaktifkan':'Aktifkan'}" onclick="cpTogglePlan('${cpEsc(plan.id)}')"></div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11.8px;color:#9aa8ba">
+              <div>📥 Sumber: <span style="color:#dce5f3">${cpEsc(srcName)}</span></div>
+              <div>📤 Tujuan: <span style="color:#dce5f3">${cpEsc(distName)}</span>${distWarn}</div>
+              <div>🕐 Jadwal: <span style="color:#dce5f3">${hh}:${mm} WIB</span></div>
+              <div>📦 Batch: <span style="color:#dce5f3">${plan.batch_limit??50}</span></div>
+              <div>⏳ Antrian: <span style="color:#dce5f3">${plan.queue_count??0} media</span></div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="btn-green" style="font-size:11.5px;padding:7px 10px" onclick="cpTriggerPlan('${cpEsc(plan.id)}')" ${(!plan.queue_count||plan.queue_count===0)?'disabled':''}>▶ Jalankan</button>
+              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpEditPlan('${cpEsc(plan.id)}')">✏ Edit</button>
+              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpShowHistory('${cpEsc(plan.id)}','${cpEsc(plan.name)}')">📋 Riwayat</button>
+              <button class="btn-red" style="font-size:11.5px;padding:7px 10px" onclick="cpDeletePlan('${cpEsc(plan.id)}','${cpEsc(plan.name)}')">🗑 Hapus</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderChainForm(){
+        const box=document.getElementById('cpChainList');
+        if(!box)return;
+        const chain=cpState.chainBotIds;
+        if(!chain.length){
+          box.innerHTML=`<div class="notice" style="margin:0">Belum ada bot. Klik "+ Tambah Bot ke Chain" di bawah.</div>`;
+          return;
+        }
+        box.innerHTML=chain.map((botId,i)=>{
+          const isFirst=i===0,isLast=i===chain.length-1;
+          const depthLabel=chain.length===1?'Bot Tunggal':isFirst?`Bot ${i+1} — Terdalam (punya media asli)`:isLast?`Bot ${i+1} — Terluar (hasilkan link publik)`:`Bot ${i+1}`;
+          const opts=cpState.bots.map(b=>{
+            const nm=b.username?`@${b.username}`:(b.first_name||'Bot');
+            const selected=b.id===botId?'selected':'';
+            return `<option value="${cpEsc(b.id)}" ${selected}>${cpEsc(nm)}</option>`;
+          }).join('');
+          return `<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span class="muted small" style="min-width:200px;flex:0 0 auto">${cpEsc(depthLabel)}</span>
+            <select onchange="cpChainBotChange(${i},this.value)" style="flex:1;min-width:160px">
+              <option value="">— Pilih Bot —</option>
+              ${opts}
+            </select>
+            <div style="display:flex;gap:4px">
+              ${i>0?`<button class="btn-secondary" type="button" style="padding:5px 8px;font-size:11px" onclick="cpChainMove(${i},-1)">↑</button>`:''}
+              ${i<chain.length-1?`<button class="btn-secondary" type="button" style="padding:5px 8px;font-size:11px" onclick="cpChainMove(${i},1)">↓</button>`:''}
+              <button class="btn-red" type="button" style="padding:5px 8px;font-size:11px" onclick="cpChainRemove(${i})">✕</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function cpUpdateScheduleLabel(){
+        const h=document.getElementById('cpHour');
+        const m=document.getElementById('cpMinute');
+        const lbl=document.getElementById('cpScheduleLabel');
+        if(!lbl)return;
+        const hv=String(h?.value??'').padStart(2,'0');
+        const mv=String(m?.value??'').padStart(2,'0');
+        lbl.textContent=`Kirim otomatis setiap hari pukul ${hv}:${mv} WIB`;
+      }
+
+      function showList(){ document.getElementById('cpListSection')?.classList.remove('hidden'); }
+      function hideForm(){ document.getElementById('cpFormSection')?.classList.add('hidden'); }
+      function showForm(){ document.getElementById('cpFormSection')?.classList.remove('hidden'); }
+      function hideHistory(){ document.getElementById('cpHistorySection')?.classList.add('hidden'); }
+      function hideTriggerResult(){ document.getElementById('cpTriggerResultCard')?.classList.add('hidden'); }
+
+      function resetForm(){
+        cpState.editingPlanId=null;
+        cpState.chainBotIds=[''];
+        const ids=['cpName','cpSourceChannel','cpDistribChannel','cpCaptionTemplate','cpFooterText'];
+        ids.forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+        const h=document.getElementById('cpHour'); if(h)h.value=8;
+        const m=document.getElementById('cpMinute'); if(m)m.value=0;
+        const b=document.getElementById('cpBatchLimit'); if(b)b.value=50;
+        const tog=document.getElementById('cpEnabledToggle'); if(tog)tog.classList.add('on');
+        document.getElementById('cpFormTitle').textContent='Buat Plan Baru';
+        cpHideMsg('cpFormMsg');
+        cpUpdateScheduleLabel();
+        renderChainForm();
+      }
+
+      function fillForm(plan){
+        cpState.editingPlanId=plan.id;
+        cpState.chainBotIds=[...(plan.bot_chain||[''])];
+        document.getElementById('cpName').value=plan.name||'';
+        const src=plan.source_channel;
+        document.getElementById('cpSourceChannel').value=src?.input||(src?.username?`@${src.username}`:src?.chat_id?String(src.chat_id):'');
+        const dist=plan.distribution_channel;
+        document.getElementById('cpDistribChannel').value=dist?.input||(dist?.username?`@${dist.username}`:dist?.chat_id?String(dist.chat_id):'');
+        document.getElementById('cpHour').value=plan.schedule_hour??8;
+        document.getElementById('cpMinute').value=plan.schedule_minute??0;
+        document.getElementById('cpBatchLimit').value=plan.batch_limit??50;
+        document.getElementById('cpCaptionTemplate').value=plan.caption_template||'';
+        document.getElementById('cpFooterText').value=plan.footer_text||'';
+        document.getElementById('cpEnabledToggle').classList.toggle('on',Boolean(plan.enabled));
+        document.getElementById('cpFormTitle').textContent='Edit Plan';
+        cpHideMsg('cpFormMsg');
+        cpUpdateScheduleLabel();
+        renderChainForm();
+      }
+
+      async function loadContentPlans(){
+        const box=document.getElementById('cpListBox');
+        if(box) box.innerHTML=`<span class="muted small">Memuat...</span>`;
+        hideForm(); hideHistory(); hideTriggerResult();
+        try{
+          const data=await cpApi('/api/content-plans');
+          cpState.plans=data.plans||[];
+          cpState.bots=data.bots||[];
+          renderPlansList();
+        }catch(err){
+          if(box) box.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+        }
+      }
+
+      async function cpSavePlan(){
+        const name=(document.getElementById('cpName')?.value||'').trim();
+        const src=(document.getElementById('cpSourceChannel')?.value||'').trim();
+        const dist=(document.getElementById('cpDistribChannel')?.value||'').trim();
+        const hour=parseInt(document.getElementById('cpHour')?.value??'8',10);
+        const minute=parseInt(document.getElementById('cpMinute')?.value??'0',10);
+        const batch=parseInt(document.getElementById('cpBatchLimit')?.value??'50',10);
+        const caption=(document.getElementById('cpCaptionTemplate')?.value||'');
+        const footer=(document.getElementById('cpFooterText')?.value||'');
+        const enabled=document.getElementById('cpEnabledToggle')?.classList.contains('on')??true;
+        const chain=cpState.chainBotIds.filter(Boolean);
+
+        if(!name) return cpShowMsg('cpFormMsg','Nama Plan wajib diisi.','error');
+        if(!chain.length) return cpShowMsg('cpFormMsg','Tambahkan minimal 1 bot ke chain.','error');
+        const dupes=chain.filter((id,i)=>chain.indexOf(id)!==i);
+        if(dupes.length) return cpShowMsg('cpFormMsg','Ada bot yang duplikat dalam chain. Tiap bot hanya boleh muncul sekali.','error');
+        if(!src) return cpShowMsg('cpFormMsg','Channel Sumber wajib diisi.','error');
+        if(!dist) return cpShowMsg('cpFormMsg','Channel Tujuan wajib diisi.','error');
+        if(isNaN(hour)||hour<0||hour>23) return cpShowMsg('cpFormMsg','Jam harus 0–23.','error');
+        if(isNaN(minute)||minute<0||minute>59) return cpShowMsg('cpFormMsg','Menit harus 0–59.','error');
+        if(isNaN(batch)||batch<1||batch>500) return cpShowMsg('cpFormMsg','Batch limit harus 1–500.','error');
+
+        const btn=document.getElementById('cpSaveBtn');
+        if(btn) btn.disabled=true;
+        cpHideMsg('cpFormMsg');
+
+        try{
+          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,caption_template:caption,footer_text:footer,enabled};
+          if(cpState.editingPlanId){
+            await cpApi(`/api/content-plans/${cpState.editingPlanId}`,{method:'PUT',body:JSON.stringify(body)});
+            cpShowMsg('cpFormMsg','Plan berhasil diperbarui.','ok');
+          }else{
+            await cpApi('/api/content-plans',{method:'POST',body:JSON.stringify(body)});
+            cpShowMsg('cpFormMsg','Plan berhasil dibuat.','ok');
+          }
+          setTimeout(async()=>{ hideForm(); await loadContentPlans(); },900);
+        }catch(err){ cpShowMsg('cpFormMsg',err.message,'error'); }
+        finally{ if(btn) btn.disabled=false; }
+      }
+
+      async function cpDeletePlan(planId,planName){
+        const ok=await confirmAction({title:'Hapus Content Plan?',message:`Plan "${planName}" dan seluruh riwayatnya akan dihapus permanen.`,target:planName,okText:'Hapus Plan',okClass:'btn-red',delayMs:1500});
+        if(!ok)return;
+        try{
+          await cpApi(`/api/content-plans/${planId}`,{method:'DELETE'});
+          await loadContentPlans();
+        }catch(err){ alert(err.message); }
+      }
+
+      async function cpTogglePlan(planId){
+        try{
+          const data=await cpApi(`/api/content-plans/${planId}/toggle`,{method:'POST'});
+          const plan=cpState.plans.find(p=>p.id===planId);
+          if(plan) plan.enabled=data.enabled;
+          renderPlansList();
+        }catch(err){ alert(err.message); }
+      }
+
+      async function cpTriggerPlan(planId){
+        const plan=cpState.plans.find(p=>p.id===planId);
+        const batch=plan?.batch_limit||null;
+        const resultCard=document.getElementById('cpTriggerResultCard');
+        const resultBox=document.getElementById('cpTriggerResultBox');
+        if(resultCard) resultCard.classList.remove('hidden');
+        if(resultBox) resultBox.innerHTML=`<span class="muted small">⏳ Memproses...</span>`;
+        try{
+          const data=await cpApi(`/api/content-plans/${planId}/trigger`,{method:'POST',body:JSON.stringify({batch_limit:batch})});
+          if(resultBox){
+            resultBox.innerHTML=`<div class="notice ${data.ok?'ok':'error'}">${cpEsc(data.message||'Selesai')} — Diproses: ${data.total_processed??0}, Berhasil: ${data.total_posted??0}, Gagal: ${data.total_failed??0}</div>`;
+          }
+          await loadContentPlans();
+          cpShowHistory(planId, plan?.name||'');
+        }catch(err){
+          if(resultBox) resultBox.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+        }
+      }
+
+      async function cpShowHistory(planId,planName){
+        const sec=document.getElementById('cpHistorySection');
+        const box=document.getElementById('cpHistoryBox');
+        const lbl=document.getElementById('cpHistoryPlanName');
+        if(!sec||!box)return;
+        cpState.currentHistoryPlanId=planId;
+        sec.classList.remove('hidden');
+        if(lbl) lbl.textContent=planName?`Plan: ${planName}`:'';
+        box.innerHTML=`<span class="muted small">Memuat riwayat...</span>`;
+        try{
+          const data=await cpApi(`/api/content-plans/${planId}/history`);
+          renderHistory(data.jobs||[],box);
+        }catch(err){
+          box.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+        }
+      }
+
+      function renderHistory(jobs,box){
+        if(!jobs.length){ box.innerHTML=`<span class="muted small">Belum ada riwayat.</span>`; return; }
+        const tLbl={scheduled:'Terjadwal',manual:'Manual',manual_api:'Manual API'};
+        const tCls={scheduled:'warn',manual:'run',manual_api:'stop'};
+        const sLbl={done:'Selesai',running:'Berjalan'};
+        const sCls={done:'run',running:'warn'};
+        box.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="border-bottom:1px solid rgba(255,255,255,.09);color:#9aa8ba">
+            <th style="padding:7px 8px;text-align:left;font-weight:720">Waktu</th>
+            <th style="padding:7px 8px;text-align:left;font-weight:720">Trigger</th>
+            <th style="padding:7px 8px;text-align:right;font-weight:720">Total</th>
+            <th style="padding:7px 8px;text-align:right;font-weight:720">Berhasil</th>
+            <th style="padding:7px 8px;text-align:right;font-weight:720">Gagal</th>
+            <th style="padding:7px 8px;text-align:left;font-weight:720">Status</th>
+          </tr></thead><tbody>
+          ${jobs.map(j=>{
+            const tc=tCls[j.trigger]||'warn'; const sc=sCls[j.status]||'warn';
+            const dt=j.created_at?new Date(j.created_at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'-';
+            return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)">
+              <td style="padding:7px 8px;color:#dce5f3">${cpEsc(dt)}</td>
+              <td style="padding:7px 8px"><span class="pill ${tc}">${cpEsc(tLbl[j.trigger]||j.trigger||'-')}</span></td>
+              <td style="padding:7px 8px;text-align:right">${j.total_queued??'-'}</td>
+              <td style="padding:7px 8px;text-align:right;color:#bbf7d0">${j.total_posted??'-'}</td>
+              <td style="padding:7px 8px;text-align:right;color:#fecaca">${j.total_failed??'-'}</td>
+              <td style="padding:7px 8px"><span class="pill ${sc}">${cpEsc(sLbl[j.status]||j.status||'-')}</span></td>
+            </tr>`;
+          }).join('')}
+          </tbody></table></div>`;
+      }
+
+      function initContentPlan(){
+        document.getElementById('cpNewBtn')?.addEventListener('click',()=>{ resetForm(); showForm(); document.getElementById('cpListSection')?.scrollIntoView({behavior:'smooth'}); });
+        document.getElementById('cpCancelBtn')?.addEventListener('click',()=>{ hideForm(); cpHideMsg('cpFormMsg'); });
+        document.getElementById('cpCancelBtn2')?.addEventListener('click',()=>{ hideForm(); cpHideMsg('cpFormMsg'); });
+        document.getElementById('cpSaveBtn')?.addEventListener('click',cpSavePlan);
+        document.getElementById('cpAddBotBtn')?.addEventListener('click',()=>{ cpState.chainBotIds.push(''); renderChainForm(); });
+        document.getElementById('cpRefreshHistoryBtn')?.addEventListener('click',()=>{ if(cpState.currentHistoryPlanId) cpShowHistory(cpState.currentHistoryPlanId,''); });
+        const tog=document.getElementById('cpEnabledToggle');
+        if(tog) tog.addEventListener('click',()=>tog.classList.toggle('on'));
+        const h=document.getElementById('cpHour'); if(h) h.addEventListener('input',cpUpdateScheduleLabel);
+        const m=document.getElementById('cpMinute'); if(m) m.addEventListener('input',cpUpdateScheduleLabel);
+      }
+
+      window.loadContentPlans=loadContentPlans;
+      window.cpTogglePlan=cpTogglePlan;
+      window.cpTriggerPlan=cpTriggerPlan;
+      window.cpEditPlan=function(planId){ const plan=cpState.plans.find(p=>p.id===planId); if(!plan)return; fillForm(plan); showForm(); document.getElementById('cpFormSection')?.scrollIntoView({behavior:'smooth'}); };
+      window.cpDeletePlan=cpDeletePlan;
+      window.cpShowHistory=cpShowHistory;
+      window.cpChainBotChange=function(i,val){ cpState.chainBotIds[i]=val; renderChainForm(); };
+      window.cpChainMove=function(i,dir){ const arr=cpState.chainBotIds; const ni=i+dir; if(ni<0||ni>=arr.length)return; [arr[i],arr[ni]]=[arr[ni],arr[i]]; renderChainForm(); };
+      window.cpChainRemove=function(i){ cpState.chainBotIds.splice(i,1); if(!cpState.chainBotIds.length) cpState.chainBotIds.push(''); renderChainForm(); };
+      window._initContentPlan=initContentPlan;
+    })();
+    // ===== END CONTENT PLAN MODULE =====
     (function(){
       const acState = {
         botId: null,
@@ -4642,6 +5091,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       initBotSearch();
       initAssistant();
       if(window._initAutoContent) window._initAutoContent();
+      if(window._initContentPlan) window._initContentPlan();
       if(!state.token){ setLoginView(false); return; }
       setLoginView(true);
       try{ await loadDashboard(); }
