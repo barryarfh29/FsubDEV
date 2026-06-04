@@ -4436,7 +4436,11 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           cpState.bots=data.bots||[];
           renderPlansList();
         }catch(err){
-          if(box) box.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+          if(err.message && (err.message.includes('Not Found') || err.message.includes('404'))){
+            if(box) box.innerHTML=`<div class="notice">Fitur Content Plan belum tersedia di backend. Pastikan server sudah mendukung endpoint ini.</div>`;
+          }else{
+            if(box) box.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+          }
         }
       }
 
@@ -4656,8 +4660,13 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           renderThumbStats();
           renderThumbList();
         }catch(err){
-          const box=document.getElementById('cpThumbList');
-          if(box) box.innerHTML=`<div class="notice error">${tEsc(err.message)}</div>`;
+          if(err.message && (err.message.includes('Not Found') || err.message.includes('404'))){
+            const box=document.getElementById('cpThumbList');
+            if(box) box.innerHTML=`<span class="muted small">Endpoint thumbnail belum tersedia di backend.</span>`;
+          }else{
+            const box=document.getElementById('cpThumbList');
+            if(box) box.innerHTML=`<div class="notice error">${tEsc(err.message)}</div>`;
+          }
         }
       }
 
