@@ -4405,6 +4405,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
       function resetForm(){
         cpState.editingPlanId=null;
+        window._cpEditingPlanId=null;
         cpState.chainBotIds=[''];
         const ids=['cpName','cpSourceChannel','cpDistribChannel','cpCaptionTemplate','cpFooterText'];
         ids.forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
@@ -4420,6 +4421,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
       function fillForm(plan){
         cpState.editingPlanId=plan.id;
+        window._cpEditingPlanId=plan.id;
         cpState.chainBotIds=[...(plan.bot_chain||[''])];
         document.getElementById('cpName').value=plan.name||'';
         const src=plan.source_channel;
@@ -4726,7 +4728,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const fileInput=document.getElementById('cpCaptionTxtFile');
         const file=fileInput?.files?.[0];
         if(!file)return;
-        if(!thumbState.planId)return;
+        // Selalu pakai planId dari editing state
+        const planId=thumbState.planId||window._cpEditingPlanId;
+        if(!planId){tShowMsg('cpUploadMsg','Plan belum dipilih.','error');fileInput.value='';return;}
+        console.log('[Thumb] uploadCaptions planId=',planId);
         const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
         if(mode==='replace'){
           const ok=await confirmAction({title:'Ganti Semua Caption?',message:'Caption lama akan dihapus dan diganti dengan isi file baru.',okText:'Ganti',okClass:'btn-amber'});
@@ -4739,7 +4744,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const fd=new FormData();
           fd.append('file',file);
           fd.append('mode',mode);
-          const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/import-captions`,{
+          const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/import-captions`,{
             method:'POST',headers:{Authorization:`Bearer ${state.token}`},body:fd
           });
           const raw=await res.text();let data={};
@@ -4747,7 +4752,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(!res.ok)throw new Error(data.detail||data.message||'Upload gagal');
           tShowMsg('cpUploadMsg',data.message||'Caption diimport.','ok');
           fileInput.value='';
-          await loadThumbnails(thumbState.planId);
+          await loadThumbnails(planId);
         }catch(err){tShowMsg('cpUploadMsg',err.message,'error');}
         finally{if(status)status.textContent='';}
       }
@@ -4756,7 +4761,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const filesInput=document.getElementById('cpPhotosFiles');
         const files=filesInput?.files;
         if(!files||!files.length)return;
-        if(!thumbState.planId)return;
+        // Selalu pakai planId dari editing state
+        const planId=thumbState.planId||window._cpEditingPlanId;
+        if(!planId){tShowMsg('cpUploadMsg','Plan belum dipilih.','error');filesInput.value='';return;}
+        console.log('[Thumb] uploadPhotos planId=',planId);
         const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
         if(mode==='replace'){
           const ok=await confirmAction({title:'Ganti Semua Foto?',message:'Foto lama akan dihapus dan diganti.',okText:'Ganti',okClass:'btn-amber'});
@@ -4769,8 +4777,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const fileArr=Array.from(files);
           const isZip=fileArr.length===1&&(fileArr[0].name.endsWith('.zip')||fileArr[0].type==='application/zip');
           const endpoint=isZip
-            ?`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-zip`
-            :`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-photos`;
+            ?`${API_BASE}/api/content-plans/${planId}/thumbnails/pair-zip`
+            :`${API_BASE}/api/content-plans/${planId}/thumbnails/pair-photos`;
           const fd=new FormData();
           if(isZip){fd.append('file',fileArr[0]);}
           else{fileArr.forEach((f,i)=>{fd.append('file'+i,f);});}
@@ -4782,10 +4790,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           filesInput.value='';
           if(status)status.textContent='';
           if(data.job_id){
-            await pollUploadProgress(thumbState.planId,data.job_id,data.total||0);
+            await pollUploadProgress(planId,data.job_id,data.total||0);
           }else{
             tShowMsg('cpUploadMsg',data.message||'Upload berhasil.','ok');
-            await loadThumbnails(thumbState.planId);
+            await loadThumbnails(planId);
           }
         }catch(err){tShowMsg('cpUploadMsg',err.message,'error');if(status)status.textContent='';}
       }
