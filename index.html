@@ -2226,6 +2226,10 @@ Contoh:
                 <label style="margin:0;font-size:12px;font-weight:780">Step 1 — Upload File Caption (.txt)</label>
                 <div class="muted small" style="margin:3px 0 8px">Isi file: satu caption per baris, atau format sesuai kebutuhan. Backend akan baca dan simpan sebagai daftar caption.</div>
                 <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="min-height:auto;padding:6px 8px;font-size:12px" />
+                <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
+                  <label class="switch-row" style="margin:0"><input type="radio" name="cpCaptionMode" value="append" checked /><span>Tambahkan ke existing</span></label>
+                  <label class="switch-row" style="margin:0"><input type="radio" name="cpCaptionMode" value="replace" /><span>Ganti semua (hapus lama)</span></label>
+                </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
                   <button id="cpUploadCaptionBtn" type="button">📄 Upload Caption</button>
                   <span id="cpCaptionUploadStatus" class="muted small"></span>
@@ -2241,6 +2245,10 @@ Contoh:
                   <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="min-height:auto;padding:6px 8px;font-size:12px;flex:1;min-width:180px" />
                 </div>
                 <div class="muted small" style="margin-top:4px">Pilih foto satu/banyak, atau upload 1 file <code>.zip</code> berisi semua foto.</div>
+                <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
+                  <label class="switch-row" style="margin:0"><input type="radio" name="cpPhotosMode" value="append" checked /><span>Tambahkan ke existing</span></label>
+                  <label class="switch-row" style="margin:0"><input type="radio" name="cpPhotosMode" value="replace" /><span>Ganti semua (hapus lama)</span></label>
+                </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
                   <button id="cpUploadPhotosBtn" type="button" class="btn-green">📷 Upload Foto</button>
                   <span id="cpPhotosUploadStatus" class="muted small"></span>
@@ -4722,6 +4730,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(!file) return tShowMsg('cpCaptionUploadMsg','Pilih file .txt dulu.','error');
         if(!thumbState.planId) return;
 
+        const mode=document.querySelector('input[name="cpCaptionMode"]:checked')?.value||'append';
         const btn=document.getElementById('cpUploadCaptionBtn');
         const status=document.getElementById('cpCaptionUploadStatus');
         if(btn)btn.disabled=true;
@@ -4731,6 +4740,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         try{
           const formData=new FormData();
           formData.append('file',file);
+          formData.append('mode',mode);
           const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/import-captions`,{
             method:'POST',
             headers:{Authorization:`Bearer ${state.token}`},
@@ -4752,6 +4762,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(!files||!files.length) return tShowMsg('cpPhotosUploadMsg','Pilih foto atau file .zip dulu.','error');
         if(!thumbState.planId) return;
 
+        const mode=document.querySelector('input[name="cpPhotosMode"]:checked')?.value||'append';
         const btn=document.getElementById('cpUploadPhotosBtn');
         const status=document.getElementById('cpPhotosUploadStatus');
         if(btn)btn.disabled=true;
@@ -4764,10 +4775,23 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           fileArr.forEach((file,i)=>{
             formData.append('file'+i,file);
           });
-          const res=await fetch(API_BASE+'/api/content-plans/'+thumbState.planId+'/thumbnails/pair-photos',{
+          formData.append('mode',mode);
+          // Detect if single ZIP file
+          const isZip=fileArr.length===1&&(fileArr[0].name.endsWith('.zip')||fileArr[0].type==='application/zip');
+          const endpoint=isZip
+            ?`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-zip`
+            :`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-photos`;
+          // For ZIP, use field name 'file' instead of 'file0'
+          let uploadForm=formData;
+          if(isZip){
+            uploadForm=new FormData();
+            uploadForm.append('file',fileArr[0]);
+            uploadForm.append('mode',mode);
+          }
+          const res=await fetch(endpoint,{
             method:'POST',
             headers:{Authorization:'Bearer '+state.token},
-            body:formData
+            body:uploadForm
           });
           const raw=await res.text(); let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
