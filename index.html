@@ -2218,60 +2218,36 @@ Contoh:
 
             <!-- UPLOAD FORM -->
             <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.02);margin-bottom:14px">
-              <strong style="font-size:13px">Upload Pair Baru</strong>
-              <div style="display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:10px;align-items:flex-start">
-                <div>
-                  <label for="cpThumbFile" style="margin:0">📷 Foto Thumbnail</label>
-                  <input id="cpThumbFile" type="file" accept="image/*" style="margin-top:6px;min-height:auto;padding:6px 8px;font-size:12px" />
-                  <div id="cpThumbPreview" style="margin-top:6px;width:80px;height:80px;border-radius:10px;border:1px dashed var(--line2);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0d1623">
-                    <span class="muted small">Preview</span>
-                  </div>
-                </div>
-                <div>
-                  <label for="cpThumbCaption" style="margin:0">Caption <span class="muted" style="font-weight:400">(wajib, maks 3000)</span></label>
-                  <div style="display:flex;gap:6px;align-items:center;margin-top:6px;margin-bottom:4px">
-                    <label for="cpThumbCaptionFile" style="margin:0;cursor:pointer" class="btn-secondary" title="Muat caption dari file .txt">📄 Dari File TXT</label>
-                    <input id="cpThumbCaptionFile" type="file" accept=".txt,text/plain" style="display:none" />
-                    <span class="muted small">atau ketik manual di bawah</span>
-                  </div>
-                  <textarea id="cpThumbCaption" style="min-height:80px" maxlength="3000" placeholder="Tulis caption atau upload dari file .txt..."></textarea>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-                <button id="cpThumbUploadBtn" type="button">+ Upload &amp; Simpan</button>
-                <span id="cpThumbUploadStatus" class="muted small" style="align-self:center"></span>
-              </div>
-              <div id="cpThumbUploadMsg" class="notice hidden" style="margin-top:8px"></div>
-            </div>
+              <strong style="font-size:13px">Upload Thumbnail &amp; Caption</strong>
+              <p class="muted small" style="margin:4px 0 10px">Upload file <code>.txt</code> berisi daftar caption, lalu upload foto-foto. Backend akan otomatis meng-pair caption ke foto sesuai urutan.</p>
 
-            <!-- BULK UPLOAD -->
-            <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.02);margin-bottom:14px">
-              <strong style="font-size:13px">Upload Banyak Sekaligus</strong>
-              <div style="margin-top:8px">
-                <label for="cpThumbBulkFiles" style="margin:0">📷 Pilih banyak foto atau folder</label>
-                <input id="cpThumbBulkFiles" type="file" accept="image/*" multiple style="margin-top:6px;min-height:auto;padding:6px 8px;font-size:12px" />
-                <div style="margin-top:4px">
-                  <label for="cpThumbBulkFolder" style="margin:0;cursor:pointer" class="btn-secondary" title="Pilih folder foto">📁 Pilih Folder</label>
-                  <input id="cpThumbBulkFolder" type="file" accept="image/*" multiple webkitdirectory style="display:none" />
+              <!-- Step 1: Upload TXT -->
+              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#0d1623;margin-bottom:10px">
+                <label style="margin:0;font-size:12px;font-weight:780">Step 1 — Upload File Caption (.txt)</label>
+                <div class="muted small" style="margin:3px 0 8px">Isi file: satu caption per baris, atau format sesuai kebutuhan. Backend akan baca dan simpan sebagai daftar caption.</div>
+                <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="min-height:auto;padding:6px 8px;font-size:12px" />
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+                  <button id="cpUploadCaptionBtn" type="button">📄 Upload Caption</button>
+                  <span id="cpCaptionUploadStatus" class="muted small"></span>
                 </div>
+                <div id="cpCaptionUploadMsg" class="notice hidden" style="margin-top:8px"></div>
               </div>
-              <div style="margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                <label class="switch-row" style="margin:0"><input id="cpBulkSameCaption" type="checkbox" checked /><span>Pakai 1 caption untuk semua foto</span></label>
-              </div>
-              <div id="cpBulkCaptionSingle" style="margin-top:8px">
-                <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
-                  <label for="cpBulkCaptionTxtFile" style="margin:0;cursor:pointer" class="btn-secondary" title="Muat caption dari file .txt">📄 Dari File TXT</label>
-                  <input id="cpBulkCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
-                  <span class="muted small">atau ketik manual</span>
+
+              <!-- Step 2: Upload Photos -->
+              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#0d1623">
+                <label style="margin:0;font-size:12px;font-weight:780">Step 2 — Upload Foto (Pair dengan Caption)</label>
+                <div class="muted small" style="margin:3px 0 8px">Pilih foto satu per satu, banyak sekaligus, atau pilih folder. Foto akan di-pair dengan caption yang sudah diupload di Step 1.</div>
+                <input id="cpPhotosFiles" type="file" accept="image/*" multiple style="min-height:auto;padding:6px 8px;font-size:12px" />
+                <div style="margin-top:6px">
+                  <label for="cpPhotosFolder" style="margin:0;cursor:pointer;display:inline-block" class="btn-secondary" title="Pilih folder foto">📁 Pilih Folder</label>
+                  <input id="cpPhotosFolder" type="file" accept="image/*" multiple webkitdirectory style="display:none" />
                 </div>
-                <textarea id="cpBulkCaptionText" style="min-height:60px" maxlength="3000" placeholder="Caption yang sama untuk semua foto..."></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+                  <button id="cpUploadPhotosBtn" type="button" class="btn-green">📷 Upload Foto</button>
+                  <span id="cpPhotosUploadStatus" class="muted small"></span>
+                </div>
+                <div id="cpPhotosUploadMsg" class="notice hidden" style="margin-top:8px"></div>
               </div>
-              <div id="cpBulkCaptionList" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-                <button id="cpBulkUploadBtn" type="button" class="btn-green">💾 Simpan Semua</button>
-                <span id="cpBulkStatus" class="muted small" style="align-self:center"></span>
-              </div>
-              <div id="cpBulkMsg" class="notice hidden" style="margin-top:8px"></div>
             </div>
 
             <!-- LIST PAIR -->
@@ -4690,95 +4666,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(sec) sec.classList.add('hidden');
       }
 
-      async function uploadSingleThumb(){
-        const fileInput=document.getElementById('cpThumbFile');
-        const captionInput=document.getElementById('cpThumbCaption');
-        const caption=(captionInput?.value||'').trim();
-        const file=fileInput?.files?.[0];
-        if(!file) return tShowMsg('cpThumbUploadMsg','Pilih foto dulu.','error');
-        if(!caption) return tShowMsg('cpThumbUploadMsg','Caption wajib diisi.','error');
-        if(!thumbState.planId) return;
-
-        const btn=document.getElementById('cpThumbUploadBtn');
-        const status=document.getElementById('cpThumbUploadStatus');
-        if(btn)btn.disabled=true;
-        if(status)status.textContent='Mengupload foto...';
-        tHideMsg('cpThumbUploadMsg');
-
-        try{
-          // Step 1: upload file
-          const form=new FormData();
-          form.append('file',file);
-          const upRes=await fetch(`${API_BASE}/api/upload-thumbnail`,{method:'POST',headers:{Authorization:`Bearer ${state.token}`},body:form});
-          const upRaw=await upRes.text(); let upData={};
-          if(upRaw){try{upData=JSON.parse(upRaw);}catch{upData={detail:upRaw};}}
-          if(!upRes.ok) throw new Error(upData.detail||upData.message||'Upload gagal');
-          const fileId=upData.file_id;
-          if(!fileId) throw new Error('file_id tidak ditemukan dari response upload');
-
-          // Step 2: simpan pair
-          if(status) status.textContent='Menyimpan pair...';
-          await tApi(`/api/content-plans/${thumbState.planId}/thumbnails`,{method:'POST',body:JSON.stringify({caption,file_id:fileId})});
-
-          tShowMsg('cpThumbUploadMsg','Pair berhasil ditambahkan.','ok');
-          if(fileInput)fileInput.value='';
-          if(captionInput)captionInput.value='';
-          document.getElementById('cpThumbPreview').innerHTML=`<span class="muted small">Preview</span>`;
-          await loadThumbnails(thumbState.planId);
-        }catch(err){ tShowMsg('cpThumbUploadMsg',err.message,'error'); }
-        finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
-      }
-
-      async function uploadBulk(){
-        const filesInput=document.getElementById('cpThumbBulkFiles');
-        const sameCaption=document.getElementById('cpBulkSameCaption')?.checked;
-        // Gunakan file dari folder picker jika ada, kalau tidak dari input biasa
-        const files=thumbState._bulkFiles||filesInput?.files;
-        if(!files||!files.length) return tShowMsg('cpBulkMsg','Pilih foto dulu.','error');
-        if(!thumbState.planId) return;
-
-        let captions=[];
-        if(sameCaption){
-          const cap=(document.getElementById('cpBulkCaptionText')?.value||'').trim();
-          if(!cap) return tShowMsg('cpBulkMsg','Caption wajib diisi.','error');
-          captions=Array(files.length).fill(cap);
-        }else{
-          for(let i=0;i<files.length;i++){
-            const el=document.getElementById(`cpBulkCap_${i}`);
-            const c=(el?.value||'').trim();
-            if(!c) return tShowMsg('cpBulkMsg',`Caption untuk foto ${i+1} wajib diisi.`,'error');
-            captions.push(c);
-          }
-        }
-
-        const btn=document.getElementById('cpBulkUploadBtn');
-        const status=document.getElementById('cpBulkStatus');
-        if(btn)btn.disabled=true;
-        tHideMsg('cpBulkMsg');
-
-        try{
-          const items=[];
-          for(let i=0;i<files.length;i++){
-            if(status) status.textContent=`Mengupload ${i+1}/${files.length}...`;
-            const form=new FormData();
-            form.append('file',files[i]);
-            const upRes=await fetch(`${API_BASE}/api/upload-thumbnail`,{method:'POST',headers:{Authorization:`Bearer ${state.token}`},body:form});
-            const upRaw=await upRes.text(); let upData={};
-            if(upRaw){try{upData=JSON.parse(upRaw);}catch{upData={detail:upRaw};}}
-            if(!upRes.ok) throw new Error(upData.detail||upData.message||`Upload foto ${i+1} gagal`);
-            items.push({caption:captions[i],file_id:upData.file_id});
-          }
-          if(status) status.textContent='Menyimpan semua pair...';
-          const data=await tApi(`/api/content-plans/${thumbState.planId}/thumbnails/bulk`,{method:'POST',body:JSON.stringify({plan_id:thumbState.planId,items})});
-          tShowMsg('cpBulkMsg',`${data.added||items.length} pair berhasil ditambahkan.`,'ok');
-          if(filesInput)filesInput.value='';
-          thumbState._bulkFiles=null;
-          document.getElementById('cpBulkStatus').textContent='';
-          document.getElementById('cpBulkCaptionList').innerHTML='';
-          await loadThumbnails(thumbState.planId);
-        }catch(err){ tShowMsg('cpBulkMsg',err.message,'error'); }
-        finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
-      }
 
       async function cpThumbDelete(thumbId){
         if(!thumbState.planId)return;
@@ -4811,88 +4698,93 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       }
 
       function initThumbnailPool(){
-        // Single upload preview
-        document.getElementById('cpThumbFile')?.addEventListener('change',function(){
-          const preview=document.getElementById('cpThumbPreview');
-          if(!preview)return;
-          const file=this.files?.[0];
-          if(file&&file.type.startsWith('image/')){
-            const url=URL.createObjectURL(file);
-            preview.innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:9px" />`;
-          }else{
-            preview.innerHTML=`<span class="muted small">Preview</span>`;
-          }
-        });
+        // Upload caption TXT
+        document.getElementById('cpUploadCaptionBtn')?.addEventListener('click', uploadCaptionTxt);
 
-        // Single caption from TXT file
-        const captionFileBtn=document.getElementById('cpThumbCaptionFile');
-        if(captionFileBtn){
-          document.querySelector('label[for="cpThumbCaptionFile"]')?.addEventListener('click',()=>captionFileBtn.click());
-          captionFileBtn.addEventListener('change',async function(){
-            const file=this.files?.[0];
-            if(!file)return;
-            const text=await file.text();
-            const el=document.getElementById('cpThumbCaption');
-            if(el) el.value=text.slice(0,3000);
-            this.value='';
-          });
-        }
-
-        // Bulk caption from TXT file
-        const bulkCaptionFileBtn=document.getElementById('cpBulkCaptionTxtFile');
-        if(bulkCaptionFileBtn){
-          document.querySelector('label[for="cpBulkCaptionTxtFile"]')?.addEventListener('click',()=>bulkCaptionFileBtn.click());
-          bulkCaptionFileBtn.addEventListener('change',async function(){
-            const file=this.files?.[0];
-            if(!file)return;
-            const text=await file.text();
-            const el=document.getElementById('cpBulkCaptionText');
-            if(el) el.value=text.slice(0,3000);
-            this.value='';
-          });
-        }
-
-        document.getElementById('cpThumbUploadBtn')?.addEventListener('click',uploadSingleThumb);
-        document.getElementById('cpBulkUploadBtn')?.addEventListener('click',uploadBulk);
-        document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
-        document.getElementById('cpThumbDeleteAllBtn')?.addEventListener('click',cpThumbDeleteAll);
-
-        // Bulk: toggle single/multi caption
-        document.getElementById('cpBulkSameCaption')?.addEventListener('change',function(){
-          document.getElementById('cpBulkCaptionSingle')?.classList.toggle('hidden',!this.checked);
-          document.getElementById('cpBulkCaptionList')?.classList.toggle('hidden',this.checked);
-        });
-
-        // Bulk: render per-file caption fields when files selected
-        document.getElementById('cpThumbBulkFiles')?.addEventListener('change',function(){
-          cpBulkFilesChanged(this.files);
-        });
+        // Upload photos - file input
+        document.getElementById('cpUploadPhotosBtn')?.addEventListener('click', uploadPhotos);
 
         // Folder picker
-        const folderInput=document.getElementById('cpThumbBulkFolder');
+        const folderInput=document.getElementById('cpPhotosFolder');
         if(folderInput){
-          document.querySelector('label[for="cpThumbBulkFolder"]')?.addEventListener('click',()=>folderInput.click());
+          document.querySelector('label[for="cpPhotosFolder"]')?.addEventListener('click',()=>folderInput.click());
           folderInput.addEventListener('change',function(){
-            // Filter hanya file gambar dari folder
             const imageFiles=Array.from(this.files||[]).filter(f=>f.type.startsWith('image/'));
-            if(!imageFiles.length){ tShowMsg('cpBulkMsg','Tidak ada foto ditemukan di folder.','error'); return; }
-            // Transfer ke bulk files input secara virtual - simpan di state
-            thumbState._bulkFiles=imageFiles;
-            document.getElementById('cpBulkStatus').textContent=`${imageFiles.length} foto dari folder`;
-            cpBulkFilesChanged(imageFiles);
+            if(!imageFiles.length){ tShowMsg('cpPhotosUploadMsg','Tidak ada foto ditemukan di folder.','error'); return; }
+            thumbState._folderFiles=imageFiles;
+            const status=document.getElementById('cpPhotosUploadStatus');
+            if(status) status.textContent=`${imageFiles.length} foto dari folder siap upload`;
           });
         }
-      function cpBulkFilesChanged(files){
-          const box=document.getElementById('cpBulkCaptionList');
-          if(!box)return;
-          const sameCaption=document.getElementById('cpBulkSameCaption')?.checked;
-          if(sameCaption){box.innerHTML='';return;}
-          if(!files||!files.length){box.innerHTML='';return;}
-          box.innerHTML=Array.from(files).map((f,i)=>`<div>
-            <label style="margin:0;font-size:11.5px">Caption foto ${i+1}: ${tEsc(f.name)}</label>
-            <textarea id="cpBulkCap_${i}" style="min-height:50px;margin-top:3px" maxlength="3000" placeholder="Caption untuk foto ${i+1}..."></textarea>
-          </div>`).join('');
-        }
+
+        document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
+        document.getElementById('cpThumbDeleteAllBtn')?.addEventListener('click',cpThumbDeleteAll);
+      }
+
+      async function uploadCaptionTxt(){
+        const fileInput=document.getElementById('cpCaptionTxtFile');
+        const file=fileInput?.files?.[0];
+        if(!file) return tShowMsg('cpCaptionUploadMsg','Pilih file .txt dulu.','error');
+        if(!thumbState.planId) return;
+
+        const btn=document.getElementById('cpUploadCaptionBtn');
+        const status=document.getElementById('cpCaptionUploadStatus');
+        if(btn)btn.disabled=true;
+        if(status)status.textContent='Mengupload...';
+        tHideMsg('cpCaptionUploadMsg');
+
+        try{
+          const formData=new FormData();
+          formData.append('file',file);
+          const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/import-captions`,{
+            method:'POST',
+            headers:{Authorization:`Bearer ${state.token}`},
+            body:formData
+          });
+          const raw=await res.text(); let data={};
+          if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
+          if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
+          tShowMsg('cpCaptionUploadMsg',data.message||`Caption berhasil diimport.`,'ok');
+          if(fileInput)fileInput.value='';
+          await loadThumbnails(thumbState.planId);
+        }catch(err){ tShowMsg('cpCaptionUploadMsg',err.message,'error'); }
+        finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
+      }
+
+      async function uploadPhotos(){
+        const filesInput=document.getElementById('cpPhotosFiles');
+        // Gunakan folder files jika ada, kalau tidak dari input biasa
+        const files=thumbState._folderFiles||filesInput?.files;
+        if(!files||!files.length) return tShowMsg('cpPhotosUploadMsg','Pilih foto dulu atau pilih folder.','error');
+        if(!thumbState.planId) return;
+
+        const btn=document.getElementById('cpUploadPhotosBtn');
+        const status=document.getElementById('cpPhotosUploadStatus');
+        if(btn)btn.disabled=true;
+        if(status)status.textContent=`Mengupload ${files.length} foto...`;
+        tHideMsg('cpPhotosUploadMsg');
+
+        try{
+          const formData=new FormData();
+          const fileArr=Array.from(files);
+          fileArr.forEach((file,i)=>{
+            formData.append(`file${i}`,file);
+          });
+          const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-photos`,{
+            method:'POST',
+            headers:{Authorization:`Bearer ${state.token}`},
+            body:formData
+          });
+          const raw=await res.text(); let data={};
+          if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
+          if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
+          tShowMsg('cpPhotosUploadMsg',data.message||`${fileArr.length} foto berhasil diupload & di-pair.`,'ok');
+          if(filesInput)filesInput.value='';
+          thumbState._folderFiles=null;
+          if(status)status.textContent='';
+          await loadThumbnails(thumbState.planId);
+        }catch(err){ tShowMsg('cpPhotosUploadMsg',err.message,'error'); }
+        finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
       }
 
       window.loadThumbnails=loadThumbnails;
