@@ -4780,7 +4780,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         }catch(err){ tShowMsg('cpPhotosUploadMsg',err.message,'error'); }
         finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
       }
-      }
 
       window.loadThumbnails=loadThumbnails;
       window.hideThumbnails=hideThumbnails;
