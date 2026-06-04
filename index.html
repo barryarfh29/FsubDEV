@@ -4728,7 +4728,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const fileInput=document.getElementById('cpCaptionTxtFile');
         const file=fileInput?.files?.[0];
         if(!file)return;
-        // Selalu pakai planId dari editing state
         const planId=thumbState.planId||window._cpEditingPlanId;
         if(!planId){tShowMsg('cpUploadMsg','Plan belum dipilih.','error');fileInput.value='';return;}
         console.log('[Thumb] uploadCaptions planId=',planId);
@@ -4738,7 +4737,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(!ok){fileInput.value='';return;}
         }
         const status=document.getElementById('cpUploadStatus');
-        if(status)status.textContent='Mengupload caption...';
+        const captionLabel=document.querySelector('label[for="cpCaptionTxtFile"]');
+        if(status)status.textContent='⏳ Mengupload caption...';
+        if(captionLabel){captionLabel.style.opacity='0.5';captionLabel.style.pointerEvents='none';}
         tHideMsg('cpUploadMsg');
         try{
           const fd=new FormData();
@@ -4750,18 +4751,23 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok)throw new Error(data.detail||data.message||'Upload gagal');
-          tShowMsg('cpUploadMsg',data.message||'Caption diimport.','ok');
+          // Tampil detail hasil
+          const parts=[];
+          if(data.added!=null) parts.push(`${data.added} caption ditambahkan`);
+          if(data.total_lines!=null) parts.push(`${data.total_lines} baris dibaca`);
+          if(data.paired_with_existing!=null) parts.push(`${data.paired_with_existing} dipasangkan dengan foto existing`);
+          const detail=parts.length?parts.join(', '):(data.message||'Caption diimport.');
+          tShowMsg('cpUploadMsg','✅ '+detail,'ok');
           fileInput.value='';
           await loadThumbnails(planId);
-        }catch(err){tShowMsg('cpUploadMsg',err.message,'error');}
-        finally{if(status)status.textContent='';}
+        }catch(err){tShowMsg('cpUploadMsg','❌ '+err.message,'error');}
+        finally{if(status)status.textContent='';if(captionLabel){captionLabel.style.opacity='';captionLabel.style.pointerEvents='';}}
       }
 
       async function uploadPhotos(){
         const filesInput=document.getElementById('cpPhotosFiles');
         const files=filesInput?.files;
         if(!files||!files.length)return;
-        // Selalu pakai planId dari editing state
         const planId=thumbState.planId||window._cpEditingPlanId;
         if(!planId){tShowMsg('cpUploadMsg','Plan belum dipilih.','error');filesInput.value='';return;}
         console.log('[Thumb] uploadPhotos planId=',planId);
@@ -4771,7 +4777,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(!ok){filesInput.value='';return;}
         }
         const status=document.getElementById('cpUploadStatus');
-        if(status)status.textContent='Mengupload '+files.length+' file...';
+        const photosLabel=document.querySelector('label[for="cpPhotosFiles"]');
+        if(status)status.textContent='⏳ Mengupload '+files.length+' file...';
+        if(photosLabel){photosLabel.style.opacity='0.5';photosLabel.style.pointerEvents='none';}
         tHideMsg('cpUploadMsg');
         try{
           const fileArr=Array.from(files);
@@ -4790,12 +4798,15 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           filesInput.value='';
           if(status)status.textContent='';
           if(data.job_id){
+            tShowMsg('cpUploadMsg','⏳ Upload diterima, memproses '+( data.total||fileArr.length)+' foto di background...','ok');
             await pollUploadProgress(planId,data.job_id,data.total||0);
           }else{
-            tShowMsg('cpUploadMsg',data.message||'Upload berhasil.','ok');
+            const msg=data.message||('✅ '+fileArr.length+' foto berhasil diupload.');
+            tShowMsg('cpUploadMsg',msg,'ok');
             await loadThumbnails(planId);
           }
-        }catch(err){tShowMsg('cpUploadMsg',err.message,'error');if(status)status.textContent='';}
+        }catch(err){tShowMsg('cpUploadMsg','❌ '+err.message,'error');if(status)status.textContent='';}
+        finally{if(photosLabel){photosLabel.style.opacity='';photosLabel.style.pointerEvents='';}}
       }
 
       async function pollUploadProgress(planId,jobId,total){
@@ -4820,9 +4831,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             if(pCount)pCount.textContent=processed+'/'+t;
             if(data.status==='done'){
               if(pBar)pBar.style.width='100%';
-              if(pText)pText.textContent='Selesai!';
-              tShowMsg('cpUploadMsg','Berhasil: '+(data.paired||0)+', Gagal: '+(data.failed||0),'ok');
-              setTimeout(function(){if(pBox)pBox.classList.add('hidden');},3000);
+              if(pText)pText.textContent='✅ Selesai!';
+              const resultMsg='✅ Berhasil dipasangkan: '+(data.paired||0)+' | Gagal: '+(data.failed||0)+' | Total: '+(data.total||0);
+              tShowMsg('cpUploadMsg',resultMsg,'ok');
+              setTimeout(function(){if(pBox)pBox.classList.add('hidden');},5000);
               await loadThumbnails(planId);
               break;
             }
