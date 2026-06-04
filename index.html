@@ -2222,13 +2222,19 @@ Contoh:
               </div>
 
               <!-- UPLOAD -->
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
-                <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer" class="btn-secondary">📄 Upload Caption (.txt)</label>
-                <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
-                <label for="cpPhotosFiles" style="margin:0;cursor:pointer" class="btn-green">📷 Upload Foto / ZIP</label>
-                <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
-                <span id="cpUploadStatus" class="muted small"></span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#0d1623;text-align:center">
+                  <div style="font-size:11px;color:#9aa8ba;margin-bottom:6px">STEP 1</div>
+                  <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer;display:inline-block;width:100%" class="btn-secondary">📄 Upload Caption (.txt)</label>
+                  <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
+                </div>
+                <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#0d1623;text-align:center">
+                  <div style="font-size:11px;color:#9aa8ba;margin-bottom:6px">STEP 2</div>
+                  <label for="cpPhotosFiles" style="margin:0;cursor:pointer;display:inline-block;width:100%" class="btn-green">📷 Upload Foto / ZIP</label>
+                  <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
+                </div>
               </div>
+              <span id="cpUploadStatus" class="muted small"></span>
               <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
                 <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="append" checked /><span>Tambahkan</span></label>
                 <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="replace" /><span>Ganti semua</span></label>
