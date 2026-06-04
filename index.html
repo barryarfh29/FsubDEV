@@ -2108,6 +2108,10 @@ Contoh:
 
       <!-- ===== PAGE CONTENT PLAN ===== -->
       <section class="page" id="page-contentplan">
+        <style>
+          .cpFormTab.active{background:linear-gradient(180deg,#ff8410 0%,#ff6400 100%)!important;box-shadow:0 4px 10px rgba(255,100,0,.16)!important;border-color:transparent!important;}
+          .cpTabContent.hidden{display:none!important;}
+        </style>
         <div class="grid">
 
           <!-- HEADER: list plans -->
@@ -2130,6 +2134,15 @@ Contoh:
               <h2 id="cpFormTitle" style="margin:0">Buat Plan Baru</h2>
               <button id="cpCancelBtn" type="button" class="btn-secondary">✕ Batal</button>
             </div>
+
+            <!-- TAB SWITCHER -->
+            <div style="display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:8px">
+              <button type="button" class="btn-secondary cpFormTab active" data-cptab="config" style="border-radius:8px 8px 0 0">Konfigurasi</button>
+              <button type="button" class="btn-secondary cpFormTab" data-cptab="thumbpool" style="border-radius:8px 8px 0 0">Thumbnail &amp; Caption</button>
+            </div>
+
+            <!-- TAB: KONFIGURASI -->
+            <div id="cpTabConfig" class="cpTabContent">
 
             <label for="cpName">Nama Plan</label>
             <input id="cpName" type="text" placeholder="Contoh: Plan Pagi - Konten Hiburan" />
@@ -2189,61 +2202,63 @@ Contoh:
               <button id="cpCancelBtn2" type="button" class="btn-secondary">Batal</button>
             </div>
             <div id="cpFormMsg" class="notice hidden" style="margin-top:10px"></div>
+            </div><!-- END TAB CONFIG -->
+
+            <!-- TAB: THUMBNAIL & CAPTION -->
+            <div id="cpTabThumbpool" class="cpTabContent hidden">
+              <h3 style="margin:0 0 4px;font-size:15px;font-weight:780">Thumbnail &amp; Caption Pool</h3>
+              <p class="muted small" style="margin:0 0 12px">Upload thumbnail+caption per plan. Sistem ambil 1 pair random yang belum dipakai saat posting.</p>
+
+              <!-- STATS -->
+              <div id="cpThumbStats" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px"></div>
+
+              <div id="cpThumbWarning" class="notice error hidden" style="margin-top:0;margin-bottom:10px">
+                ⚠️ Stok thumbnail habis. Upload lagi atau klik Reset untuk pakai ulang.
+              </div>
+
+              <!-- UPLOAD -->
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
+                <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer" class="btn-secondary">📄 Upload Caption (.txt)</label>
+                <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
+                <label for="cpPhotosFiles" style="margin:0;cursor:pointer" class="btn-green">📷 Upload Foto / ZIP</label>
+                <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
+                <span id="cpUploadStatus" class="muted small"></span>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+                <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="append" checked /><span>Tambahkan</span></label>
+                <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="replace" /><span>Ganti semua</span></label>
+              </div>
+
+              <!-- PROGRESS BAR -->
+              <div id="cpProgressBox" class="hidden" style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <span id="cpProgressText" class="muted small">Memproses...</span>
+                  <span id="cpProgressCount" class="muted small"></span>
+                </div>
+                <div style="height:8px;border-radius:6px;background:#0d1623;border:1px solid var(--line);overflow:hidden">
+                  <div id="cpProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:6px;transition:width .3s ease"></div>
+                </div>
+              </div>
+              <div id="cpUploadMsg" class="notice hidden" style="margin-bottom:10px"></div>
+
+              <!-- AKSI -->
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+                <button id="cpThumbResetBtn" type="button" class="btn-secondary">🔄 Reset Semua</button>
+                <button id="cpThumbDeleteAllBtn" type="button" class="btn-red">🗑 Hapus Semua</button>
+              </div>
+
+              <!-- LIST PAIR TABLE -->
+              <div id="cpThumbList" style="overflow-x:auto">
+                <span class="muted small">Memuat...</span>
+              </div>
+            </div><!-- END TAB THUMBPOOL -->
+
           </div>
 
           <!-- TRIGGER RESULT -->
           <div id="cpTriggerResultCard" class="card hidden">
             <h2 style="margin-bottom:6px">Hasil Eksekusi</h2>
             <div id="cpTriggerResultBox"></div>
-          </div>
-
-          <!-- THUMBNAIL & CAPTION POOL -->
-          <div class="card hidden" id="cpThumbSection">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-              <div>
-                <h2 style="margin-bottom:2px">Thumbnail &amp; Caption Pool</h2>
-                <p style="margin:0">Upload pasangan thumbnail+caption. Saat buat konten, sistem akan random pilih 1 pair yang belum pernah dipakai.</p>
-              </div>
-              <div id="cpThumbStats" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
-            </div>
-
-            <div id="cpThumbWarning" class="notice error hidden" style="margin-top:0;margin-bottom:10px">
-              ⚠️ Stok thumbnail habis. Upload lagi atau klik Reset untuk pakai ulang.
-            </div>
-
-            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
-              <button id="cpThumbResetBtn" type="button" class="btn-secondary">🔄 Reset Semua</button>
-              <button id="cpThumbDeleteAllBtn" type="button" class="btn-red">🗑 Hapus Semua</button>
-            </div>
-
-            <!-- UPLOAD MINIMAL -->
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
-              <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer" class="btn-secondary">📄 Upload Caption (.txt)</label>
-              <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
-              <label for="cpPhotosFiles" style="margin:0;cursor:pointer" class="btn-green">📷 Upload Foto / ZIP</label>
-              <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
-              <span id="cpUploadStatus" class="muted small"></span>
-            </div>
-            <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
-              <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="append" checked /><span>Tambahkan</span></label>
-              <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="replace" /><span>Ganti semua</span></label>
-            </div>
-            <!-- PROGRESS BAR -->
-            <div id="cpProgressBox" class="hidden" style="margin-bottom:12px">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                <span id="cpProgressText" class="muted small">Memproses...</span>
-                <span id="cpProgressCount" class="muted small"></span>
-              </div>
-              <div style="height:8px;border-radius:6px;background:#0d1623;border:1px solid var(--line);overflow:hidden">
-                <div id="cpProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:6px;transition:width .3s ease"></div>
-              </div>
-            </div>
-            <div id="cpUploadMsg" class="notice hidden" style="margin-bottom:10px"></div>
-
-            <!-- LIST PAIR -->
-            <div id="cpThumbList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px">
-              <span class="muted small">Memuat...</span>
-            </div>
           </div>
 
           <!-- RIWAYAT JOB -->
@@ -4574,7 +4589,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.loadContentPlans=loadContentPlans;
       window.cpTogglePlan=cpTogglePlan;
       window.cpTriggerPlan=cpTriggerPlan;
-      window.cpEditPlan=function(planId){ const plan=cpState.plans.find(p=>p.id===planId); if(!plan)return; fillForm(plan); showForm(); if(window.loadThumbnails) window.loadThumbnails(planId); document.getElementById('cpFormSection')?.scrollIntoView({behavior:'smooth'}); };
+      window.cpEditPlan=function(planId){ const plan=cpState.plans.find(p=>p.id===planId); if(!plan)return; fillForm(plan); showForm(); if(window.loadThumbnails) window.loadThumbnails(planId); document.querySelectorAll('.cpFormTab').forEach(b=>b.classList.remove('active')); document.querySelector('.cpFormTab[data-cptab="config"]')?.classList.add('active'); document.getElementById('cpTabConfig')?.classList.remove('hidden'); document.getElementById('cpTabThumbpool')?.classList.add('hidden'); document.getElementById('cpFormSection')?.scrollIntoView({behavior:'smooth'}); };
       window.cpDeletePlan=cpDeletePlan;
       window.cpShowHistory=cpShowHistory;
       window.cpChainBotChange=function(i,val){ cpState.chainBotIds[i]=val; renderChainForm(); };
@@ -4603,10 +4618,12 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       function renderThumbStats(){
         const box=document.getElementById('cpThumbStats');
         if(!box)return;
+        const noPair=thumbState.items.filter(it=>!it.file_id).length;
         box.innerHTML=`
           <span class="pill run">Total: ${thumbState.total}</span>
           <span class="pill ${thumbState.available>0?'run':'warn'}">Tersedia: ${thumbState.available}</span>
-          <span class="pill stop">Terpakai: ${thumbState.used}</span>`;
+          <span class="pill stop">Terpakai: ${thumbState.used}</span>
+          ${noPair>0?`<span class="pill warn">Caption tanpa foto: ${noPair}</span>`:''}`;
         const warn=document.getElementById('cpThumbWarning');
         if(warn) warn.classList.toggle('hidden', thumbState.available>0||thumbState.total===0);
       }
@@ -4615,32 +4632,35 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const box=document.getElementById('cpThumbList');
         if(!box)return;
         if(!thumbState.items.length){
-          box.innerHTML=`<span class="muted small">Belum ada pair. Upload foto+caption di atas.</span>`;
+          box.innerHTML=`<span class="muted small">Belum ada pair. Upload caption+foto di atas.</span>`;
           return;
         }
-        box.innerHTML=thumbState.items.map(item=>{
-          const usedBadge=item.used
-            ?`<span class="pill stop">Terpakai ${item.used_at?new Date(item.used_at).toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit'}):''}</span>`
-            :`<span class="pill run">Tersedia</span>`;
-          const captionTrunc=item.caption&&item.caption.length>100?item.caption.slice(0,100)+'…':item.caption||'(kosong)';
-          return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#162234;display:flex;gap:10px;align-items:flex-start">
-            <div style="width:56px;height:56px;border-radius:9px;background:#0d1623;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;flex:0 0 56px;font-size:22px">📷</div>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:12px;color:#dce5f3;white-space:pre-wrap;word-break:break-word;max-height:60px;overflow:hidden" title="${tEsc(item.caption)}">${tEsc(captionTrunc)}</div>
-              <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                ${usedBadge}
-                <button class="btn-red" style="padding:4px 8px;font-size:11px" onclick="cpThumbDelete('${tEsc(item.id)}')">🗑</button>
-              </div>
-            </div>
-          </div>`;
-        }).join('');
+        box.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="border-bottom:1px solid rgba(255,255,255,.09);color:#9aa8ba">
+            <th style="padding:7px 6px;text-align:left;font-weight:720;width:32px">#</th>
+            <th style="padding:7px 6px;text-align:left;font-weight:720">Caption</th>
+            <th style="padding:7px 6px;text-align:center;font-weight:720;width:70px">Foto</th>
+            <th style="padding:7px 6px;text-align:center;font-weight:720;width:80px">Status</th>
+            <th style="padding:7px 6px;text-align:center;font-weight:720;width:50px">Aksi</th>
+          </tr></thead><tbody>
+          ${thumbState.items.map((item,idx)=>{
+            const captionTrunc=item.caption&&item.caption.length>80?item.caption.slice(0,80)+'…':(item.caption||'(kosong)');
+            const hasPhoto=item.file_id?'<span class="pill run" style="font-size:9px">📷 Ada</span>':'<span class="pill warn" style="font-size:9px">⚠️ Belum</span>';
+            const statusBadge=item.used?'<span class="pill stop" style="font-size:9px">Terpakai</span>':'<span class="pill run" style="font-size:9px">Tersedia</span>';
+            return `<tr style="border-bottom:1px solid rgba(255,255,255,.04)">
+              <td style="padding:6px;color:#9aa8ba">${idx+1}</td>
+              <td style="padding:6px;color:#dce5f3;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${tEsc(item.caption)}">${tEsc(captionTrunc)}</td>
+              <td style="padding:6px;text-align:center">${hasPhoto}</td>
+              <td style="padding:6px;text-align:center">${statusBadge}</td>
+              <td style="padding:6px;text-align:center"><button class="btn-red" style="padding:3px 6px;font-size:10px" onclick="cpThumbDelete('${tEsc(item.id)}')">🗑</button></td>
+            </tr>`;
+          }).join('')}
+          </tbody></table>`;
       }
 
       async function loadThumbnails(planId){
         if(!planId)return;
         thumbState.planId=planId;
-        const sec=document.getElementById('cpThumbSection');
-        if(sec) sec.classList.remove('hidden');
         try{
           const data=await tApi(`/api/content-plans/${planId}/thumbnails`);
           thumbState.items=data.items||[];
@@ -4650,21 +4670,17 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           renderThumbStats();
           renderThumbList();
         }catch(err){
-          if(err.message && (err.message.includes('Not Found') || err.message.includes('404'))){
+          if(err.message&&(err.message.includes('Not Found')||err.message.includes('404'))){
             const box=document.getElementById('cpThumbList');
-            if(box) box.innerHTML=`<span class="muted small">Endpoint thumbnail belum tersedia di backend.</span>`;
+            if(box)box.innerHTML=`<span class="muted small">Endpoint thumbnail belum tersedia di backend.</span>`;
           }else{
             const box=document.getElementById('cpThumbList');
-            if(box) box.innerHTML=`<div class="notice error">${tEsc(err.message)}</div>`;
+            if(box)box.innerHTML=`<div class="notice error">${tEsc(err.message)}</div>`;
           }
         }
       }
 
-      function hideThumbnails(){
-        const sec=document.getElementById('cpThumbSection');
-        if(sec) sec.classList.add('hidden');
-      }
-
+      function hideThumbnails(){ thumbState.planId=null; }
 
       async function cpThumbDelete(thumbId){
         if(!thumbState.planId)return;
@@ -4678,17 +4694,17 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
       async function cpThumbReset(){
         if(!thumbState.planId)return;
-        const ok=await confirmAction({title:'Reset Semua?',message:'Semua pair yang sudah terpakai akan direset jadi "tersedia" sehingga bisa digunakan ulang.',okText:'Reset',okClass:'btn-amber'});
+        const ok=await confirmAction({title:'Reset Semua?',message:'Semua pair yang sudah terpakai akan direset jadi tersedia.',okText:'Reset',okClass:'btn-amber'});
         if(!ok)return;
         try{
-          const data=await tApi(`/api/content-plans/${thumbState.planId}/thumbnails/reset`,{method:'POST'});
+          await tApi(`/api/content-plans/${thumbState.planId}/thumbnails/reset`,{method:'POST'});
           await loadThumbnails(thumbState.planId);
         }catch(err){ alert(err.message); }
       }
 
       async function cpThumbDeleteAll(){
         if(!thumbState.planId)return;
-        const ok=await confirmAction({title:'Hapus Semua Thumbnail?',message:'Semua pasangan thumbnail+caption pada plan ini akan dihapus permanen.',okText:'Hapus Semua',okClass:'btn-red',delayMs:2000});
+        const ok=await confirmAction({title:'Hapus Semua?',message:'Semua pair akan dihapus permanen.',okText:'Hapus Semua',okClass:'btn-red',delayMs:2000});
         if(!ok)return;
         try{
           await tApi(`/api/content-plans/${thumbState.planId}/thumbnails`,{method:'DELETE'});
@@ -4696,127 +4712,123 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         }catch(err){ alert(err.message); }
       }
 
-      function initThumbnailPool(){
-        // Caption TXT — langsung upload saat file dipilih
-        const captionInput=document.getElementById('cpCaptionTxtFile');
-        captionInput?.addEventListener('change', uploadCaptionTxt);
-
-        // Photos — langsung upload saat file dipilih
-        const photosInput=document.getElementById('cpPhotosFiles');
-        photosInput?.addEventListener('change', uploadPhotos);
-
-        document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
-        document.getElementById('cpThumbDeleteAllBtn')?.addEventListener('click',cpThumbDeleteAll);
-      }
-
       async function uploadCaptionTxt(){
         const fileInput=document.getElementById('cpCaptionTxtFile');
         const file=fileInput?.files?.[0];
-        if(!file) return;
-        if(!thumbState.planId) return;
-
+        if(!file)return;
+        if(!thumbState.planId)return;
         const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
+        if(mode==='replace'){
+          const ok=await confirmAction({title:'Ganti Semua Caption?',message:'Caption lama akan dihapus dan diganti dengan isi file baru.',okText:'Ganti',okClass:'btn-amber'});
+          if(!ok){fileInput.value='';return;}
+        }
         const status=document.getElementById('cpUploadStatus');
         if(status)status.textContent='Mengupload caption...';
         tHideMsg('cpUploadMsg');
-
         try{
-          const formData=new FormData();
-          formData.append('file',file);
-          formData.append('mode',mode);
+          const fd=new FormData();
+          fd.append('file',file);
+          fd.append('mode',mode);
           const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/import-captions`,{
-            method:'POST',
-            headers:{Authorization:`Bearer ${state.token}`},
-            body:formData
+            method:'POST',headers:{Authorization:`Bearer ${state.token}`},body:fd
           });
-          const raw=await res.text(); let data={};
+          const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
-          if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
-          tShowMsg('cpUploadMsg',data.message||'Caption berhasil diimport.','ok');
-          if(fileInput)fileInput.value='';
+          if(!res.ok)throw new Error(data.detail||data.message||'Upload gagal');
+          tShowMsg('cpUploadMsg',data.message||'Caption diimport.','ok');
+          fileInput.value='';
           await loadThumbnails(thumbState.planId);
-        }catch(err){ tShowMsg('cpUploadMsg',err.message,'error'); }
-        finally{ if(status)status.textContent=''; }
+        }catch(err){tShowMsg('cpUploadMsg',err.message,'error');}
+        finally{if(status)status.textContent='';}
       }
 
       async function uploadPhotos(){
         const filesInput=document.getElementById('cpPhotosFiles');
         const files=filesInput?.files;
-        if(!files||!files.length) return;
-        if(!thumbState.planId) return;
-
+        if(!files||!files.length)return;
+        if(!thumbState.planId)return;
         const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
+        if(mode==='replace'){
+          const ok=await confirmAction({title:'Ganti Semua Foto?',message:'Foto lama akan dihapus dan diganti.',okText:'Ganti',okClass:'btn-amber'});
+          if(!ok){filesInput.value='';return;}
+        }
         const status=document.getElementById('cpUploadStatus');
         if(status)status.textContent='Mengupload '+files.length+' file...';
         tHideMsg('cpUploadMsg');
-
         try{
           const fileArr=Array.from(files);
           const isZip=fileArr.length===1&&(fileArr[0].name.endsWith('.zip')||fileArr[0].type==='application/zip');
           const endpoint=isZip
             ?`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-zip`
             :`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-photos`;
-          const formData=new FormData();
-          if(isZip){
-            formData.append('file',fileArr[0]);
-          }else{
-            fileArr.forEach((file,i)=>{ formData.append('file'+i,file); });
-          }
-          formData.append('mode',mode);
-          const res=await fetch(endpoint,{
-            method:'POST',
-            headers:{Authorization:'Bearer '+state.token},
-            body:formData
-          });
-          const raw=await res.text(); let data={};
+          const fd=new FormData();
+          if(isZip){fd.append('file',fileArr[0]);}
+          else{fileArr.forEach((f,i)=>{fd.append('file'+i,f);});}
+          fd.append('mode',mode);
+          const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+state.token},body:fd});
+          const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
-          if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
-          if(filesInput)filesInput.value='';
+          if(!res.ok)throw new Error(data.detail||data.message||'Upload gagal');
+          filesInput.value='';
           if(status)status.textContent='';
           if(data.job_id){
-            await pollUploadProgress(thumbState.planId, data.job_id, data.total||0);
+            await pollUploadProgress(thumbState.planId,data.job_id,data.total||0);
           }else{
             tShowMsg('cpUploadMsg',data.message||'Upload berhasil.','ok');
             await loadThumbnails(thumbState.planId);
           }
-        }catch(err){ tShowMsg('cpUploadMsg',err.message,'error'); if(status)status.textContent=''; }
+        }catch(err){tShowMsg('cpUploadMsg',err.message,'error');if(status)status.textContent='';}
       }
 
-      async function pollUploadProgress(planId, jobId, total){
-        const progressBox=document.getElementById('cpProgressBox');
-        const progressText=document.getElementById('cpProgressText');
-        const progressCount=document.getElementById('cpProgressCount');
-        const progressBar=document.getElementById('cpProgressBar');
-        if(progressBox) progressBox.classList.remove('hidden');
-        if(progressBar) progressBar.style.width='0%';
-        if(progressText) progressText.textContent='Memproses foto...';
-        if(progressCount) progressCount.textContent='0/'+(total||'?');
+      async function pollUploadProgress(planId,jobId,total){
+        const pBox=document.getElementById('cpProgressBox');
+        const pText=document.getElementById('cpProgressText');
+        const pCount=document.getElementById('cpProgressCount');
+        const pBar=document.getElementById('cpProgressBar');
+        if(pBox)pBox.classList.remove('hidden');
+        if(pBar)pBar.style.width='0%';
+        if(pText)pText.textContent='Memproses foto...';
+        if(pCount)pCount.textContent='0/'+(total||'?');
         try{
           while(true){
             await new Promise(r=>setTimeout(r,2000));
             const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/upload-status/${jobId}`,{
-              headers:{Authorization:'Bearer '+state.token}
-            });
-            const raw=await res.text(); let data={};
+              headers:{Authorization:'Bearer '+state.token}});
+            const raw=await res.text();let data={};
             if(raw){try{data=JSON.parse(raw);}catch{data={};}}
-            const processed=data.processed||0;
-            const t=data.total||total||1;
+            const processed=data.processed||0;const t=data.total||total||1;
             const pct=Math.round((processed/t)*100);
-            if(progressBar) progressBar.style.width=pct+'%';
-            if(progressCount) progressCount.textContent=processed+'/'+t;
+            if(pBar)pBar.style.width=pct+'%';
+            if(pCount)pCount.textContent=processed+'/'+t;
             if(data.status==='done'){
-              if(progressBar) progressBar.style.width='100%';
-              if(progressText) progressText.textContent='Selesai!';
+              if(pBar)pBar.style.width='100%';
+              if(pText)pText.textContent='Selesai!';
               tShowMsg('cpUploadMsg','Berhasil: '+(data.paired||0)+', Gagal: '+(data.failed||0),'ok');
-              setTimeout(function(){ if(progressBox) progressBox.classList.add('hidden'); },3000);
+              setTimeout(function(){if(pBox)pBox.classList.add('hidden');},3000);
               await loadThumbnails(planId);
               break;
             }
           }
-        }catch(err){
-          tShowMsg('cpUploadMsg','Polling error: '+err.message,'error');
-          if(progressBox) progressBox.classList.add('hidden');
-        }
+        }catch(err){tShowMsg('cpUploadMsg','Error: '+err.message,'error');if(pBox)pBox.classList.add('hidden');}
+      }
+
+      function initThumbnailPool(){
+        document.getElementById('cpCaptionTxtFile')?.addEventListener('change',uploadCaptionTxt);
+        document.getElementById('cpPhotosFiles')?.addEventListener('change',uploadPhotos);
+        document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
+        document.getElementById('cpThumbDeleteAllBtn')?.addEventListener('click',cpThumbDeleteAll);
+
+        // Tab switching
+        document.querySelectorAll('.cpFormTab').forEach(btn=>{
+          btn.addEventListener('click',()=>{
+            document.querySelectorAll('.cpFormTab').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            const tab=btn.dataset.cptab;
+            document.getElementById('cpTabConfig')?.classList.toggle('hidden',tab!=='config');
+            document.getElementById('cpTabThumbpool')?.classList.toggle('hidden',tab!=='thumbpool');
+            if(tab==='thumbpool'&&thumbState.planId) loadThumbnails(thumbState.planId);
+          });
+        });
       }
 
       window.loadThumbnails=loadThumbnails;
