@@ -4699,12 +4699,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       function initThumbnailPool(){
         // Caption TXT — langsung upload saat file dipilih
         const captionInput=document.getElementById('cpCaptionTxtFile');
-        document.querySelector('label[for="cpCaptionTxtFile"]')?.addEventListener('click',()=>captionInput?.click());
         captionInput?.addEventListener('change', uploadCaptionTxt);
 
         // Photos — langsung upload saat file dipilih
         const photosInput=document.getElementById('cpPhotosFiles');
-        document.querySelector('label[for="cpPhotosFiles"]')?.addEventListener('click',()=>photosInput?.click());
         photosInput?.addEventListener('change', uploadPhotos);
 
         document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
