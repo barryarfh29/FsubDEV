@@ -1364,6 +1364,14 @@
       }
     }
 
+    /* Content Plan modal & tabs */
+    .cpFormTab.active{background:linear-gradient(180deg,#ff8410 0%,#ff6400 100%)!important;box-shadow:0 4px 10px rgba(255,100,0,.16)!important;border-color:transparent!important;}
+    .cpTabContent.hidden{display:none!important;}
+    .cpModalOverlay{position:fixed;inset:0;z-index:998;background:rgba(2,6,12,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto;}
+    .cpModalOverlay.show{display:flex;}
+    .cpModalContent{width:100%;max-width:900px;border:1px solid rgba(255,255,255,.10);border-radius:18px;background:linear-gradient(180deg,#1b283a 0%,#141f2d 100%);box-shadow:0 28px 70px rgba(0,0,0,.5);padding:20px;margin:auto;animation:safeModalIn .16s ease forwards;}
+    @media(max-width:760px){.cpModalContent{max-width:100%;padding:14px;border-radius:16px;}}
+
 </style>
 </head>
 
@@ -2011,14 +2019,6 @@ Contoh:
 
       <!-- ===== PAGE CONTENT PLAN ===== -->
       <section class="page" id="page-contentplan">
-        <style>
-          .cpFormTab.active{background:linear-gradient(180deg,#ff8410 0%,#ff6400 100%)!important;box-shadow:0 4px 10px rgba(255,100,0,.16)!important;border-color:transparent!important;}
-          .cpTabContent.hidden{display:none!important;}
-          .cpModalOverlay{position:fixed;inset:0;z-index:998;background:rgba(2,6,12,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto;}
-          .cpModalOverlay.show{display:flex;}
-          .cpModalContent{width:100%;max-width:900px;border:1px solid rgba(255,255,255,.10);border-radius:18px;background:linear-gradient(180deg,#1b283a 0%,#141f2d 100%);box-shadow:0 28px 70px rgba(0,0,0,.5);padding:20px;margin:auto;animation:safeModalIn .16s ease forwards;}
-          @media(max-width:760px){.cpModalContent{max-width:100%;padding:14px;border-radius:16px;}}
-        </style>
         <div class="grid">
 
           <!-- HEADER: list plans -->
@@ -2344,6 +2344,11 @@ Contoh:
       el.className = `notice ${type}`.trim();
       el.textContent = text;
       el.classList.remove("hidden");
+    }
+
+    function hideMsg(id){
+      const el = $(id);
+      if(el){ el.classList.add("hidden"); el.textContent = ""; }
     }
 
     async function api(path, options={}){
@@ -4181,26 +4186,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         currentHistoryPlanId: null
       };
 
-      function cpEsc(v){ return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-      function cpShowMsg(id,text,type=''){
-        const el=document.getElementById(id);
-        if(!el)return;
-        el.className=`notice ${type}`.trim();
-        el.textContent=text;
-        el.classList.remove('hidden');
-      }
-      function cpHideMsg(id){ const el=document.getElementById(id); if(el){el.classList.add('hidden');el.textContent='';} }
-
-      async function cpApi(path,options={}){
-        const res=await fetch(`${API_BASE}${path}`,{...options,headers:{'Content-Type':'application/json',Authorization:`Bearer ${state.token}`,...(options.headers||{})}});
-        const raw=await res.text();
-        let data={};
-        if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
-        if(!res.ok) throw new Error(data.detail||data.message||`HTTP ${res.status}`);
-        return data;
-      }
-
       function cpBotName(botId){
         const b=cpState.bots.find(b=>b.id===botId);
         if(!b) return botId;
@@ -4210,7 +4195,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       function renderChainVisual(chain){
         if(!chain||!chain.length) return '<span class="muted small">–</span>';
         return chain.map((id,i)=>{
-          const name=cpEsc(cpBotName(id));
+          const name=esc(cpBotName(id));
           const isFirst=i===0, isLast=i===chain.length-1;
           const label=isFirst&&isLast?'<span class="muted small">(Satu-satunya)</span>':isFirst?'<span class="muted small">(Terdalam)</span>':isLast?'<span class="muted small">(Terluar)</span>':'';
           const arrow=i<chain.length-1?'<span class="muted" style="margin:0 4px">→</span>':'';
@@ -4227,8 +4212,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         }
         box.innerHTML=cpState.plans.map(plan=>{
           const enabled=plan.enabled;
-          const srcName=plan.source_channel?.title||plan.source_channel?.username?`@${plan.source_channel.username}`:(plan.source_channel?.input||'–');
-          const distName=plan.distribution_channel?.title||plan.distribution_channel?.username?`@${plan.distribution_channel.username}`:(plan.distribution_channel?.input||'–');
+          const srcName=plan.source_channel?.title||(plan.source_channel?.username?`@${plan.source_channel.username}`:(plan.source_channel?.input||'–'));
+          const distName=plan.distribution_channel?.title||(plan.distribution_channel?.username?`@${plan.distribution_channel.username}`:(plan.distribution_channel?.input||'–'));
           const distWarn=plan.distribution_channel?.ok===false?`<span class="pill warn" style="margin-left:6px">⚠ Bot belum admin</span>`:'';
           const hh=String(plan.schedule_hour??0).padStart(2,'0');
           const mm=String(plan.schedule_minute??0).padStart(2,'0');
@@ -4236,7 +4221,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                  <strong style="font-size:14px">${cpEsc(plan.name)}</strong>
+                  <strong style="font-size:14px">${esc(plan.name)}</strong>
                   <span class="pill ${enabled?'run':'stop'}">${enabled?'Aktif':'Nonaktif'}</span>
                 </div>
                 <div style="margin-top:6px;font-size:12px;color:#dce5f3;flex-wrap:wrap;display:flex;align-items:center;gap:4px">
@@ -4244,22 +4229,22 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                <div class="toggle ${enabled?'on':''}" id="cpToggle_${cpEsc(plan.id)}" title="${enabled?'Nonaktifkan':'Aktifkan'}" onclick="cpTogglePlan('${cpEsc(plan.id)}')"></div>
+                <div class="toggle ${enabled?'on':''}" id="cpToggle_${esc(plan.id)}" title="${enabled?'Nonaktifkan':'Aktifkan'}" onclick="cpTogglePlan('${esc(plan.id)}')"></div>
               </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11.8px;color:#9aa8ba">
-              <div>📥 Sumber: <span style="color:#dce5f3">${cpEsc(srcName)}</span></div>
-              <div>📤 Tujuan: <span style="color:#dce5f3">${cpEsc(distName)}</span>${distWarn}</div>
+              <div>📥 Sumber: <span style="color:#dce5f3">${esc(srcName)}</span></div>
+              <div>📤 Tujuan: <span style="color:#dce5f3">${esc(distName)}</span>${distWarn}</div>
               <div>🕐 Jadwal: <span style="color:#dce5f3">${hh}:${mm} WIB</span></div>
               <div>📦 Batch: <span style="color:#dce5f3">${plan.batch_limit??50}</span></div>
               <div>⏳ Antrian: <span style="color:#dce5f3">${plan.queue_count??0} media</span></div>
               <div>🖼 Pool: <span style="color:#dce5f3">${plan.thumb_available??'?'} tersedia / ${plan.thumb_total??'?'} total</span>${(plan.thumb_available===0&&plan.thumb_total>0)?'<span class="pill warn" style="margin-left:4px;font-size:9px">Pool habis</span>':''}</div>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
-              <button class="btn-green" style="font-size:11.5px;padding:7px 10px" onclick="cpTriggerPlan('${cpEsc(plan.id)}')" ${(!plan.queue_count||plan.queue_count===0)?'disabled':''}>▶ Jalankan</button>
-              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpEditPlan('${cpEsc(plan.id)}')">✏ Edit</button>
-              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpShowHistory('${cpEsc(plan.id)}','${cpEsc(plan.name)}')">📋 Riwayat</button>
-              <button class="btn-red" style="font-size:11.5px;padding:7px 10px" onclick="cpDeletePlan('${cpEsc(plan.id)}','${cpEsc(plan.name)}')">🗑 Hapus</button>
+              <button class="btn-green" style="font-size:11.5px;padding:7px 10px" onclick="cpTriggerPlan('${esc(plan.id)}')" ${(!plan.queue_count||plan.queue_count===0)?'disabled':''}>▶ Jalankan</button>
+              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpEditPlan('${esc(plan.id)}')">✏ Edit</button>
+              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpShowHistory('${esc(plan.id)}','${esc(plan.name)}')">📋 Riwayat</button>
+              <button class="btn-red" style="font-size:11.5px;padding:7px 10px" onclick="cpDeletePlan('${esc(plan.id)}','${esc(plan.name)}')">🗑 Hapus</button>
             </div>
           </div>`;
         }).join('');
@@ -4279,10 +4264,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const opts=cpState.bots.map(b=>{
             const nm=b.username?`@${b.username}`:(b.first_name||'Bot');
             const selected=b.id===botId?'selected':'';
-            return `<option value="${cpEsc(b.id)}" ${selected}>${cpEsc(nm)}</option>`;
+            return `<option value="${esc(b.id)}" ${selected}>${esc(nm)}</option>`;
           }).join('');
           return `<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-            <span class="muted small" style="min-width:200px;flex:0 0 auto">${cpEsc(depthLabel)}</span>
+            <span class="muted small" style="min-width:200px;flex:0 0 auto">${esc(depthLabel)}</span>
             <select onchange="cpChainBotChange(${i},this.value)" style="flex:1;min-width:160px">
               <option value="">— Pilih Bot —</option>
               ${opts}
@@ -4306,7 +4291,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         lbl.textContent=`Kirim otomatis setiap hari pukul ${hv}:${mv} WIB`;
       }
 
-      function showList(){ document.getElementById('cpListSection')?.classList.remove('hidden'); }
       function hideForm(){ document.getElementById('cpFormSection')?.classList.remove('show'); }
       function showForm(){ document.getElementById('cpFormSection')?.classList.add('show'); }
       function hideHistory(){ document.getElementById('cpHistorySection')?.classList.add('hidden'); }
@@ -4323,7 +4307,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const b=document.getElementById('cpBatchLimit'); if(b)b.value=50;
         const tog=document.getElementById('cpEnabledToggle'); if(tog)tog.classList.add('on');
         document.getElementById('cpFormTitle').textContent='Buat Plan Baru';
-        cpHideMsg('cpFormMsg');
+        hideMsg('cpFormMsg');
         cpUpdateScheduleLabel();
         renderChainForm();
       }
@@ -4344,7 +4328,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.getElementById('cpFooterText').value=plan.footer_text||'';
         document.getElementById('cpEnabledToggle').classList.toggle('on',Boolean(plan.enabled));
         document.getElementById('cpFormTitle').textContent='Edit Plan';
-        cpHideMsg('cpFormMsg');
+        hideMsg('cpFormMsg');
         cpUpdateScheduleLabel();
         renderChainForm();
       }
@@ -4354,7 +4338,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(box) box.innerHTML=`<span class="muted small">Memuat...</span>`;
         hideForm(); hideHistory(); hideTriggerResult();
         try{
-          const data=await cpApi('/api/content-plans');
+          const data=await api('/api/content-plans');
           cpState.plans=data.plans||[];
           cpState.bots=data.bots||[];
           renderPlansList();
@@ -4362,7 +4346,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(err.message && (err.message.includes('Not Found') || err.message.includes('404'))){
             if(box) box.innerHTML=`<div class="notice">Fitur Content Plan belum tersedia di backend. Pastikan server sudah mendukung endpoint ini.</div>`;
           }else{
-            if(box) box.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+            if(box) box.innerHTML=`<div class="notice error">${esc(err.message)}</div>`;
           }
         }
       }
@@ -4379,31 +4363,31 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const enabled=document.getElementById('cpEnabledToggle')?.classList.contains('on')??true;
         const chain=cpState.chainBotIds.filter(Boolean);
 
-        if(!name) return cpShowMsg('cpFormMsg','Nama Plan wajib diisi.','error');
-        if(!chain.length) return cpShowMsg('cpFormMsg','Tambahkan minimal 1 bot ke chain.','error');
+        if(!name) return showMsg('cpFormMsg','Nama Plan wajib diisi.','error');
+        if(!chain.length) return showMsg('cpFormMsg','Tambahkan minimal 1 bot ke chain.','error');
         const dupes=chain.filter((id,i)=>chain.indexOf(id)!==i);
-        if(dupes.length) return cpShowMsg('cpFormMsg','Ada bot yang duplikat dalam chain. Tiap bot hanya boleh muncul sekali.','error');
-        if(!src) return cpShowMsg('cpFormMsg','Channel Sumber wajib diisi.','error');
-        if(!dist) return cpShowMsg('cpFormMsg','Channel Tujuan wajib diisi.','error');
-        if(isNaN(hour)||hour<0||hour>23) return cpShowMsg('cpFormMsg','Jam harus 0–23.','error');
-        if(isNaN(minute)||minute<0||minute>59) return cpShowMsg('cpFormMsg','Menit harus 0–59.','error');
-        if(isNaN(batch)||batch<1||batch>500) return cpShowMsg('cpFormMsg','Batch limit harus 1–500.','error');
+        if(dupes.length) return showMsg('cpFormMsg','Ada bot yang duplikat dalam chain. Tiap bot hanya boleh muncul sekali.','error');
+        if(!src) return showMsg('cpFormMsg','Channel Sumber wajib diisi.','error');
+        if(!dist) return showMsg('cpFormMsg','Channel Tujuan wajib diisi.','error');
+        if(isNaN(hour)||hour<0||hour>23) return showMsg('cpFormMsg','Jam harus 0–23.','error');
+        if(isNaN(minute)||minute<0||minute>59) return showMsg('cpFormMsg','Menit harus 0–59.','error');
+        if(isNaN(batch)||batch<1||batch>500) return showMsg('cpFormMsg','Batch limit harus 1–500.','error');
 
         const btn=document.getElementById('cpSaveBtn');
         if(btn) btn.disabled=true;
-        cpHideMsg('cpFormMsg');
+        hideMsg('cpFormMsg');
 
         try{
           const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,caption_template:caption,footer_text:footer,enabled};
           if(cpState.editingPlanId){
-            await cpApi(`/api/content-plans/${cpState.editingPlanId}`,{method:'PUT',body:JSON.stringify(body)});
-            cpShowMsg('cpFormMsg','Plan berhasil diperbarui.','ok');
+            await api(`/api/content-plans/${cpState.editingPlanId}`,{method:'PUT',body:JSON.stringify(body)});
+            showMsg('cpFormMsg','Plan berhasil diperbarui.','ok');
           }else{
-            await cpApi('/api/content-plans',{method:'POST',body:JSON.stringify(body)});
-            cpShowMsg('cpFormMsg','Plan berhasil dibuat.','ok');
+            await api('/api/content-plans',{method:'POST',body:JSON.stringify(body)});
+            showMsg('cpFormMsg','Plan berhasil dibuat.','ok');
           }
           setTimeout(async()=>{ hideForm(); await loadContentPlans(); },900);
-        }catch(err){ cpShowMsg('cpFormMsg',err.message,'error'); }
+        }catch(err){ showMsg('cpFormMsg',err.message,'error'); }
         finally{ if(btn) btn.disabled=false; }
       }
 
@@ -4411,14 +4395,14 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const ok=await confirmAction({title:'Hapus Content Plan?',message:`Plan "${planName}" dan seluruh riwayatnya akan dihapus permanen.`,target:planName,okText:'Hapus Plan',okClass:'btn-red',delayMs:1500});
         if(!ok)return;
         try{
-          await cpApi(`/api/content-plans/${planId}`,{method:'DELETE'});
+          await api(`/api/content-plans/${planId}`,{method:'DELETE'});
           await loadContentPlans();
         }catch(err){ alert(err.message); }
       }
 
       async function cpTogglePlan(planId){
         try{
-          const data=await cpApi(`/api/content-plans/${planId}/toggle`,{method:'POST'});
+          const data=await api(`/api/content-plans/${planId}/toggle`,{method:'POST'});
           const plan=cpState.plans.find(p=>p.id===planId);
           if(plan) plan.enabled=data.enabled;
           renderPlansList();
@@ -4433,14 +4417,14 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(resultCard) resultCard.classList.remove('hidden');
         if(resultBox) resultBox.innerHTML=`<span class="muted small">⏳ Memproses...</span>`;
         try{
-          const data=await cpApi(`/api/content-plans/${planId}/trigger`,{method:'POST',body:JSON.stringify({batch_limit:batch})});
+          const data=await api(`/api/content-plans/${planId}/trigger`,{method:'POST',body:JSON.stringify({batch_limit:batch})});
           if(resultBox){
-            resultBox.innerHTML=`<div class="notice ${data.ok?'ok':'error'}">${cpEsc(data.message||'Selesai')} — Diproses: ${data.total_processed??0}, Berhasil: ${data.total_posted??0}, Gagal: ${data.total_failed??0}</div>`;
+            resultBox.innerHTML=`<div class="notice ${data.ok?'ok':'error'}">${esc(data.message||'Selesai')} — Diproses: ${data.total_processed??0}, Berhasil: ${data.total_posted??0}, Gagal: ${data.total_failed??0}</div>`;
           }
           await loadContentPlans();
           cpShowHistory(planId, plan?.name||'');
         }catch(err){
-          if(resultBox) resultBox.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+          if(resultBox) resultBox.innerHTML=`<div class="notice error">${esc(err.message)}</div>`;
         }
       }
 
@@ -4454,10 +4438,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(lbl) lbl.textContent=planName?`Plan: ${planName}`:'';
         box.innerHTML=`<span class="muted small">Memuat riwayat...</span>`;
         try{
-          const data=await cpApi(`/api/content-plans/${planId}/history`);
+          const data=await api(`/api/content-plans/${planId}/history`);
           renderHistory(data.jobs||[],box);
         }catch(err){
-          box.innerHTML=`<div class="notice error">${cpEsc(err.message)}</div>`;
+          box.innerHTML=`<div class="notice error">${esc(err.message)}</div>`;
         }
       }
 
@@ -4480,12 +4464,12 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             const tc=tCls[j.trigger]||'warn'; const sc=sCls[j.status]||'warn';
             const dt=j.created_at?new Date(j.created_at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'-';
             return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)">
-              <td style="padding:7px 8px;color:#dce5f3">${cpEsc(dt)}</td>
-              <td style="padding:7px 8px"><span class="pill ${tc}">${cpEsc(tLbl[j.trigger]||j.trigger||'-')}</span></td>
+              <td style="padding:7px 8px;color:#dce5f3">${esc(dt)}</td>
+              <td style="padding:7px 8px"><span class="pill ${tc}">${esc(tLbl[j.trigger]||j.trigger||'-')}</span></td>
               <td style="padding:7px 8px;text-align:right">${j.total_queued??'-'}</td>
               <td style="padding:7px 8px;text-align:right;color:#bbf7d0">${j.total_posted??'-'}</td>
               <td style="padding:7px 8px;text-align:right;color:#fecaca">${j.total_failed??'-'}</td>
-              <td style="padding:7px 8px"><span class="pill ${sc}">${cpEsc(sLbl[j.status]||j.status||'-')}</span></td>
+              <td style="padding:7px 8px"><span class="pill ${sc}">${esc(sLbl[j.status]||j.status||'-')}</span></td>
             </tr>`;
           }).join('')}
           </tbody></table></div>`;
@@ -4493,8 +4477,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
       function initContentPlan(){
         document.getElementById('cpNewBtn')?.addEventListener('click',()=>{ resetForm(); showForm(); });
-        document.getElementById('cpCancelBtn')?.addEventListener('click',()=>{ hideForm(); cpHideMsg('cpFormMsg'); if(window.hideThumbnails)window.hideThumbnails(); });
-        document.getElementById('cpCancelBtn2')?.addEventListener('click',()=>{ hideForm(); cpHideMsg('cpFormMsg'); if(window.hideThumbnails)window.hideThumbnails(); });
+        document.getElementById('cpCancelBtn')?.addEventListener('click',()=>{ hideForm(); hideMsg('cpFormMsg'); if(window.hideThumbnails)window.hideThumbnails(); });
+        document.getElementById('cpCancelBtn2')?.addEventListener('click',()=>{ hideForm(); hideMsg('cpFormMsg'); if(window.hideThumbnails)window.hideThumbnails(); });
         // Close modal on overlay click
         document.getElementById('cpFormSection')?.addEventListener('click',function(e){ if(e.target===this) hideForm(); });
         document.getElementById('cpSaveBtn')?.addEventListener('click',cpSavePlan);
@@ -4522,18 +4506,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     // ===== THUMBNAIL & CAPTION POOL MODULE =====
     (function(){
       const thumbState = { planId:null, items:[], total:0, used:0, available:0 };
-
-      function tEsc(v){ return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-      function tShowMsg(id,t,c){ const e=document.getElementById(id); if(!e)return; e.className=`notice ${c}`.trim(); e.textContent=t; e.classList.remove('hidden'); }
-      function tHideMsg(id){ const e=document.getElementById(id); if(e){e.classList.add('hidden');e.textContent='';} }
-
-      async function tApi(path,opts={}){
-        const res=await fetch(`${API_BASE}${path}`,{...opts,headers:{'Content-Type':'application/json',Authorization:`Bearer ${state.token}`,...(opts.headers||{})}});
-        const raw=await res.text(); let data={};
-        if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
-        if(!res.ok) throw new Error(data.detail||data.message||`HTTP ${res.status}`);
-        return data;
-      }
 
       function renderThumbStats(){
         const box=document.getElementById('cpThumbStats');
@@ -4570,10 +4542,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             const statusBadge=item.used?'<span class="pill stop" style="font-size:9px">Terpakai</span>':'<span class="pill run" style="font-size:9px">Tersedia</span>';
             return `<tr style="border-bottom:1px solid rgba(255,255,255,.04)">
               <td style="padding:6px;color:#9aa8ba">${idx+1}</td>
-              <td style="padding:6px;color:#dce5f3;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${tEsc(item.caption)}">${tEsc(captionTrunc)}</td>
+              <td style="padding:6px;color:#dce5f3;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(item.caption)}">${esc(captionTrunc)}</td>
               <td style="padding:6px;text-align:center">${hasPhoto}</td>
               <td style="padding:6px;text-align:center">${statusBadge}</td>
-              <td style="padding:6px;text-align:center"><button class="btn-red" style="padding:3px 6px;font-size:10px" onclick="cpThumbDelete('${tEsc(item.id)}')">🗑</button></td>
+              <td style="padding:6px;text-align:center"><button class="btn-red" style="padding:3px 6px;font-size:10px" onclick="cpThumbDelete('${esc(item.id)}')">🗑</button></td>
             </tr>`;
           }).join('')}
           </tbody></table></div>`;
@@ -4583,7 +4555,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(!planId)return;
         thumbState.planId=planId;
         try{
-          const data=await tApi(`/api/content-plans/${planId}/thumbnails`);
+          const data=await api(`/api/content-plans/${planId}/thumbnails`);
           thumbState.items=data.items||[];
           thumbState.total=data.total??0;
           thumbState.used=data.used??0;
@@ -4596,7 +4568,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             if(box)box.innerHTML=`<span class="muted small">Endpoint thumbnail belum tersedia di backend.</span>`;
           }else{
             const box=document.getElementById('cpThumbList');
-            if(box)box.innerHTML=`<div class="notice error">${tEsc(err.message)}</div>`;
+            if(box)box.innerHTML=`<div class="notice error">${esc(err.message)}</div>`;
           }
         }
       }
@@ -4608,7 +4580,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const ok=await confirmAction({title:'Hapus Pair?',message:'Thumbnail+caption ini akan dihapus.',okText:'Hapus',okClass:'btn-red'});
         if(!ok)return;
         try{
-          await tApi(`/api/content-plans/${thumbState.planId}/thumbnails/${thumbId}`,{method:'DELETE'});
+          await api(`/api/content-plans/${thumbState.planId}/thumbnails/${thumbId}`,{method:'DELETE'});
           await loadThumbnails(thumbState.planId);
         }catch(err){ alert(err.message); }
       }
@@ -4618,7 +4590,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const ok=await confirmAction({title:'Reset Semua?',message:'Semua pair yang sudah terpakai akan direset jadi tersedia.',okText:'Reset',okClass:'btn-amber'});
         if(!ok)return;
         try{
-          await tApi(`/api/content-plans/${thumbState.planId}/thumbnails/reset`,{method:'POST'});
+          await api(`/api/content-plans/${thumbState.planId}/thumbnails/reset`,{method:'POST'});
           await loadThumbnails(thumbState.planId);
         }catch(err){ alert(err.message); }
       }
@@ -4628,7 +4600,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const ok=await confirmAction({title:'Hapus Semua?',message:'Semua pair akan dihapus permanen.',okText:'Hapus Semua',okClass:'btn-red',delayMs:2000});
         if(!ok)return;
         try{
-          await tApi(`/api/content-plans/${thumbState.planId}/thumbnails`,{method:'DELETE'});
+          await api(`/api/content-plans/${thumbState.planId}/thumbnails`,{method:'DELETE'});
           await loadThumbnails(thumbState.planId);
         }catch(err){ alert(err.message); }
       }
@@ -4638,8 +4610,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const file=fileInput?.files?.[0];
         if(!file)return;
         const planId=thumbState.planId||window._cpEditingPlanId;
-        if(!planId){tShowMsg('cpUploadMsg','Plan belum dipilih.','error');fileInput.value='';return;}
-        console.log('[Thumb] uploadCaptions planId=',planId);
+        if(!planId){showMsg('cpUploadMsg','Plan belum dipilih.','error');fileInput.value='';return;}
         const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
         if(mode==='replace'){
           const ok=await confirmAction({title:'Ganti Semua Caption?',message:'Caption lama akan dihapus dan diganti dengan isi file baru.',okText:'Ganti',okClass:'btn-amber'});
@@ -4649,7 +4620,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const captionLabel=document.querySelector('label[for="cpCaptionTxtFile"]');
         if(status)status.textContent='⏳ Mengupload caption...';
         if(captionLabel){captionLabel.style.opacity='0.5';captionLabel.style.pointerEvents='none';}
-        tHideMsg('cpUploadMsg');
+        hideMsg('cpUploadMsg');
         try{
           const fd=new FormData();
           fd.append('file',file);
@@ -4666,10 +4637,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(data.total_lines!=null) parts.push(`${data.total_lines} baris dibaca`);
           if(data.paired_with_existing!=null) parts.push(`${data.paired_with_existing} dipasangkan dengan foto existing`);
           const detail=parts.length?parts.join(', '):(data.message||'Caption diimport.');
-          tShowMsg('cpUploadMsg','✅ '+detail,'ok');
+          showMsg('cpUploadMsg','✅ '+detail,'ok');
           fileInput.value='';
           await loadThumbnails(planId);
-        }catch(err){tShowMsg('cpUploadMsg','❌ '+err.message,'error');}
+        }catch(err){showMsg('cpUploadMsg','❌ '+err.message,'error');}
         finally{if(status)status.textContent='';if(captionLabel){captionLabel.style.opacity='';captionLabel.style.pointerEvents='';}}
       }
 
@@ -4678,8 +4649,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const files=filesInput?.files;
         if(!files||!files.length)return;
         const planId=thumbState.planId||window._cpEditingPlanId;
-        if(!planId){tShowMsg('cpUploadMsg','Plan belum dipilih.','error');filesInput.value='';return;}
-        console.log('[Thumb] uploadPhotos planId=',planId);
+        if(!planId){showMsg('cpUploadMsg','Plan belum dipilih.','error');filesInput.value='';return;}
         const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
         if(mode==='replace'){
           const ok=await confirmAction({title:'Ganti Semua Foto?',message:'Foto lama akan dihapus dan diganti.',okText:'Ganti',okClass:'btn-amber'});
@@ -4689,7 +4659,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const photosLabel=document.querySelector('label[for="cpPhotosFiles"]');
         if(status)status.textContent='⏳ Mengupload '+files.length+' file...';
         if(photosLabel){photosLabel.style.opacity='0.5';photosLabel.style.pointerEvents='none';}
-        tHideMsg('cpUploadMsg');
+        hideMsg('cpUploadMsg');
         try{
           const fileArr=Array.from(files);
           const isZip=fileArr.length===1&&(fileArr[0].name.endsWith('.zip')||fileArr[0].type==='application/zip');
@@ -4707,14 +4677,14 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           filesInput.value='';
           if(status)status.textContent='';
           if(data.job_id){
-            tShowMsg('cpUploadMsg','⏳ Upload diterima, memproses '+( data.total||fileArr.length)+' foto di background...','ok');
+            showMsg('cpUploadMsg','⏳ Upload diterima, memproses '+( data.total||fileArr.length)+' foto di background...','ok');
             await pollUploadProgress(planId,data.job_id,data.total||0);
           }else{
             const msg=data.message||('✅ '+fileArr.length+' foto berhasil diupload.');
-            tShowMsg('cpUploadMsg',msg,'ok');
+            showMsg('cpUploadMsg',msg,'ok');
             await loadThumbnails(planId);
           }
-        }catch(err){tShowMsg('cpUploadMsg','❌ '+err.message,'error');if(status)status.textContent='';}
+        }catch(err){showMsg('cpUploadMsg','❌ '+err.message,'error');if(status)status.textContent='';}
         finally{if(photosLabel){photosLabel.style.opacity='';photosLabel.style.pointerEvents='';}}
       }
 
@@ -4727,8 +4697,11 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(pBar)pBar.style.width='0%';
         if(pText)pText.textContent='Memproses foto...';
         if(pCount)pCount.textContent='0/'+(total||'?');
+        const MAX_RETRIES=90; // max ~3 menit (90 x 2 detik)
+        let retries=0;
         try{
-          while(true){
+          while(retries<MAX_RETRIES){
+            retries++;
             await new Promise(r=>setTimeout(r,2000));
             const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/upload-status/${jobId}`,{
               headers:{Authorization:'Bearer '+state.token}});
@@ -4742,13 +4715,17 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
               if(pBar)pBar.style.width='100%';
               if(pText)pText.textContent='✅ Selesai!';
               const resultMsg='✅ Berhasil dipasangkan: '+(data.paired||0)+' | Gagal: '+(data.failed||0)+' | Total: '+(data.total||0);
-              tShowMsg('cpUploadMsg',resultMsg,'ok');
+              showMsg('cpUploadMsg',resultMsg,'ok');
               setTimeout(function(){if(pBox)pBox.classList.add('hidden');},5000);
               await loadThumbnails(planId);
-              break;
+              return;
             }
           }
-        }catch(err){tShowMsg('cpUploadMsg','Error: '+err.message,'error');if(pBox)pBox.classList.add('hidden');}
+          // Timeout reached
+          if(pText)pText.textContent='⚠️ Timeout';
+          showMsg('cpUploadMsg','⚠️ Proses terlalu lama. Cek ulang nanti atau refresh halaman.','error');
+          setTimeout(function(){if(pBox)pBox.classList.add('hidden');},5000);
+        }catch(err){showMsg('cpUploadMsg','Error: '+err.message,'error');if(pBox)pBox.classList.add('hidden');}
       }
 
       function initThumbnailPool(){
