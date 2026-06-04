@@ -2216,46 +2216,15 @@ Contoh:
               <button id="cpThumbDeleteAllBtn" type="button" class="btn-red">🗑 Hapus Semua</button>
             </div>
 
-            <!-- UPLOAD FORM -->
-            <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.02);margin-bottom:14px">
-              <strong style="font-size:13px">Upload Thumbnail &amp; Caption</strong>
-              <p class="muted small" style="margin:4px 0 10px">Upload file <code>.txt</code> berisi daftar caption, lalu upload foto-foto. Backend akan otomatis meng-pair caption ke foto sesuai urutan.</p>
-
-              <!-- Step 1: Upload TXT -->
-              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#0d1623;margin-bottom:10px">
-                <label style="margin:0;font-size:12px;font-weight:780">Step 1 — Upload File Caption (.txt)</label>
-                <div class="muted small" style="margin:3px 0 8px">Isi file: satu caption per baris, atau format sesuai kebutuhan. Backend akan baca dan simpan sebagai daftar caption.</div>
-                <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="min-height:auto;padding:6px 8px;font-size:12px" />
-                <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
-                  <label class="switch-row" style="margin:0"><input type="radio" name="cpCaptionMode" value="append" checked /><span>Tambahkan ke existing</span></label>
-                  <label class="switch-row" style="margin:0"><input type="radio" name="cpCaptionMode" value="replace" /><span>Ganti semua (hapus lama)</span></label>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
-                  <button id="cpUploadCaptionBtn" type="button">📄 Upload Caption</button>
-                  <span id="cpCaptionUploadStatus" class="muted small"></span>
-                </div>
-                <div id="cpCaptionUploadMsg" class="notice hidden" style="margin-top:8px"></div>
-              </div>
-
-              <!-- Step 2: Upload Photos -->
-              <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#0d1623">
-                <label style="margin:0;font-size:12px;font-weight:780">Step 2 — Upload Foto</label>
-                <div class="muted small" style="margin:3px 0 8px">Foto akan di-pair otomatis dengan caption dari Step 1 sesuai urutan.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                  <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="min-height:auto;padding:6px 8px;font-size:12px;flex:1;min-width:180px" />
-                </div>
-                <div class="muted small" style="margin-top:4px">Pilih foto satu/banyak, atau upload 1 file <code>.zip</code> berisi semua foto.</div>
-                <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
-                  <label class="switch-row" style="margin:0"><input type="radio" name="cpPhotosMode" value="append" checked /><span>Tambahkan ke existing</span></label>
-                  <label class="switch-row" style="margin:0"><input type="radio" name="cpPhotosMode" value="replace" /><span>Ganti semua (hapus lama)</span></label>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-                  <button id="cpUploadPhotosBtn" type="button" class="btn-green">📷 Upload Foto</button>
-                  <span id="cpPhotosUploadStatus" class="muted small"></span>
-                </div>
-                <div id="cpPhotosUploadMsg" class="notice hidden" style="margin-top:8px"></div>
-              </div>
+            <!-- UPLOAD MINIMAL -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+              <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer" class="btn-secondary">📄 Upload Caption (.txt)</label>
+              <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
+              <label for="cpPhotosFiles" style="margin:0;cursor:pointer" class="btn-green">📷 Upload Foto / ZIP</label>
+              <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
+              <span id="cpUploadStatus" class="muted small"></span>
             </div>
+            <div id="cpUploadMsg" class="notice hidden" style="margin-bottom:10px"></div>
 
             <!-- LIST PAIR -->
             <div id="cpThumbList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px">
@@ -4714,11 +4683,15 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       }
 
       function initThumbnailPool(){
-        // Upload caption TXT
-        document.getElementById('cpUploadCaptionBtn')?.addEventListener('click', uploadCaptionTxt);
+        // Caption TXT — langsung upload saat file dipilih
+        const captionInput=document.getElementById('cpCaptionTxtFile');
+        document.querySelector('label[for="cpCaptionTxtFile"]')?.addEventListener('click',()=>captionInput?.click());
+        captionInput?.addEventListener('change', uploadCaptionTxt);
 
-        // Upload photos
-        document.getElementById('cpUploadPhotosBtn')?.addEventListener('click', uploadPhotos);
+        // Photos — langsung upload saat file dipilih
+        const photosInput=document.getElementById('cpPhotosFiles');
+        document.querySelector('label[for="cpPhotosFiles"]')?.addEventListener('click',()=>photosInput?.click());
+        photosInput?.addEventListener('change', uploadPhotos);
 
         document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
         document.getElementById('cpThumbDeleteAllBtn')?.addEventListener('click',cpThumbDeleteAll);
@@ -4727,20 +4700,17 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       async function uploadCaptionTxt(){
         const fileInput=document.getElementById('cpCaptionTxtFile');
         const file=fileInput?.files?.[0];
-        if(!file) return tShowMsg('cpCaptionUploadMsg','Pilih file .txt dulu.','error');
+        if(!file) return;
         if(!thumbState.planId) return;
 
-        const mode=document.querySelector('input[name="cpCaptionMode"]:checked')?.value||'append';
-        const btn=document.getElementById('cpUploadCaptionBtn');
-        const status=document.getElementById('cpCaptionUploadStatus');
-        if(btn)btn.disabled=true;
-        if(status)status.textContent='Mengupload...';
-        tHideMsg('cpCaptionUploadMsg');
+        const status=document.getElementById('cpUploadStatus');
+        if(status)status.textContent='Mengupload caption...';
+        tHideMsg('cpUploadMsg');
 
         try{
           const formData=new FormData();
           formData.append('file',file);
-          formData.append('mode',mode);
+          formData.append('mode','append');
           const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/import-captions`,{
             method:'POST',
             headers:{Authorization:`Bearer ${state.token}`},
@@ -4749,59 +4719,49 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const raw=await res.text(); let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
-          tShowMsg('cpCaptionUploadMsg',data.message||`Caption berhasil diimport.`,'ok');
+          tShowMsg('cpUploadMsg',data.message||'Caption berhasil diimport.','ok');
           if(fileInput)fileInput.value='';
           await loadThumbnails(thumbState.planId);
-        }catch(err){ tShowMsg('cpCaptionUploadMsg',err.message,'error'); }
-        finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
+        }catch(err){ tShowMsg('cpUploadMsg',err.message,'error'); }
+        finally{ if(status)status.textContent=''; }
       }
 
       async function uploadPhotos(){
         const filesInput=document.getElementById('cpPhotosFiles');
         const files=filesInput?.files;
-        if(!files||!files.length) return tShowMsg('cpPhotosUploadMsg','Pilih foto atau file .zip dulu.','error');
+        if(!files||!files.length) return;
         if(!thumbState.planId) return;
 
-        const mode=document.querySelector('input[name="cpPhotosMode"]:checked')?.value||'append';
-        const btn=document.getElementById('cpUploadPhotosBtn');
-        const status=document.getElementById('cpPhotosUploadStatus');
-        if(btn)btn.disabled=true;
+        const status=document.getElementById('cpUploadStatus');
         if(status)status.textContent='Mengupload '+files.length+' file...';
-        tHideMsg('cpPhotosUploadMsg');
+        tHideMsg('cpUploadMsg');
 
         try{
-          const formData=new FormData();
           const fileArr=Array.from(files);
-          fileArr.forEach((file,i)=>{
-            formData.append('file'+i,file);
-          });
-          formData.append('mode',mode);
-          // Detect if single ZIP file
           const isZip=fileArr.length===1&&(fileArr[0].name.endsWith('.zip')||fileArr[0].type==='application/zip');
           const endpoint=isZip
             ?`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-zip`
             :`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-photos`;
-          // For ZIP, use field name 'file' instead of 'file0'
-          let uploadForm=formData;
+          const formData=new FormData();
           if(isZip){
-            uploadForm=new FormData();
-            uploadForm.append('file',fileArr[0]);
-            uploadForm.append('mode',mode);
+            formData.append('file',fileArr[0]);
+          }else{
+            fileArr.forEach((file,i)=>{ formData.append('file'+i,file); });
           }
+          formData.append('mode','append');
           const res=await fetch(endpoint,{
             method:'POST',
             headers:{Authorization:'Bearer '+state.token},
-            body:uploadForm
+            body:formData
           });
           const raw=await res.text(); let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
-          tShowMsg('cpPhotosUploadMsg',data.message||fileArr.length+' foto berhasil diupload.','ok');
+          tShowMsg('cpUploadMsg',data.message||fileArr.length+' foto berhasil diupload.','ok');
           if(filesInput)filesInput.value='';
-          if(status)status.textContent='';
           await loadThumbnails(thumbState.planId);
-        }catch(err){ tShowMsg('cpPhotosUploadMsg',err.message,'error'); }
-        finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
+        }catch(err){ tShowMsg('cpUploadMsg',err.message,'error'); }
+        finally{ if(status)status.textContent=''; }
       }
 
       window.loadThumbnails=loadThumbnails;
