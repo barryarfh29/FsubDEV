@@ -2217,12 +2217,26 @@ Contoh:
             </div>
 
             <!-- UPLOAD MINIMAL -->
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
               <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer" class="btn-secondary">📄 Upload Caption (.txt)</label>
               <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
               <label for="cpPhotosFiles" style="margin:0;cursor:pointer" class="btn-green">📷 Upload Foto / ZIP</label>
               <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
               <span id="cpUploadStatus" class="muted small"></span>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+              <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="append" checked /><span>Tambahkan</span></label>
+              <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="replace" /><span>Ganti semua</span></label>
+            </div>
+            <!-- PROGRESS BAR -->
+            <div id="cpProgressBox" class="hidden" style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <span id="cpProgressText" class="muted small">Memproses...</span>
+                <span id="cpProgressCount" class="muted small"></span>
+              </div>
+              <div style="height:8px;border-radius:6px;background:#0d1623;border:1px solid var(--line);overflow:hidden">
+                <div id="cpProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:6px;transition:width .3s ease"></div>
+              </div>
             </div>
             <div id="cpUploadMsg" class="notice hidden" style="margin-bottom:10px"></div>
 
@@ -4703,6 +4717,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(!file) return;
         if(!thumbState.planId) return;
 
+        const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
         const status=document.getElementById('cpUploadStatus');
         if(status)status.textContent='Mengupload caption...';
         tHideMsg('cpUploadMsg');
@@ -4710,7 +4725,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         try{
           const formData=new FormData();
           formData.append('file',file);
-          formData.append('mode','append');
+          formData.append('mode',mode);
           const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/import-captions`,{
             method:'POST',
             headers:{Authorization:`Bearer ${state.token}`},
@@ -4732,6 +4747,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(!files||!files.length) return;
         if(!thumbState.planId) return;
 
+        const mode=document.querySelector('input[name="cpThumbMode"]:checked')?.value||'append';
         const status=document.getElementById('cpUploadStatus');
         if(status)status.textContent='Mengupload '+files.length+' file...';
         tHideMsg('cpUploadMsg');
@@ -4748,7 +4764,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           }else{
             fileArr.forEach((file,i)=>{ formData.append('file'+i,file); });
           }
-          formData.append('mode','append');
+          formData.append('mode',mode);
           const res=await fetch(endpoint,{
             method:'POST',
             headers:{Authorization:'Bearer '+state.token},
@@ -4757,11 +4773,52 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const raw=await res.text(); let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
-          tShowMsg('cpUploadMsg',data.message||fileArr.length+' foto berhasil diupload.','ok');
           if(filesInput)filesInput.value='';
-          await loadThumbnails(thumbState.planId);
-        }catch(err){ tShowMsg('cpUploadMsg',err.message,'error'); }
-        finally{ if(status)status.textContent=''; }
+          if(status)status.textContent='';
+          if(data.job_id){
+            await pollUploadProgress(thumbState.planId, data.job_id, data.total||0);
+          }else{
+            tShowMsg('cpUploadMsg',data.message||'Upload berhasil.','ok');
+            await loadThumbnails(thumbState.planId);
+          }
+        }catch(err){ tShowMsg('cpUploadMsg',err.message,'error'); if(status)status.textContent=''; }
+      }
+
+      async function pollUploadProgress(planId, jobId, total){
+        const progressBox=document.getElementById('cpProgressBox');
+        const progressText=document.getElementById('cpProgressText');
+        const progressCount=document.getElementById('cpProgressCount');
+        const progressBar=document.getElementById('cpProgressBar');
+        if(progressBox) progressBox.classList.remove('hidden');
+        if(progressBar) progressBar.style.width='0%';
+        if(progressText) progressText.textContent='Memproses foto...';
+        if(progressCount) progressCount.textContent='0/'+(total||'?');
+        try{
+          while(true){
+            await new Promise(r=>setTimeout(r,2000));
+            const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/upload-status/${jobId}`,{
+              headers:{Authorization:'Bearer '+state.token}
+            });
+            const raw=await res.text(); let data={};
+            if(raw){try{data=JSON.parse(raw);}catch{data={};}}
+            const processed=data.processed||0;
+            const t=data.total||total||1;
+            const pct=Math.round((processed/t)*100);
+            if(progressBar) progressBar.style.width=pct+'%';
+            if(progressCount) progressCount.textContent=processed+'/'+t;
+            if(data.status==='done'){
+              if(progressBar) progressBar.style.width='100%';
+              if(progressText) progressText.textContent='Selesai!';
+              tShowMsg('cpUploadMsg','Berhasil: '+(data.paired||0)+', Gagal: '+(data.failed||0),'ok');
+              setTimeout(function(){ if(progressBox) progressBox.classList.add('hidden'); },3000);
+              await loadThumbnails(planId);
+              break;
+            }
+          }
+        }catch(err){
+          tShowMsg('cpUploadMsg','Polling error: '+err.message,'error');
+          if(progressBox) progressBox.classList.add('hidden');
+        }
       }
 
       window.loadThumbnails=loadThumbnails;
