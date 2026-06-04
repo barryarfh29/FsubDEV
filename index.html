@@ -2238,10 +2238,9 @@ Contoh:
                 <label style="margin:0;font-size:12px;font-weight:780">Step 2 — Upload Foto</label>
                 <div class="muted small" style="margin:3px 0 8px">Foto akan di-pair otomatis dengan caption dari Step 1 sesuai urutan.</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                  <input id="cpPhotosFiles" type="file" accept="image/*" multiple style="min-height:auto;padding:6px 8px;font-size:12px;flex:1;min-width:180px" />
-                  <label for="cpPhotosFolder" style="margin:0;cursor:pointer;white-space:nowrap" class="btn-secondary">📁 Atau Pilih Folder</label>
-                  <input id="cpPhotosFolder" type="file" accept="image/*" multiple webkitdirectory style="display:none" />
+                  <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="min-height:auto;padding:6px 8px;font-size:12px;flex:1;min-width:180px" />
                 </div>
+                <div class="muted small" style="margin-top:4px">Pilih foto satu/banyak, atau upload 1 file <code>.zip</code> berisi semua foto.</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
                   <button id="cpUploadPhotosBtn" type="button" class="btn-green">📷 Upload Foto</button>
                   <span id="cpPhotosUploadStatus" class="muted small"></span>
@@ -4710,21 +4709,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         // Upload caption TXT
         document.getElementById('cpUploadCaptionBtn')?.addEventListener('click', uploadCaptionTxt);
 
-        // Upload photos - file input
+        // Upload photos
         document.getElementById('cpUploadPhotosBtn')?.addEventListener('click', uploadPhotos);
-
-        // Folder picker
-        const folderInput=document.getElementById('cpPhotosFolder');
-        if(folderInput){
-          document.querySelector('label[for="cpPhotosFolder"]')?.addEventListener('click',()=>folderInput.click());
-          folderInput.addEventListener('change',function(){
-            const imageFiles=Array.from(this.files||[]).filter(f=>f.type.startsWith('image/'));
-            if(!imageFiles.length){ tShowMsg('cpPhotosUploadMsg','Tidak ada foto ditemukan di folder.','error'); return; }
-            thumbState._folderFiles=imageFiles;
-            const status=document.getElementById('cpPhotosUploadStatus');
-            if(status) status.textContent=`${imageFiles.length} foto dari folder siap upload`;
-          });
-        }
+      }
 
         document.getElementById('cpThumbResetBtn')?.addEventListener('click',cpThumbReset);
         document.getElementById('cpThumbDeleteAllBtn')?.addEventListener('click',cpThumbDeleteAll);
@@ -4762,38 +4749,37 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
       async function uploadPhotos(){
         const filesInput=document.getElementById('cpPhotosFiles');
-        // Gunakan folder files jika ada, kalau tidak dari input biasa
-        const files=thumbState._folderFiles||filesInput?.files;
-        if(!files||!files.length) return tShowMsg('cpPhotosUploadMsg','Pilih foto dulu atau pilih folder.','error');
+        const files=filesInput?.files;
+        if(!files||!files.length) return tShowMsg('cpPhotosUploadMsg','Pilih foto atau file .zip dulu.','error');
         if(!thumbState.planId) return;
 
         const btn=document.getElementById('cpUploadPhotosBtn');
         const status=document.getElementById('cpPhotosUploadStatus');
         if(btn)btn.disabled=true;
-        if(status)status.textContent=`Mengupload ${files.length} foto...`;
+        if(status)status.textContent='Mengupload '+files.length+' file...';
         tHideMsg('cpPhotosUploadMsg');
 
         try{
           const formData=new FormData();
           const fileArr=Array.from(files);
           fileArr.forEach((file,i)=>{
-            formData.append(`file${i}`,file);
+            formData.append('file'+i,file);
           });
-          const res=await fetch(`${API_BASE}/api/content-plans/${thumbState.planId}/thumbnails/pair-photos`,{
+          const res=await fetch(API_BASE+'/api/content-plans/'+thumbState.planId+'/thumbnails/pair-photos',{
             method:'POST',
-            headers:{Authorization:`Bearer ${state.token}`},
+            headers:{Authorization:'Bearer '+state.token},
             body:formData
           });
           const raw=await res.text(); let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok) throw new Error(data.detail||data.message||'Upload gagal');
-          tShowMsg('cpPhotosUploadMsg',data.message||`${fileArr.length} foto berhasil diupload & di-pair.`,'ok');
+          tShowMsg('cpPhotosUploadMsg',data.message||fileArr.length+' foto berhasil diupload.','ok');
           if(filesInput)filesInput.value='';
-          thumbState._folderFiles=null;
           if(status)status.textContent='';
           await loadThumbnails(thumbState.planId);
         }catch(err){ tShowMsg('cpPhotosUploadMsg',err.message,'error'); }
         finally{ if(btn)btn.disabled=false; if(status)status.textContent=''; }
+      }
       }
 
       window.loadThumbnails=loadThumbnails;
