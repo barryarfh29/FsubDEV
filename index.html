@@ -2235,14 +2235,14 @@ Contoh:
 
               <!-- Step 2: Upload Photos -->
               <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#0d1623">
-                <label style="margin:0;font-size:12px;font-weight:780">Step 2 — Upload Foto (Pair dengan Caption)</label>
-                <div class="muted small" style="margin:3px 0 8px">Pilih foto satu per satu, banyak sekaligus, atau pilih folder. Foto akan di-pair dengan caption yang sudah diupload di Step 1.</div>
-                <input id="cpPhotosFiles" type="file" accept="image/*" multiple style="min-height:auto;padding:6px 8px;font-size:12px" />
-                <div style="margin-top:6px">
-                  <label for="cpPhotosFolder" style="margin:0;cursor:pointer;display:inline-block" class="btn-secondary" title="Pilih folder foto">📁 Pilih Folder</label>
+                <label style="margin:0;font-size:12px;font-weight:780">Step 2 — Upload Foto</label>
+                <div class="muted small" style="margin:3px 0 8px">Foto akan di-pair otomatis dengan caption dari Step 1 sesuai urutan.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input id="cpPhotosFiles" type="file" accept="image/*" multiple style="min-height:auto;padding:6px 8px;font-size:12px;flex:1;min-width:180px" />
+                  <label for="cpPhotosFolder" style="margin:0;cursor:pointer;white-space:nowrap" class="btn-secondary">📁 Atau Pilih Folder</label>
                   <input id="cpPhotosFolder" type="file" accept="image/*" multiple webkitdirectory style="display:none" />
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
                   <button id="cpUploadPhotosBtn" type="button" class="btn-green">📷 Upload Foto</button>
                   <span id="cpPhotosUploadStatus" class="muted small"></span>
                 </div>
