@@ -577,11 +577,12 @@
       .bot-select-row{grid-template-columns:1fr}
     }
   
-    /* v35 compact template example */
+    /* Template example boxes — consolidated (v35–v42 final) */
     .example,
     .example-box,
     .template-example,
     .default-template-box{
+      position:relative !important;
       max-height: 118px !important;
       overflow: auto !important;
       padding: 8px 10px !important;
@@ -594,11 +595,16 @@
     .example-title,
     .template-example-head,
     .default-template-head{
+      position:static !important;
       display:flex !important;
       align-items:center !important;
       justify-content:space-between !important;
       gap:8px !important;
       margin-bottom:5px !important;
+      background:transparent !important;
+      border-bottom:0 !important;
+      padding-bottom:0 !important;
+      z-index:auto !important;
     }
 
     .example-title strong,
@@ -608,16 +614,14 @@
       font-weight:800 !important;
     }
 
+    /* v42: tombol Gunakan di dalam box disembunyikan, dipindah ke samping Simpan Template */
     .example-title button,
     .template-example-head button,
     .default-template-head button,
-    .use-example-btn{
-      padding:5px 8px !important;
-      border-radius:8px !important;
-      font-size:11px !important;
-      line-height:1.1 !important;
-      min-height:auto !important;
-      box-shadow:none !important;
+    .use-example-btn,
+    button[onclick^="useExample"],
+    button[onclick^="useTemplateExample"]{
+      display:none !important;
     }
 
     .example-text,
@@ -627,12 +631,19 @@
       white-space:pre-wrap !important;
       font-size:11.5px !important;
       line-height:1.38 !important;
-      max-height:72px !important;
-      overflow:auto !important;
+      max-height:none !important;
+      overflow:visible !important;
     }
 
     .template-panel textarea{
       min-height: 105px !important;
+    }
+
+    .template-action-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:12px;
     }
 
     /* v38 bot search */
@@ -713,116 +724,6 @@
     }
     .bot-search-hint.show{
       display:block;
-    }
-
-  
-    /* v40 fix: tombol Gunakan tidak floating saat scroll */
-    .example,
-    .example-box,
-    .template-example,
-    .default-template-box{
-      position:relative !important;
-      overflow:auto !important;
-    }
-
-    .example-title,
-    .template-example-head,
-    .default-template-head{
-      position:static !important;
-      top:auto !important;
-      right:auto !important;
-      z-index:auto !important;
-      background:transparent !important;
-    }
-
-    .example-title button,
-    .template-example-head button,
-    .default-template-head button,
-    .use-example-btn,
-    button[onclick^="useExample"],
-    button[onclick^="useTemplateExample"]{
-      position:static !important;
-      top:auto !important;
-      right:auto !important;
-      float:none !important;
-      z-index:auto !important;
-      margin-left:auto !important;
-    }
-
-    .example-text,
-    .template-example-text,
-    .default-template-text{
-      overflow:visible !important;
-      max-height:none !important;
-    }
-
-  
-    /* v41: tombol Gunakan dibuat sticky agar tetap terlihat saat box contoh di-scroll */
-    .example,
-    .example-box,
-    .template-example,
-    .default-template-box{
-      position:relative !important;
-      overflow:auto !important;
-    }
-
-    .example-title,
-    .template-example-head,
-    .default-template-head{
-      position:sticky !important;
-      top:0 !important;
-      z-index:5 !important;
-      background:#0c1420 !important;
-      padding-bottom:6px !important;
-      margin-bottom:6px !important;
-      border-bottom:1px solid rgba(255,255,255,.08) !important;
-    }
-
-    .example-title button,
-    .template-example-head button,
-    .default-template-head button,
-    .use-example-btn,
-    button[onclick^="useExample"],
-    button[onclick^="useTemplateExample"]{
-      position:static !important;
-      margin-left:auto !important;
-      flex:0 0 auto !important;
-    }
-
-    .example-text,
-    .template-example-text,
-    .default-template-text{
-      max-height:none !important;
-      overflow:visible !important;
-    }
-
-  
-    /* v42: tombol Gunakan dipindahkan ke samping Simpan Template */
-    .example-title button,
-    .template-example-head button,
-    .default-template-head button,
-    .use-example-btn,
-    button[onclick^="useExample"],
-    button[onclick^="useTemplateExample"]{
-      display:none !important;
-    }
-
-    .example-title,
-    .template-example-head,
-    .default-template-head{
-      position:static !important;
-      top:auto !important;
-      z-index:auto !important;
-      background:transparent !important;
-      border-bottom:0 !important;
-      padding-bottom:0 !important;
-    }
-
-    .template-action-row{
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      margin-top:12px;
     }
 
 
@@ -1212,7 +1113,7 @@
       .main{
         width:100%;
         max-width:none;
-        padding:14px 12px calc(92px + env(safe-area-inset-bottom));
+        padding:14px 12px calc(130px + env(safe-area-inset-bottom));
         margin:0;
       }
 
@@ -1472,7 +1373,7 @@
       <div class="login-secure-pill">▾ Secure Private Access</div>
       <div class="login-video-orbit">
         <div class="login-video-frame">
-          <video src="./assets/fsub-login.mp4" autoplay muted loop playsinline preload="auto"></video>
+          <video src="./assets/fsub-login.mp4" autoplay muted loop playsinline preload="auto" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Crect width='92' height='92' rx='26' fill='%230f1f35'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='28' fill='%23ff6900'%3EF%3C/text%3E%3C/svg%3E"></video>
         </div>
       </div>
       <h1 class="login-title-vault">FSub<span>Premium</span></h1>
@@ -1568,6 +1469,8 @@
               </div>
               <button class="btn-green" id="startBotBtn" type="button">Start Bot</button>
               <button class="btn-amber" id="stopBotBtn" type="button">Stop Bot</button>
+              <button class="btn-secondary" id="validateBtn" type="button">Validasi Channel</button>
+              <button class="btn-secondary" id="webhookHealthBtn" type="button">Cek Webhook</button>
               <button class="btn-red" id="deleteBotBtn" type="button">Hapus Bot</button>
             </div>
             <div id="manageMsg" class="notice hidden"></div>
