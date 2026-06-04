@@ -2052,6 +2052,7 @@ Contoh:
             <!-- TAB: KONFIGURASI -->
             <div id="cpTabConfig" class="cpTabContent">
 
+            <!-- Section: Identitas -->
             <label for="cpName">Nama Plan</label>
             <input id="cpName" type="text" placeholder="Contoh: Plan Pagi - Konten Hiburan" />
 
@@ -2064,7 +2065,10 @@ Contoh:
             <div id="cpChainList" style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px"></div>
             <button id="cpAddBotBtn" type="button" class="btn-secondary" style="width:100%;margin-top:2px">+ Tambah Bot ke Chain</button>
 
-            <div class="grid" style="gap:8px;margin-top:12px">
+            <div class="setup-divider"></div>
+
+            <!-- Section: Channel -->
+            <div class="grid" style="gap:8px">
               <div class="half">
                 <label for="cpSourceChannel">📥 Channel Sumber <span class="muted" style="font-weight:400">(tempat media diambil)</span></label>
                 <input id="cpSourceChannel" type="text" placeholder="@channelmedia atau -100123456" />
@@ -2077,7 +2081,10 @@ Contoh:
               </div>
             </div>
 
-            <div class="toggle-row" style="margin-top:12px">
+            <div class="setup-divider"></div>
+
+            <!-- Section: Jadwal & Batch -->
+            <div class="toggle-row" style="margin-top:0">
               <div>
                 <strong>Aktifkan Plan</strong>
                 <p>Plan akan berjalan otomatis sesuai jadwal yang diset.</p>
@@ -2085,21 +2092,26 @@ Contoh:
               <div id="cpEnabledToggle" class="toggle on"></div>
             </div>
 
-            <label style="margin-top:14px">🕐 Jadwal Kirim Harian (WIB)</label>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <div style="display:flex;align-items:center;gap:6px">
-                <input id="cpHour" type="number" min="0" max="23" step="1" placeholder="HH" style="width:72px" />
-                <span class="muted">:</span>
-                <input id="cpMinute" type="number" min="0" max="59" step="1" placeholder="MM" style="width:72px" />
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;align-items:flex-end">
+              <div>
+                <label style="margin:0 0 5px">🕐 Jadwal Harian (WIB)</label>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input id="cpHour" type="number" min="0" max="23" step="1" placeholder="HH" style="width:64px" />
+                  <span class="muted">:</span>
+                  <input id="cpMinute" type="number" min="0" max="59" step="1" placeholder="MM" style="width:64px" />
+                </div>
               </div>
-              <span class="muted small" id="cpScheduleLabel">Kirim otomatis setiap hari pukul --:-- WIB</span>
+              <div>
+                <label for="cpBatchLimit" style="margin:0 0 5px">📦 Batch per Eksekusi</label>
+                <input id="cpBatchLimit" type="number" min="1" max="500" step="1" placeholder="50" style="width:90px" />
+              </div>
+              <span class="muted small" id="cpScheduleLabel" style="padding-bottom:4px">Kirim otomatis setiap hari pukul --:-- WIB</span>
             </div>
 
-            <label for="cpBatchLimit" style="margin-top:12px">📦 Jumlah Konten per Eksekusi</label>
-            <input id="cpBatchLimit" type="number" min="1" max="500" step="1" placeholder="50" style="max-width:140px" />
-            <div class="muted small" style="margin-top:3px">Misal isi 10 = setiap jadwal kirim 10 link ke Channel Tujuan. Maks 500.</div>
+            <div class="setup-divider"></div>
 
-            <label for="cpCaptionTemplate" style="margin-top:12px">✏️ Caption Template <span class="muted" style="font-weight:400">(opsional)</span></label>
+            <!-- Section: Caption & Footer -->
+            <label for="cpCaptionTemplate">✏️ Caption Template <span class="muted" style="font-weight:400">(opsional)</span></label>
             <textarea id="cpCaptionTemplate" placeholder="Kosongkan = pakai caption bawaan.&#10;&#10;Variabel: {title} {link} {code} {footer} {bot_name} {bot_username} {date} {index} {total} {chain_depth}"></textarea>
 
             <label for="cpFooterText" style="margin-top:8px">📝 Footer Text <span class="muted" style="font-weight:400">(opsional)</span></label>
@@ -2125,20 +2137,14 @@ Contoh:
               </div>
 
               <!-- UPLOAD -->
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-                <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#0d1623;text-align:center">
-                  <div style="font-size:11px;color:#9aa8ba;margin-bottom:6px">STEP 1</div>
-                  <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer;display:inline-block;width:100%" class="btn-secondary">📄 Upload Caption (.txt)</label>
-                  <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
-                </div>
-                <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#0d1623;text-align:center">
-                  <div style="font-size:11px;color:#9aa8ba;margin-bottom:6px">STEP 2</div>
-                  <label for="cpPhotosFiles" style="margin:0;cursor:pointer;display:inline-block;width:100%" class="btn-green">📷 Upload Foto / ZIP</label>
-                  <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
-                </div>
+              <div style="display:flex;gap:8px;margin-bottom:10px;align-items:stretch">
+                <label for="cpCaptionTxtFile" style="margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:1;padding:10px 8px;border-radius:10px;font-size:11.5px;font-weight:760;text-align:center" class="btn-secondary">📄 Caption (.txt)</label>
+                <input id="cpCaptionTxtFile" type="file" accept=".txt,text/plain" style="display:none" />
+                <label for="cpPhotosFiles" style="margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:1;padding:10px 8px;border-radius:10px;font-size:11.5px;font-weight:760;text-align:center" class="btn-green">📷 Foto / ZIP</label>
+                <input id="cpPhotosFiles" type="file" accept="image/*,.zip,application/zip" multiple style="display:none" />
               </div>
-              <span id="cpUploadStatus" class="muted small"></span>
-              <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+              <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+                <span id="cpUploadStatus" class="muted small"></span>
                 <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="append" checked /><span>Tambahkan</span></label>
                 <label class="switch-row" style="margin:0"><input type="radio" name="cpThumbMode" value="replace" /><span>Ganti semua</span></label>
               </div>
@@ -4194,11 +4200,18 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
       function renderChainVisual(chain){
         if(!chain||!chain.length) return '<span class="muted small">–</span>';
+        const len=chain.length;
+        // Truncate: jika >3 bot, tampilkan pertama → ... → terakhir (N bot)
+        if(len>3){
+          const first=esc(cpBotName(chain[0]));
+          const last=esc(cpBotName(chain[len-1]));
+          return `<span style="display:inline-flex;align-items:center;gap:3px"><b>${first}</b><span class="muted small">(Terdalam)</span></span><span class="muted" style="margin:0 4px">→ ··· →</span><span style="display:inline-flex;align-items:center;gap:3px"><b>${last}</b><span class="muted small">(Terluar)</span></span><span class="muted small" style="margin-left:6px">${len} bot</span>`;
+        }
         return chain.map((id,i)=>{
           const name=esc(cpBotName(id));
-          const isFirst=i===0, isLast=i===chain.length-1;
-          const label=isFirst&&isLast?'<span class="muted small">(Satu-satunya)</span>':isFirst?'<span class="muted small">(Terdalam)</span>':isLast?'<span class="muted small">(Terluar)</span>':'';
-          const arrow=i<chain.length-1?'<span class="muted" style="margin:0 4px">→</span>':'';
+          const isFirst=i===0, isLast=i===len-1;
+          const label=isFirst&&isLast?'':'<span class="muted small">'+(isFirst?'(Terdalam)':isLast?'(Terluar)':'')+'</span>';
+          const arrow=i<len-1?'<span class="muted" style="margin:0 4px">→</span>':'';
           return `<span style="display:inline-flex;align-items:center;gap:3px"><b>${name}</b>${label}</span>${arrow}`;
         }).join('');
       }
@@ -4217,34 +4230,34 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const distWarn=plan.distribution_channel?.ok===false?`<span class="pill warn" style="margin-left:6px">⚠ Bot belum admin</span>`:'';
           const hh=String(plan.schedule_hour??0).padStart(2,'0');
           const mm=String(plan.schedule_minute??0).padStart(2,'0');
-          return `<div class="channel-item" style="flex-direction:column;align-items:stretch;gap:10px;padding:13px">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-              <div>
+          return `<div class="channel-item" style="flex-direction:column;align-items:stretch;gap:8px;padding:13px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div style="min-width:0">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <strong style="font-size:14px">${esc(plan.name)}</strong>
                   <span class="pill ${enabled?'run':'stop'}">${enabled?'Aktif':'Nonaktif'}</span>
                 </div>
-                <div style="margin-top:6px;font-size:12px;color:#dce5f3;flex-wrap:wrap;display:flex;align-items:center;gap:4px">
+                <div style="margin-top:5px;font-size:11.5px;color:#dce5f3;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
                   ${renderChainVisual(plan.bot_chain)}
                 </div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                <div class="toggle ${enabled?'on':''}" id="cpToggle_${esc(plan.id)}" title="${enabled?'Nonaktifkan':'Aktifkan'}" onclick="cpTogglePlan('${esc(plan.id)}')"></div>
+              <div class="toggle ${enabled?'on':''}" style="flex:0 0 auto" id="cpToggle_${esc(plan.id)}" title="${enabled?'Nonaktifkan':'Aktifkan'}" onclick="cpTogglePlan('${esc(plan.id)}')"></div>
+            </div>
+            <div style="display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11.5px;color:#9aa8ba;align-items:center">
+              <span>📥 <span style="color:#dce5f3">${esc(srcName)}</span></span>
+              <span>📤 <span style="color:#dce5f3">${esc(distName)}</span>${distWarn}</span>
+              <span>🕐 <span style="color:#dce5f3">${hh}:${mm}</span></span>
+              <span>📦 <span style="color:#dce5f3">${plan.batch_limit??50}</span></span>
+              <span>⏳ <span style="color:#dce5f3">${plan.queue_count??0}</span></span>
+              ${(plan.thumb_available===0&&plan.thumb_total>0)?'<span class="pill warn" style="font-size:9px">Pool habis</span>':''}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap">
+              <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <button class="btn-green" style="font-size:11.5px;padding:7px 10px" onclick="cpTriggerPlan('${esc(plan.id)}')" ${(!plan.queue_count||plan.queue_count===0)?'disabled':''}>▶ Jalankan</button>
+                <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpEditPlan('${esc(plan.id)}')">✏ Edit</button>
+                <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpShowHistory('${esc(plan.id)}','${esc(plan.name)}')">📋 Riwayat</button>
               </div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11.8px;color:#9aa8ba">
-              <div>📥 Sumber: <span style="color:#dce5f3">${esc(srcName)}</span></div>
-              <div>📤 Tujuan: <span style="color:#dce5f3">${esc(distName)}</span>${distWarn}</div>
-              <div>🕐 Jadwal: <span style="color:#dce5f3">${hh}:${mm} WIB</span></div>
-              <div>📦 Batch: <span style="color:#dce5f3">${plan.batch_limit??50}</span></div>
-              <div>⏳ Antrian: <span style="color:#dce5f3">${plan.queue_count??0} media</span></div>
-              <div>🖼 Pool: <span style="color:#dce5f3">${plan.thumb_available??'?'} tersedia / ${plan.thumb_total??'?'} total</span>${(plan.thumb_available===0&&plan.thumb_total>0)?'<span class="pill warn" style="margin-left:4px;font-size:9px">Pool habis</span>':''}</div>
-            </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap">
-              <button class="btn-green" style="font-size:11.5px;padding:7px 10px" onclick="cpTriggerPlan('${esc(plan.id)}')" ${(!plan.queue_count||plan.queue_count===0)?'disabled':''}>▶ Jalankan</button>
-              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpEditPlan('${esc(plan.id)}')">✏ Edit</button>
-              <button class="btn-secondary" style="font-size:11.5px;padding:7px 10px" onclick="cpShowHistory('${esc(plan.id)}','${esc(plan.name)}')">📋 Riwayat</button>
-              <button class="btn-red" style="font-size:11.5px;padding:7px 10px" onclick="cpDeletePlan('${esc(plan.id)}','${esc(plan.name)}')">🗑 Hapus</button>
+              <button class="btn-red" style="font-size:11.5px;padding:7px 10px" onclick="cpDeletePlan('${esc(plan.id)}','${esc(plan.name)}')">🗑</button>
             </div>
           </div>`;
         }).join('');
