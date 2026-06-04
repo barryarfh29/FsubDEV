@@ -2248,8 +2248,12 @@ Contoh:
             <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.02);margin-bottom:14px">
               <strong style="font-size:13px">Upload Banyak Sekaligus</strong>
               <div style="margin-top:8px">
-                <label for="cpThumbBulkFiles" style="margin:0">📷 Pilih banyak foto</label>
+                <label for="cpThumbBulkFiles" style="margin:0">📷 Pilih banyak foto atau folder</label>
                 <input id="cpThumbBulkFiles" type="file" accept="image/*" multiple style="margin-top:6px;min-height:auto;padding:6px 8px;font-size:12px" />
+                <div style="margin-top:4px">
+                  <label for="cpThumbBulkFolder" style="margin:0;cursor:pointer" class="btn-secondary" title="Pilih folder foto">📁 Pilih Folder</label>
+                  <input id="cpThumbBulkFolder" type="file" accept="image/*" multiple webkitdirectory style="display:none" />
+                </div>
               </div>
               <div style="margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                 <label class="switch-row" style="margin:0"><input id="cpBulkSameCaption" type="checkbox" checked /><span>Pakai 1 caption untuk semua foto</span></label>
@@ -4728,7 +4732,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       async function uploadBulk(){
         const filesInput=document.getElementById('cpThumbBulkFiles');
         const sameCaption=document.getElementById('cpBulkSameCaption')?.checked;
-        const files=filesInput?.files;
+        // Gunakan file dari folder picker jika ada, kalau tidak dari input biasa
+        const files=thumbState._bulkFiles||filesInput?.files;
         if(!files||!files.length) return tShowMsg('cpBulkMsg','Pilih foto dulu.','error');
         if(!thumbState.planId) return;
 
@@ -4767,6 +4772,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const data=await tApi(`/api/content-plans/${thumbState.planId}/thumbnails/bulk`,{method:'POST',body:JSON.stringify({plan_id:thumbState.planId,items})});
           tShowMsg('cpBulkMsg',`${data.added||items.length} pair berhasil ditambahkan.`,'ok');
           if(filesInput)filesInput.value='';
+          thumbState._bulkFiles=null;
+          document.getElementById('cpBulkStatus').textContent='';
           document.getElementById('cpBulkCaptionList').innerHTML='';
           await loadThumbnails(thumbState.planId);
         }catch(err){ tShowMsg('cpBulkMsg',err.message,'error'); }
@@ -4858,17 +4865,34 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
         // Bulk: render per-file caption fields when files selected
         document.getElementById('cpThumbBulkFiles')?.addEventListener('change',function(){
+          cpBulkFilesChanged(this.files);
+        });
+
+        // Folder picker
+        const folderInput=document.getElementById('cpThumbBulkFolder');
+        if(folderInput){
+          document.querySelector('label[for="cpThumbBulkFolder"]')?.addEventListener('click',()=>folderInput.click());
+          folderInput.addEventListener('change',function(){
+            // Filter hanya file gambar dari folder
+            const imageFiles=Array.from(this.files||[]).filter(f=>f.type.startsWith('image/'));
+            if(!imageFiles.length){ tShowMsg('cpBulkMsg','Tidak ada foto ditemukan di folder.','error'); return; }
+            // Transfer ke bulk files input secara virtual - simpan di state
+            thumbState._bulkFiles=imageFiles;
+            document.getElementById('cpBulkStatus').textContent=`${imageFiles.length} foto dari folder`;
+            cpBulkFilesChanged(imageFiles);
+          });
+        }
+      function cpBulkFilesChanged(files){
           const box=document.getElementById('cpBulkCaptionList');
           if(!box)return;
           const sameCaption=document.getElementById('cpBulkSameCaption')?.checked;
           if(sameCaption){box.innerHTML='';return;}
-          const files=this.files;
           if(!files||!files.length){box.innerHTML='';return;}
           box.innerHTML=Array.from(files).map((f,i)=>`<div>
             <label style="margin:0;font-size:11.5px">Caption foto ${i+1}: ${tEsc(f.name)}</label>
             <textarea id="cpBulkCap_${i}" style="min-height:50px;margin-top:3px" maxlength="3000" placeholder="Caption untuk foto ${i+1}..."></textarea>
           </div>`).join('');
-        });
+        }
       }
 
       window.loadThumbnails=loadThumbnails;
