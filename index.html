@@ -692,6 +692,57 @@
     }
     .bot-folder-ctx button:hover{background:rgba(255,255,255,.07)!important;color:#fff}
 
+    /* Group Switcher (Topbar) */
+    .group-switcher{
+      position:relative;display:inline-block;
+    }
+    .group-switcher-btn{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:7px 12px;border-radius:10px;
+      background:rgba(255,255,255,.055)!important;
+      border:1px solid var(--line2)!important;
+      color:#e2e8f0!important;font-size:12.5px;font-weight:760;
+      box-shadow:none!important;cursor:pointer;
+      transition:.15s ease;
+    }
+    .group-switcher-btn:hover{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.22)!important}
+    .group-switcher-btn .gs-dot{
+      width:8px;height:8px;border-radius:50%;flex:0 0 8px;
+    }
+    .group-switcher-dropdown{
+      display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:9998;
+      min-width:210px;padding:6px;
+      border:1px solid var(--line2);border-radius:14px;
+      background:linear-gradient(180deg,#131f30,#0d1623);
+      box-shadow:0 16px 48px rgba(0,0,0,.5);
+      max-height:320px;overflow-y:auto;
+    }
+    .group-switcher-dropdown.show{display:block}
+    .group-switcher-dropdown .gs-item{
+      display:flex;align-items:center;gap:9px;
+      padding:9px 12px;border-radius:9px;
+      font-size:12.5px;font-weight:720;color:#dce5f3;
+      cursor:pointer;transition:.12s ease;
+    }
+    .group-switcher-dropdown .gs-item:hover{background:rgba(255,255,255,.06)}
+    .group-switcher-dropdown .gs-item.active{background:rgba(255,122,0,.14);color:#fff}
+    .group-switcher-dropdown .gs-item .gs-dot{
+      width:8px;height:8px;border-radius:50%;flex:0 0 8px;
+    }
+    .group-switcher-dropdown .gs-item .gs-count{
+      margin-left:auto;font-size:11px;color:var(--muted);font-weight:700;
+    }
+    .group-switcher-dropdown .gs-divider{
+      height:1px;background:var(--line);margin:5px 8px;
+    }
+    .group-switcher-dropdown .gs-add{
+      display:flex;align-items:center;gap:8px;
+      padding:9px 12px;border-radius:9px;
+      font-size:12px;font-weight:720;color:var(--muted);
+      cursor:pointer;transition:.12s ease;
+    }
+    .group-switcher-dropdown .gs-add:hover{background:rgba(255,255,255,.05);color:#fff}
+
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
       .sidebar{position:relative;height:auto;padding:12px}
@@ -1577,6 +1628,10 @@
           <p id="pageDesc">Pilih bot dulu, lalu kelola setup-nya di menu lain.</p>
         </div>
         <div class="actions">
+          <div class="group-switcher" id="groupSwitcher">
+            <button class="group-switcher-btn" id="groupSwitcherBtn" type="button" onclick="toggleGroupSwitcher()"><span class="gs-dot" id="gsDot" style="background:#ff7a00"></span><span id="groupSwitcherName">Semua Bot</span> ▾</button>
+            <div class="group-switcher-dropdown" id="groupSwitcherDropdown"></div>
+          </div>
           <button class="btn-secondary" id="refreshBtn" type="button">Refresh</button>
           <button class="btn-red" id="logoutBtn" type="button">Logout</button>
         </div>
@@ -2463,7 +2518,14 @@ Contoh:
       maintenanceMessage: "⚠️ <b>Bot sedang maintenance.</b>\n\nSilakan coba lagi beberapa saat lagi."
     };
 
-    function headers(){ return { "Content-Type":"application/json", Authorization:`Bearer ${state.token}` }; }
+    function getActiveGroupId(){ return localStorage.getItem("active_group_id") || ""; }
+
+    function headers(){
+      const h = { "Content-Type":"application/json", Authorization:`Bearer ${state.token}` };
+      const groupId = getActiveGroupId();
+      if(groupId) h["x-group-id"] = groupId;
+      return h;
+    }
     function selectedBot(){ return state.bots.find(b => b.id === state.selectedBotId) || state.bots[0] || null; }
     function templateBot(){
       return state.bots.find(b => b.id === state.templateSelectedBotId)
@@ -2635,6 +2697,8 @@ Contoh:
       }
       if(state.selectedBotId) localStorage.setItem(SELECTED_KEY, state.selectedBotId);
       loadBotGroups();
+      updateGroupSwitcherLabel();
+      applyGroupTheme(getActiveGroupId());
       render();
     }
 
@@ -4020,6 +4084,80 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.applyFolderSettings = applyFolderSettings;
     window.openTokoSettingsModal = openTokoSettingsModal;
     window.saveTokoSettings = saveTokoSettings;
+
+    /* --- GROUP SWITCHER (TOPBAR) --- */
+    function toggleGroupSwitcher(){
+      const dd = $('groupSwitcherDropdown');
+      if(!dd) return;
+      const isOpen = dd.classList.contains('show');
+      if(isOpen){ dd.classList.remove('show'); return; }
+      renderGroupSwitcherDropdown();
+      dd.classList.add('show');
+      setTimeout(()=>{document.addEventListener('click',closeGroupSwitcher,{once:true});},0);
+    }
+
+    function closeGroupSwitcher(){
+      const dd = $('groupSwitcherDropdown');
+      if(dd) dd.classList.remove('show');
+    }
+
+    function renderGroupSwitcherDropdown(){
+      const dd = $('groupSwitcherDropdown');
+      if(!dd) return;
+      const activeId = getActiveGroupId();
+      let html = `<div class="gs-item ${activeId===''?'active':''}" onclick="switchGroup('')"><span class="gs-dot" style="background:#ff7a00"></span>Semua Bot<span class="gs-count">${state.bots?state.bots.length:0}</span></div>`;
+      _botGroups.forEach(g=>{
+        const color = getGroupTheme(g.id);
+        html += `<div class="gs-item ${activeId===g.id?'active':''}" onclick="switchGroup('${esc(g.id)}')"><span class="gs-dot" style="background:${color}"></span>${esc(g.name)}<span class="gs-count">${g.bot_count??0}</span></div>`;
+      });
+      html += `<div class="gs-divider"></div>`;
+      html += `<div class="gs-add" onclick="closeGroupSwitcher();openCreateFolderModal()">+ Tambah Toko Baru</div>`;
+      dd.innerHTML = html;
+    }
+
+    function getGroupTheme(groupId){
+      return localStorage.getItem('group_theme_'+groupId) || botLabelColor(groupId||'default');
+    }
+
+    function applyGroupTheme(groupId){
+      const color = getGroupTheme(groupId);
+      const dot = $('gsDot');
+      if(dot) dot.style.background = color;
+    }
+
+    function switchGroup(groupId){
+      localStorage.setItem('active_group_id', groupId || '');
+      closeGroupSwitcher();
+      applyGroupTheme(groupId);
+      updateGroupSwitcherLabel();
+      reloadActivePanel();
+    }
+
+    function updateGroupSwitcherLabel(){
+      const nameEl = $('groupSwitcherName');
+      if(!nameEl) return;
+      const activeId = getActiveGroupId();
+      if(!activeId){ nameEl.textContent = 'Semua Bot'; return; }
+      const group = _botGroups.find(g=>g.id===activeId);
+      nameEl.textContent = group ? group.name : 'Toko';
+    }
+
+    async function reloadActivePanel(){
+      const activePage = document.querySelector('.page.active')?.id || '';
+      if(activePage === 'page-bot' || activePage === 'page-template'){
+        await loadDashboard();
+      } else if(activePage === 'page-contentplan'){
+        if(window.loadContentPlans) await loadContentPlans();
+      } else {
+        await loadDashboard();
+      }
+    }
+
+    window.toggleGroupSwitcher = toggleGroupSwitcher;
+    window.closeGroupSwitcher = closeGroupSwitcher;
+    window.switchGroup = switchGroup;
+    /* --- END GROUP SWITCHER --- */
+
     /* ===== END BOT FOLDER/WORKSPACE SYSTEM ===== */
 
     /* ===== ASSISTANT (Barter Checker) ===== */
