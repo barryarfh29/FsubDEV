@@ -3864,9 +3864,12 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(nameDisplay) nameDisplay.textContent = _activeGroupData.name || 'Toko';
         renderBotList();
       }catch(err){
-        state._folderBots = [];
-        if(box) box.innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
-        if(bar) bar.classList.remove('show');
+        // Fallback: filter dari dashboard bots by group_id
+        _activeGroupData = _botGroups.find(g=>g.id===groupId) || {name:'Toko'};
+        state._folderBots = state.bots.filter(b=>b.group_id===groupId);
+        if(bar) bar.classList.add('show');
+        if(nameDisplay) nameDisplay.textContent = _activeGroupData.name || 'Toko';
+        renderBotList();
       }
     }
 
@@ -4040,7 +4043,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const group = _botGroups.find(g=>g.id===groupId);
       if(!group) return;
       let detail;
-      try{ detail = await api(`/api/bot-groups/${groupId}`); }catch(e){ alert(e.message); return; }
+      try{ detail = await api(`/api/bot-groups/${groupId}`); }catch(e){ detail = {group: group}; }
       const g = detail.group || group;
       const ds = g.default_settings || {};
       const dc = g.default_channels || {};
