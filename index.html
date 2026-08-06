@@ -3909,6 +3909,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             <button class="btn-secondary" onclick="closeFolderModal()">Batal</button>
             <button onclick="createFolder()">Buat Toko</button>
           </div>
+          <div id="createTokoMsg" class="notice hidden" style="margin-top:10px"></div>
         </div>`;
       backdrop.classList.add('show');
       setTimeout(()=>{document.getElementById('folderNameInput')?.focus();},100);
@@ -3942,12 +3943,16 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       }
       try{
         const data = await api('/api/bot-groups',{method:'POST',body:JSON.stringify(body)});
-        // Save theme to localStorage
         const newId = data.id || data.group?.id || '';
         if(newId && accentColor) localStorage.setItem('group_theme_'+newId, accentColor);
         closeFolderModal();
         await loadBotGroups();
-      }catch(err){ alert(err.message); }
+      }catch(err){
+        // Show error inside modal if possible
+        const existing = document.getElementById('createTokoMsg');
+        if(existing){ existing.textContent = err.message; existing.className = 'notice error'; }
+        else alert('Gagal buat toko: ' + err.message);
+      }
     }
 
     function showFolderCtx(event, groupId, groupName){
