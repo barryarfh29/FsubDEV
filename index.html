@@ -2447,7 +2447,15 @@ Contoh:
   </div>
 
   <script>
-    const API_BASE = window.location.origin;
+    const API_BASE = (function(){
+      // If accessed from a domain that serves the API, use same-origin
+      // Otherwise fallback to the known API domain
+      const origin = window.location.origin;
+      if(origin.includes('apifsub.site') || origin.includes('fsubpremium.cloud')){
+        return origin;
+      }
+      return "https://apifsub.site";
+    })();
     const SESSION_KEY = "fsub_admin_session";
     const SELECTED_KEY = "fsub_selected_bot";
     const TEMPLATE_SELECTED_KEY = "fsub_template_selected_bot";
@@ -2597,12 +2605,20 @@ Contoh:
     }
 
     async function api(path, options={}){
-      const res = await fetch(`${API_BASE}${path}`, { ...options, headers:{...headers(), ...(options.headers||{})} });
-      const raw = await res.text();
-      let data = {};
-      if(raw){ try{ data = JSON.parse(raw); }catch{ data = {detail:raw}; } }
-      if(!res.ok) throw new Error(data.detail || data.message || `HTTP ${res.status}`);
-      return data;
+      const url = `${API_BASE}${path}`;
+      const hdrs = {...headers(), ...(options.headers||{})};
+      console.log('[API]', options.method||'GET', url, 'x-group-id:', hdrs['x-group-id']||'(none)');
+      try{
+        const res = await fetch(url, { ...options, headers:hdrs });
+        const raw = await res.text();
+        let data = {};
+        if(raw){ try{ data = JSON.parse(raw); }catch{ data = {detail:raw}; } }
+        if(!res.ok) throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        return data;
+      }catch(err){
+        console.error('[API ERROR]', options.method||'GET', url, err.message);
+        throw err;
+      }
     }
 
 
