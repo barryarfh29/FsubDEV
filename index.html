@@ -2698,6 +2698,12 @@ Contoh:
         api("/api/settings/global-runtime").catch(() => ({settings:{}}))
       ]);
       state.bots = data.bots || [];
+      // Frontend filter: kalau toko aktif, filter bot berdasarkan group_id
+      state._allBots = data.bots || [];
+      const _gid = getActiveGroupId();
+      if(_gid){
+        state.bots = state._allBots.filter(b=>b.group_id===_gid);
+      }
       state.stats = data.stats || {};
       state.settings = data.settings || {};
       state.templatePresets = presetData.presets || [];
@@ -3832,7 +3838,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     function renderFolderTabs(){
       const wrap = $('botFolderTabs');
       if(!wrap) return;
-      const allCount = state.bots ? state.bots.length : 0;
+      const allCount = state._allBots ? state._allBots.length : (state.bots ? state.bots.length : 0);
       let html = `<span class="bot-folder-tab ${_activeGroupId===''?'active':''}" data-group="" onclick="selectBotFolder('')">Semua <span class="folder-count">${allCount}</span></span>`;
       _botGroups.forEach(g => {
         html += `<span class="bot-folder-tab ${_activeGroupId===g.id?'active':''}" data-group="${esc(g.id)}" onclick="selectBotFolder('${esc(g.id)}')" oncontextmenu="event.preventDefault();showFolderCtx(event,'${esc(g.id)}','${esc(g.name)}')">${esc(g.name)} <span class="folder-count">${g.bot_count??0}</span><span class="folder-gear" onclick="event.stopPropagation();showFolderCtx(event,'${esc(g.id)}','${esc(g.name)}')">⚙</span></span>`;
@@ -4162,7 +4168,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const dd = $('groupSwitcherDropdown');
       if(!dd) return;
       const activeId = getActiveGroupId();
-      let html = `<div class="gs-item ${activeId===''?'active':''}" onclick="switchGroup('')"><span class="gs-dot" style="background:#ff7a00"></span>Semua Bot<span class="gs-count">${state.bots?state.bots.length:0}</span></div>`;
+      let html = `<div class="gs-item ${activeId===''?'active':''}" onclick="switchGroup('')"><span class="gs-dot" style="background:#ff7a00"></span>Semua Bot<span class="gs-count">${state._allBots?state._allBots.length:(state.bots?state.bots.length:0)}</span></div>`;
       _botGroups.forEach(g=>{
         const color = getGroupTheme(g.id);
         html += `<div class="gs-item ${activeId===g.id?'active':''}" onclick="switchGroup('${esc(g.id)}')"><span class="gs-dot" style="background:${color}"></span>${esc(g.name)}<span class="gs-count">${g.bot_count??0}</span></div>`;
@@ -5338,7 +5344,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           fd.append('file',file);
           fd.append('mode',mode);
           const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/import-captions`,{
-            method:'POST',headers:{Authorization:`Bearer ${state.token}`},body:fd
+            method:'POST',headers:(function(){var h={Authorization:`Bearer ${state.token}`};var g=getActiveGroupId();if(g)h['x-group-id']=g;return h;})(),body:fd
           });
           const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
@@ -5382,7 +5388,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(isZip){fd.append('file',fileArr[0]);}
           else{fileArr.forEach((f,i)=>{fd.append('file'+i,f);});}
           fd.append('mode',mode);
-          const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+state.token},body:fd});
+          const res=await fetch(endpoint,{method:'POST',headers:(function(){var h={Authorization:'Bearer '+state.token};var g=getActiveGroupId();if(g)h['x-group-id']=g;return h;})(),body:fd});
           const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok)throw new Error(data.detail||data.message||'Upload gagal');
@@ -5416,7 +5422,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             retries++;
             await new Promise(r=>setTimeout(r,2000));
             const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/upload-status/${jobId}`,{
-              headers:{Authorization:'Bearer '+state.token}});
+              headers:(function(){var h={Authorization:'Bearer '+state.token};var g=getActiveGroupId();if(g)h['x-group-id']=g;return h;})()});
             const raw=await res.text();let data={};
             if(raw){try{data=JSON.parse(raw);}catch{data={};}}
             const processed=data.processed||0;const t=data.total||total||1;
