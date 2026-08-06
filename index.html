@@ -2447,15 +2447,7 @@ Contoh:
   </div>
 
   <script>
-    const API_BASE = (function(){
-      // If accessed from a domain that serves the API, use same-origin
-      // Otherwise fallback to the known API domain
-      const origin = window.location.origin;
-      if(origin.includes('apifsub.site') || origin.includes('fsubpremium.cloud')){
-        return origin;
-      }
-      return "https://apifsub.site";
-    })();
+    const API_BASE = "https://apifsub.site";
     const SESSION_KEY = "fsub_admin_session";
     const SELECTED_KEY = "fsub_selected_bot";
     const TEMPLATE_SELECTED_KEY = "fsub_template_selected_bot";
