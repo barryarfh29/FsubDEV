@@ -743,6 +743,20 @@
     }
     .group-switcher-dropdown .gs-add:hover{background:rgba(255,255,255,.05);color:#fff}
 
+    /* Toko Color Picker */
+    .toko-color-grid{
+      display:flex;gap:10px;flex-wrap:wrap;
+      padding:8px 0 4px;
+    }
+    .toko-color-dot{
+      width:32px;height:32px;border-radius:50%;cursor:pointer;
+      border:2px solid transparent;
+      transition:.15s ease;
+      box-shadow:0 2px 8px rgba(0,0,0,.2);
+    }
+    .toko-color-dot:hover{transform:scale(1.15)}
+    .toko-color-dot.selected{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.2)}
+
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
       .sidebar{position:relative;height:auto;padding:12px}
@@ -3797,6 +3811,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     let _activeGroupId = '';
     let _activeGroupData = null;
     let _folderCtxEl = null;
+    const TOKO_COLORS = ['#1e40af','#0891b2','#eab308','#7c3aed','#ec4899','#22c55e','#15803d','#38bdf8','#ef4444','#ff7a00','#6366f1','#14b8a6'];
 
     function botLabelColor(label){
       if(!label) return 'transparent';
@@ -3864,11 +3879,15 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.body.appendChild(backdrop);
       }
       const copyOpts = _botGroups.length ? `<label style="margin-top:10px">Copy setting dari:</label><select id="folderCopyFrom" style="border-radius:14px;padding:9px 12px"><option value="">— Tidak copy —</option>${_botGroups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('')}</select>` : '';
+      const colorDots = TOKO_COLORS.map((c,i)=>`<div class="toko-color-dot ${i===0?'selected':''}" style="background:${c}" onclick="selectNewTokoColor(this,'${c}')"></div>`).join('');
       backdrop.innerHTML = `
         <div class="bot-folder-modal">
           <h3>🏪 Buat Toko Baru</h3>
           <label style="margin-top:0">Nama Toko</label>
           <input id="folderNameInput" type="text" placeholder="Misal: Toko Malaysia" autofocus />
+          <label style="margin-top:10px">Warna Tema</label>
+          <div class="toko-color-grid" id="newTokoColorGrid">${colorDots}</div>
+          <input type="hidden" id="newTokoSelectedColor" value="${TOKO_COLORS[0]}" />
           ${copyOpts}
           <div class="bot-folder-modal-actions">
             <button class="btn-secondary" onclick="closeFolderModal()">Batal</button>
@@ -3879,6 +3898,13 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       setTimeout(()=>{document.getElementById('folderNameInput')?.focus();},100);
     }
 
+    function selectNewTokoColor(el, color){
+      document.querySelectorAll('#newTokoColorGrid .toko-color-dot').forEach(d=>d.classList.remove('selected'));
+      el.classList.add('selected');
+      var input = document.getElementById('newTokoSelectedColor');
+      if(input) input.value = color;
+    }
+
     function closeFolderModal(){
       const backdrop = document.getElementById('botFolderModalBackdrop');
       if(backdrop) backdrop.classList.remove('show');
@@ -3887,18 +3913,22 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     async function createFolder(){
       const name = (document.getElementById('folderNameInput')?.value||'').trim();
       if(!name) return alert('Nama toko wajib diisi.');
+      const accentColor = (document.getElementById('newTokoSelectedColor')?.value||'').trim();
       const copyEl = document.getElementById('folderCopyFrom');
       const copyFrom = copyEl ? copyEl.value : '';
-      let body = {name};
+      let body = {name, default_settings:{accent_color: accentColor || TOKO_COLORS[0]}};
       if(copyFrom){
         const src = _botGroups.find(g=>g.id===copyFrom);
         if(src){
-          if(src.default_settings) body.default_settings = src.default_settings;
+          if(src.default_settings) body.default_settings = {...src.default_settings, accent_color: accentColor || TOKO_COLORS[0]};
           if(src.default_channels) body.default_channels = src.default_channels;
         }
       }
       try{
-        await api('/api/bot-groups',{method:'POST',body:JSON.stringify(body)});
+        const data = await api('/api/bot-groups',{method:'POST',body:JSON.stringify(body)});
+        // Save theme to localStorage
+        const newId = data.id || data.group?.id || '';
+        if(newId && accentColor) localStorage.setItem('group_theme_'+newId, accentColor);
         closeFolderModal();
         await loadBotGroups();
       }catch(err){ alert(err.message); }
@@ -4004,6 +4034,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     }
 
     /* --- TOKO SETTINGS MODAL --- */
+
     async function openTokoSettingsModal(groupId){
       closeFolderCtx();
       const group = _botGroups.find(g=>g.id===groupId);
@@ -4013,6 +4044,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const g = detail.group || group;
       const ds = g.default_settings || {};
       const dc = g.default_channels || {};
+      const currentColor = ds.accent_color || getGroupTheme(groupId);
       let backdrop = document.getElementById('botFolderModalBackdrop');
       if(!backdrop){
         backdrop = document.createElement('div');
@@ -4021,9 +4053,16 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.body.appendChild(backdrop);
       }
       const reqCh = (dc.required_channels||[]).map(c=>c.input||(c.username?'@'+c.username:'')|| c.chat_id||c||'').join('\n');
+      const colorDots = TOKO_COLORS.map(c=>`<div class="toko-color-dot ${c===currentColor?'selected':''}" style="background:${c}" onclick="selectTokoColor(this,'${c}')"></div>`).join('');
       backdrop.innerHTML = `<div class="bot-folder-modal" style="width:min(520px,100%);max-height:85vh;overflow-y:auto">
-<h3>\u2699\uFE0F Setting Toko: ${esc(g.name)}</h3>
-<p class="muted small" style="margin-bottom:14px">Default settings untuk semua bot baru di toko ini.</p>
+<h3>\u2699\uFE0F Setting Toko</h3>
+<label>Nama Toko</label>
+<input id="tokoNameInput" type="text" value="${esc(g.name)}" placeholder="Nama toko" />
+<label>Warna Tema Toko</label>
+<div class="toko-color-grid" id="tokoColorGrid">${colorDots}</div>
+<input type="hidden" id="tokoSelectedColor" value="${esc(currentColor)}" />
+<p class="muted small" style="margin:4px 0 12px">Pilih warna tema untuk membedakan setiap toko. Warna akan diterapkan pada sidebar, tombol, dan aksen.</p>
+<div style="height:1px;background:var(--line);margin:14px 0"></div>
 <label>Protect Content</label>
 <div class="toggle-row" style="margin:0 0 10px;padding:8px 10px"><span style="font-size:12.5px">Aktifkan Protect Content</span><div id="tokoProtectToggle" class="toggle ${ds.protect_content?'on':''}" onclick="this.classList.toggle('on')"></div></div>
 <label>Anti External Telegram Links</label>
@@ -4048,7 +4087,16 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       backdrop.classList.add('show');
     }
 
+    function selectTokoColor(el, color){
+      document.querySelectorAll('#tokoColorGrid .toko-color-dot').forEach(d=>d.classList.remove('selected'));
+      el.classList.add('selected');
+      var input = document.getElementById('tokoSelectedColor');
+      if(input) input.value = color;
+    }
+
     async function saveTokoSettings(groupId){
+      const tokoName = (document.getElementById('tokoNameInput')?.value||'').trim();
+      const accentColor = (document.getElementById('tokoSelectedColor')?.value||'').trim();
       const protect = document.getElementById('tokoProtectToggle')?.classList.contains('on')??false;
       const antiExt = document.getElementById('tokoAntiExtToggle')?.classList.contains('on')??false;
       const storageCh = (document.getElementById('tokoStorageCh')?.value||'').trim();
@@ -4057,14 +4105,18 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const caption = document.getElementById('tokoCaption')?.value||'';
       const pIds = function(s){if(!s)return[];return s.split(',').map(function(x){return x.trim()}).filter(Boolean).map(function(x){var n=parseInt(x,10);return isNaN(n)?x:n;});};
       const body = {
-        default_settings:{protect_content:protect,anti_external_telegram_links:antiExt,media_caption_template:caption,content_admin_ids:pIds(document.getElementById('tokoContentAdmins')?.value),upload_admin_ids:pIds(document.getElementById('tokoUploadAdmins')?.value),get_admin_ids:pIds(document.getElementById('tokoGetAdmins')?.value),broadcast_admin_ids:pIds(document.getElementById('tokoBroadcastAdmins')?.value)},
+        name: tokoName || undefined,
+        default_settings:{protect_content:protect,anti_external_telegram_links:antiExt,media_caption_template:caption,accent_color:accentColor,content_admin_ids:pIds(document.getElementById('tokoContentAdmins')?.value),upload_admin_ids:pIds(document.getElementById('tokoUploadAdmins')?.value),get_admin_ids:pIds(document.getElementById('tokoGetAdmins')?.value),broadcast_admin_ids:pIds(document.getElementById('tokoBroadcastAdmins')?.value)},
         default_channels:{storage_channel:storageCh,required_channels:requiredChannels}
       };
       const msg = document.getElementById('tokoSettingsMsg');
       try{
         await api(`/api/bot-groups/${groupId}`,{method:'PUT',body:JSON.stringify(body)});
+        if(accentColor) localStorage.setItem('group_theme_'+groupId, accentColor);
         if(msg){msg.textContent='Setting toko berhasil disimpan.';msg.className='notice ok';}
         await loadBotGroups();
+        updateGroupSwitcherLabel();
+        applyGroupTheme(getActiveGroupId());
         setTimeout(function(){closeFolderModal();},800);
       }catch(err){
         if(msg){msg.textContent=err.message;msg.className='notice error';}
@@ -4084,6 +4136,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.applyFolderSettings = applyFolderSettings;
     window.openTokoSettingsModal = openTokoSettingsModal;
     window.saveTokoSettings = saveTokoSettings;
+    window.selectTokoColor = selectTokoColor;
+    window.selectNewTokoColor = selectNewTokoColor;
 
     /* --- GROUP SWITCHER (TOPBAR) --- */
     function toggleGroupSwitcher(){
@@ -4111,18 +4165,57 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         html += `<div class="gs-item ${activeId===g.id?'active':''}" onclick="switchGroup('${esc(g.id)}')"><span class="gs-dot" style="background:${color}"></span>${esc(g.name)}<span class="gs-count">${g.bot_count??0}</span></div>`;
       });
       html += `<div class="gs-divider"></div>`;
+      if(activeId){
+        html += `<div class="gs-add" onclick="closeGroupSwitcher();openTokoSettingsModal('${esc(activeId)}')">⚙️ Edit Toko Aktif</div>`;
+      }
       html += `<div class="gs-add" onclick="closeGroupSwitcher();openCreateFolderModal()">+ Tambah Toko Baru</div>`;
       dd.innerHTML = html;
     }
 
     function getGroupTheme(groupId){
-      return localStorage.getItem('group_theme_'+groupId) || botLabelColor(groupId||'default');
+      if(!groupId) return '#ff7a00';
+      const stored = localStorage.getItem('group_theme_'+groupId);
+      if(stored) return stored;
+      const group = _botGroups.find(g=>g.id===groupId);
+      if(group && group.default_settings && group.default_settings.accent_color){
+        localStorage.setItem('group_theme_'+groupId, group.default_settings.accent_color);
+        return group.default_settings.accent_color;
+      }
+      return botLabelColor(groupId||'default');
     }
 
     function applyGroupTheme(groupId){
-      const color = getGroupTheme(groupId);
+      const color = groupId ? getGroupTheme(groupId) : '#ff7a00';
       const dot = $('gsDot');
       if(dot) dot.style.background = color;
+      // Override accent CSS variables
+      let styleEl = document.getElementById('tokoThemeStyle');
+      if(!styleEl){
+        styleEl = document.createElement('style');
+        styleEl.id = 'tokoThemeStyle';
+        document.head.appendChild(styleEl);
+      }
+      if(!groupId){
+        styleEl.textContent = '';
+        return;
+      }
+      styleEl.textContent = `
+        :root{--orange:${color};--orange2:${color}}
+        .nav-btn{background:linear-gradient(180deg,${color},${color})!important;box-shadow:0 6px 13px ${color}33!important}
+        .nav-btn.active{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 8px 17px ${color}44!important}
+        button,.btn{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 6px 12px ${color}28!important}
+        .btn-secondary{background:#202e40!important;box-shadow:none!important}
+        .btn-ghost{background:transparent!important;box-shadow:none!important}
+        .btn-red{background:linear-gradient(180deg,#ef4444,#dc2626)!important}
+        .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a)!important}
+        .btn-amber{background:linear-gradient(180deg,#f59e0b,#d97706)!important}
+        .bot-folder-tab.active{background:${color}28;border-color:${color}55}
+        .bot-folder-tab.active .folder-count{background:${color}33;color:#fff}
+        .toggle.on{background:linear-gradient(180deg,${color},${color}dd)}
+        .brand-logo{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 7px 14px ${color}33!important}
+        input:focus,textarea:focus,select:focus{border-color:${color}bb;box-shadow:0 0 0 3px ${color}22}
+        .group-switcher-btn .gs-dot{background:${color}!important}
+      `;
     }
 
     function switchGroup(groupId){
