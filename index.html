@@ -562,55 +562,104 @@
     .switch-row input{width:auto;margin-top:2px}
     input[type="checkbox"]{accent-color:var(--orange)}
 
-    /* Bot Label System */
-    .bot-label-badge{
-      display:inline-flex;align-items:center;gap:4px;
-      padding:3px 8px;border-radius:999px;
-      font-size:10.5px;font-weight:760;line-height:1;
-      white-space:nowrap;margin-top:4px;
+    /* Bot Folder/Workspace System */
+    .bot-folder-tabs{
+      margin-top:8px;margin-bottom:8px;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
     }
-    .bot-label-tag-btn{
+    .bot-folder-tabs::-webkit-scrollbar{display:none}
+    .bot-folder-tabs-inner{
+      display:flex;gap:0;align-items:stretch;
+      border-bottom:2px solid var(--line);
+      white-space:nowrap;
+      min-height:40px;
+    }
+    .bot-folder-tab{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:9px 16px;
+      font-size:12.5px;font-weight:760;
+      color:var(--muted);cursor:pointer;
+      border-bottom:2px solid transparent;
+      margin-bottom:-2px;
+      transition:.15s ease;flex:0 0 auto;
+      position:relative;
+      user-select:none;
+    }
+    .bot-folder-tab:hover{color:#fff;background:rgba(255,255,255,.03)}
+    .bot-folder-tab.active{
+      color:#fff;
+      border-bottom-color:var(--orange);
+    }
+    .bot-folder-tab .folder-count{
+      font-size:10px;font-weight:700;
+      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;padding:2px 6px;color:var(--muted);
+    }
+    .bot-folder-tab.active .folder-count{
+      background:rgba(255,105,0,.15);border-color:rgba(255,105,0,.3);color:#ffd3a4;
+    }
+    .bot-folder-tab .folder-gear{
+      display:none;align-items:center;justify-content:center;
+      width:18px;height:18px;border-radius:5px;
+      font-size:11px;color:var(--muted);
+      background:rgba(255,255,255,.06);
+      transition:.12s ease;
+    }
+    .bot-folder-tab:hover .folder-gear,.bot-folder-tab.active .folder-gear{display:inline-flex}
+    .bot-folder-tab .folder-gear:hover{background:rgba(255,105,0,.2);color:#ffd3a4}
+    .bot-folder-add{
       display:inline-flex;align-items:center;justify-content:center;
-      width:22px;height:22px;border-radius:6px;
-      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-      color:var(--muted);font-size:12px;cursor:pointer;
+      width:34px;
+      font-size:16px;font-weight:800;
+      color:var(--muted);cursor:pointer;
+      border-bottom:2px solid transparent;
+      margin-bottom:-2px;
       transition:.15s ease;flex:0 0 auto;
     }
-    .bot-label-tag-btn:hover{background:rgba(255,105,0,.15);border-color:rgba(255,105,0,.4);color:#ffd3a4}
-    .bot-label-filter{
-      margin-top:8px;margin-bottom:4px;
+    .bot-folder-add:hover{color:#fff;background:rgba(255,255,255,.04)}
+    .bot-folder-group-bar{
+      display:none;
+      align-items:center;gap:8px;flex-wrap:wrap;
+      padding:10px 0 6px;
     }
-    .bot-label-filter select{
-      width:100%;padding:8px 10px;border-radius:10px;
-      border:1px solid var(--line2);background:#0d1623;
-      color:var(--text);font-size:12.5px;outline:none;
+    .bot-folder-group-bar.show{display:flex}
+    .bot-folder-group-bar .folder-name-display{
+      font-size:13px;font-weight:800;color:#fff;
     }
-    .bot-label-filter select:focus{border-color:rgba(255,105,0,.75);box-shadow:0 0 0 3px rgba(255,105,0,.13)}
-    .bot-label-modal-backdrop{
+    .bot-folder-modal-backdrop{
       position:fixed;inset:0;z-index:10000;
       display:none;align-items:center;justify-content:center;
       padding:18px;background:rgba(2,6,12,.72);
       backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     }
-    .bot-label-modal-backdrop.show{display:flex}
-    .bot-label-modal{
-      width:min(380px,100%);border:1px solid rgba(255,255,255,.12);
+    .bot-folder-modal-backdrop.show{display:flex}
+    .bot-folder-modal{
+      width:min(400px,100%);border:1px solid rgba(255,255,255,.12);
       border-radius:18px;padding:18px;color:#f8fafc;
       background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),#101a28;
       box-shadow:0 28px 80px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.06);
       transform:translateY(4px) scale(.98);opacity:0;
       animation:safeModalIn .16s ease forwards;
     }
-    .bot-label-modal h3{margin:0 0 10px;font-size:16px;font-weight:850}
-    .bot-label-modal input{margin-bottom:8px}
-    .bot-label-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-    .bot-label-suggestions span{
-      padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;
-      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
-      color:#dce5f3;cursor:pointer;transition:.15s ease;
+    .bot-folder-modal h3{margin:0 0 12px;font-size:16px;font-weight:850}
+    .bot-folder-modal input{margin-bottom:10px}
+    .bot-folder-modal-actions{display:flex;gap:8px;justify-content:flex-end}
+    .bot-folder-ctx{
+      position:absolute;top:100%;left:0;z-index:9999;
+      min-width:140px;padding:5px;
+      border:1px solid var(--line2);border-radius:10px;
+      background:#101a28;box-shadow:0 12px 32px rgba(0,0,0,.4);
+      display:none;
     }
-    .bot-label-suggestions span:hover{background:rgba(255,105,0,.15);border-color:rgba(255,105,0,.4);color:#ffd3a4}
-    .bot-label-modal-actions{display:flex;gap:8px;justify-content:flex-end}
+    .bot-folder-ctx.show{display:block}
+    .bot-folder-ctx button{
+      width:100%;text-align:left;padding:7px 10px;border-radius:7px;
+      background:transparent!important;border:0;box-shadow:none!important;
+      color:#dce5f3;font-size:12px;font-weight:700;
+    }
+    .bot-folder-ctx button:hover{background:rgba(255,255,255,.06)!important}
 
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
@@ -1515,10 +1564,16 @@
             <div class="bot-search">
               <input id="botSearchMain" type="search" placeholder="Cari bot... contoh: username atau nama bot" autocomplete="off" />
             </div>
-            <div class="bot-label-filter">
-              <select id="botLabelFilter" onchange="renderBotList()">
-                <option value="">Semua</option>
-              </select>
+            <div class="bot-folder-tabs" id="botFolderTabsWrap">
+              <div class="bot-folder-tabs-inner" id="botFolderTabs">
+                <span class="bot-folder-tab active" data-group="" onclick="selectBotFolder('')">📁 Semua</span>
+                <span class="bot-folder-add" onclick="openCreateFolderModal()" title="Buat Folder Baru">+</span>
+              </div>
+            </div>
+            <div class="bot-folder-group-bar" id="botFolderGroupBar">
+              <span class="folder-name-display" id="botFolderNameDisplay"></span>
+              <button class="btn-secondary" style="padding:5px 9px;font-size:11px;border-radius:8px" onclick="openFolderAddBotModal()">+ Tambah Bot</button>
+              <button class="btn-secondary" style="padding:5px 9px;font-size:11px;border-radius:8px" onclick="applyFolderSettings()">⚙ Apply ke Semua</button>
             </div>
             <div id="botEmptyMain" class="bot-empty">Bot tidak ditemukan.</div>
             <div id="botList" class="bot-list"></div>
@@ -2544,7 +2599,7 @@ Contoh:
         localStorage.removeItem(TEMPLATE_SELECTED_KEY);
       }
       if(state.selectedBotId) localStorage.setItem(SELECTED_KEY, state.selectedBotId);
-      loadBotLabels();
+      loadBotGroups();
       render();
     }
 
@@ -2606,11 +2661,14 @@ Contoh:
       const box = $("botList");
       const empty = $("botEmptyMain");
       const query = $("botSearchMain") ? $("botSearchMain").value : "";
-      const labelFilter = $("botLabelFilter") ? $("botLabelFilter").value : "";
-      let bots = state.bots.filter(bot => botMatches(bot, query));
-      if(labelFilter) bots = bots.filter(bot => (bot.label||"") === labelFilter);
+      let bots;
+      if(state._folderBots){
+        bots = state._folderBots.filter(bot => botMatches(bot, query));
+      } else {
+        bots = state.bots.filter(bot => botMatches(bot, query));
+      }
 
-      if(!state.bots.length){
+      if(!state.bots.length && !state._folderBots){
         box.innerHTML = `<p class="muted small">Belum ada bot.</p>`;
         if(empty) empty.classList.remove("show");
         return;
@@ -2624,15 +2682,14 @@ Contoh:
         const pill = bot.is_running ? "run" : "stop";
         const name = botDisplayName(bot);
         const maintenancePill = bot.maintenance_mode ? `<span class="pill warn">MAINTENANCE</span>` : "";
-        const labelBadge = bot.label ? `<span class="bot-label-badge" style="background:${botLabelColor(bot.label)};color:#fff">${esc(bot.label)}</span>` : "";
-        const tagBtn = `<span class="bot-label-tag-btn" onclick="event.stopPropagation();openBotLabelModal('${esc(bot.id)}')">🏷</span>`;
+        const labelBadge = bot.label ? `<span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:760;background:${botLabelColor(bot.label)};color:#fff;margin-top:3px">${esc(bot.label)}</span>` : "";
         return `<div class="bot-card ${active}" onclick="selectBot('${esc(bot.id)}')">
           <div style="flex:1;min-width:0">
             <div class="bot-name">${esc(name)}</div>
             <div class="bot-meta">${esc(bot.owner_label || "Owner")} ${bot.owner_masked ? `· ${esc(bot.owner_masked)}` : ""}</div>
             ${labelBadge}
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">${tagBtn}${maintenancePill}<span class="pill ${pill}">${status}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">${maintenancePill}<span class="pill ${pill}">${status}</span></div>
         </div>`;
       }).join("");
     }
@@ -3636,8 +3693,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       });
     }
 
-    /* ===== BOT LABEL SYSTEM ===== */
-    let _botLabels = [];
+    /* ===== BOT FOLDER/WORKSPACE SYSTEM ===== */
+    let _botGroups = [];
+    let _activeGroupId = '';
+    let _folderCtxEl = null;
 
     function botLabelColor(label){
       if(!label) return 'transparent';
@@ -3647,68 +3706,198 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       return `hsl(${hue},55%,38%)`;
     }
 
-    async function loadBotLabels(){
+    async function loadBotGroups(){
       try{
-        const data = await api('/api/bot-labels');
-        _botLabels = data.labels || [];
-      }catch(e){ _botLabels = []; }
-      renderBotLabelFilter();
+        const data = await api('/api/bot-groups');
+        _botGroups = data.groups || [];
+      }catch(e){ _botGroups = []; }
+      renderFolderTabs();
     }
 
-    function renderBotLabelFilter(){
-      const sel = $('botLabelFilter');
-      if(!sel) return;
-      const current = sel.value;
-      sel.innerHTML = '<option value="">Semua</option>' + _botLabels.map(l => `<option value="${esc(l)}"${l===current?' selected':''}>${esc(l)}</option>`).join('');
+    function renderFolderTabs(){
+      const wrap = $('botFolderTabs');
+      if(!wrap) return;
+      const allCount = state.bots ? state.bots.length : 0;
+      let html = `<span class="bot-folder-tab ${_activeGroupId===''?'active':''}" data-group="" onclick="selectBotFolder('')">📁 Semua <span class="folder-count">${allCount}</span></span>`;
+      _botGroups.forEach(g => {
+        html += `<span class="bot-folder-tab ${_activeGroupId===g.id?'active':''}" data-group="${esc(g.id)}" onclick="selectBotFolder('${esc(g.id)}')" oncontextmenu="event.preventDefault();showFolderCtx(event,'${esc(g.id)}','${esc(g.name)}')">📂 ${esc(g.name)} <span class="folder-count">${g.bot_count??0}</span><span class="folder-gear" onclick="event.stopPropagation();showFolderCtx(event,'${esc(g.id)}','${esc(g.name)}')">⚙</span></span>`;
+      });
+      html += `<span class="bot-folder-add" onclick="openCreateFolderModal()" title="Buat Folder Baru">+</span>`;
+      wrap.innerHTML = html;
     }
 
-    function openBotLabelModal(botId){
-      const bot = state.bots.find(b=>b.id===botId);
-      if(!bot) return;
-      let backdrop = document.getElementById('botLabelModalBackdrop');
+    async function selectBotFolder(groupId){
+      _activeGroupId = groupId;
+      const bar = $('botFolderGroupBar');
+      const nameDisplay = $('botFolderNameDisplay');
+      if(!groupId){
+        state._folderBots = null;
+        if(bar) bar.classList.remove('show');
+        renderFolderTabs();
+        renderBotList();
+        return;
+      }
+      // show loading
+      const box = $('botList');
+      if(box) box.innerHTML = `<span class="muted small">Memuat folder...</span>`;
+      renderFolderTabs();
+      try{
+        const data = await api(`/api/bot-groups/${groupId}`);
+        state._folderBots = data.bots || [];
+        const group = data.group || _botGroups.find(g=>g.id===groupId) || {};
+        if(bar) bar.classList.add('show');
+        if(nameDisplay) nameDisplay.textContent = `📂 ${group.name || 'Folder'}`;
+        renderBotList();
+      }catch(err){
+        state._folderBots = [];
+        if(box) box.innerHTML = `<div class="notice error">${esc(err.message)}</div>`;
+        if(bar) bar.classList.remove('show');
+      }
+    }
+
+    function openCreateFolderModal(){
+      let backdrop = document.getElementById('botFolderModalBackdrop');
       if(!backdrop){
         backdrop = document.createElement('div');
-        backdrop.id = 'botLabelModalBackdrop';
-        backdrop.className = 'bot-label-modal-backdrop';
+        backdrop.id = 'botFolderModalBackdrop';
+        backdrop.className = 'bot-folder-modal-backdrop';
         document.body.appendChild(backdrop);
       }
-      const suggestions = _botLabels.length ? `<div class="bot-label-suggestions">${_botLabels.map(l=>`<span onclick="document.getElementById('botLabelInput').value='${esc(l)}'">${esc(l)}</span>`).join('')}</div>` : '';
       backdrop.innerHTML = `
-        <div class="bot-label-modal">
-          <h3>🏷 Set Label</h3>
-          <p class="muted small" style="margin-bottom:10px">Bot: <strong>${esc(botDisplayName(bot))}</strong></p>
-          <input id="botLabelInput" type="text" placeholder="Ketik label, misal: Indonesia" value="${esc(bot.label||'')}" />
-          ${suggestions}
-          <div class="bot-label-modal-actions">
-            <button class="btn-secondary" onclick="closeBotLabelModal()">Batal</button>
-            <button class="btn-red" onclick="saveBotLabel('${esc(botId)}','')">Hapus Label</button>
-            <button onclick="saveBotLabel('${esc(botId)}',null)">Simpan</button>
+        <div class="bot-folder-modal">
+          <h3>📁 Buat Folder Baru</h3>
+          <input id="folderNameInput" type="text" placeholder="Nama folder, misal: Indonesia" autofocus />
+          <div class="bot-folder-modal-actions">
+            <button class="btn-secondary" onclick="closeFolderModal()">Batal</button>
+            <button onclick="createFolder()">Buat</button>
           </div>
+        </div>`;
+      backdrop.classList.add('show');
+      setTimeout(()=>{document.getElementById('folderNameInput')?.focus();},100);
+    }
+
+    function closeFolderModal(){
+      const backdrop = document.getElementById('botFolderModalBackdrop');
+      if(backdrop) backdrop.classList.remove('show');
+    }
+
+    async function createFolder(){
+      const name = (document.getElementById('folderNameInput')?.value||'').trim();
+      if(!name) return alert('Nama folder wajib diisi.');
+      try{
+        await api('/api/bot-groups',{method:'POST',body:JSON.stringify({name})});
+        closeFolderModal();
+        await loadBotGroups();
+      }catch(err){ alert(err.message); }
+    }
+
+    function showFolderCtx(event, groupId, groupName){
+      closeFolderCtx();
+      const tab = event.currentTarget.closest ? event.currentTarget.closest('.bot-folder-tab') : event.target.closest('.bot-folder-tab');
+      if(!tab) return;
+      const ctx = document.createElement('div');
+      ctx.className = 'bot-folder-ctx show';
+      ctx.innerHTML = `
+        <button onclick="renameFolderPrompt('${esc(groupId)}','${esc(groupName)}')">✏️ Rename</button>
+        <button onclick="deleteFolder('${esc(groupId)}','${esc(groupName)}')" style="color:#f87171">🗑 Hapus</button>
+      `;
+      tab.style.position = 'relative';
+      tab.appendChild(ctx);
+      _folderCtxEl = ctx;
+      setTimeout(()=>{document.addEventListener('click',closeFolderCtx,{once:true});},0);
+    }
+
+    function closeFolderCtx(){
+      if(_folderCtxEl){ _folderCtxEl.remove(); _folderCtxEl=null; }
+    }
+
+    function renameFolderPrompt(groupId, oldName){
+      closeFolderCtx();
+      const newName = prompt('Nama baru untuk folder:', oldName);
+      if(!newName || newName.trim()===oldName) return;
+      renameFolder(groupId, newName.trim());
+    }
+
+    async function renameFolder(groupId, newName){
+      try{
+        await api(`/api/bot-groups/${groupId}`,{method:'PUT',body:JSON.stringify({name:newName})});
+        await loadBotGroups();
+        if(_activeGroupId===groupId){
+          const nameDisplay = $('botFolderNameDisplay');
+          if(nameDisplay) nameDisplay.textContent = `📂 ${newName}`;
+        }
+      }catch(err){ alert(err.message); }
+    }
+
+    async function deleteFolder(groupId, groupName){
+      if(!confirm(`Hapus folder "${groupName}"? Bot di dalamnya tidak dihapus, hanya dipindah keluar folder.`)) return;
+      closeFolderCtx();
+      try{
+        await api(`/api/bot-groups/${groupId}`,{method:'DELETE'});
+        if(_activeGroupId===groupId) selectBotFolder('');
+        await loadBotGroups();
+      }catch(err){ alert(err.message); }
+    }
+
+    function openFolderAddBotModal(){
+      if(!_activeGroupId) return;
+      let backdrop = document.getElementById('botFolderModalBackdrop');
+      if(!backdrop){
+        backdrop = document.createElement('div');
+        backdrop.id = 'botFolderModalBackdrop';
+        backdrop.className = 'bot-folder-modal-backdrop';
+        document.body.appendChild(backdrop);
+      }
+      backdrop.innerHTML = `
+        <div class="bot-folder-modal">
+          <h3>+ Tambah Bot ke Folder</h3>
+          <p class="muted small" style="margin-bottom:10px">Bot akan otomatis mewarisi setting default folder ini.</p>
+          <label style="margin-top:0">Bot Token</label>
+          <input id="folderBotTokenInput" type="password" placeholder="Token dari BotFather" />
+          <div class="bot-folder-modal-actions">
+            <button class="btn-secondary" onclick="closeFolderModal()">Batal</button>
+            <button onclick="addBotToFolder()">+ Tambah</button>
+          </div>
+          <div id="folderAddBotMsg" class="notice hidden" style="margin-top:10px"></div>
         </div>`;
       backdrop.classList.add('show');
     }
 
-    function closeBotLabelModal(){
-      const backdrop = document.getElementById('botLabelModalBackdrop');
-      if(backdrop) backdrop.classList.remove('show');
+    async function addBotToFolder(){
+      const token = (document.getElementById('folderBotTokenInput')?.value||'').trim();
+      if(!token) return alert('Token wajib diisi.');
+      const msg = document.getElementById('folderAddBotMsg');
+      try{
+        const data = await api(`/api/bot-groups/${_activeGroupId}/add-bot`,{method:'POST',body:JSON.stringify({token})});
+        if(msg){msg.textContent=data.message||'Bot berhasil ditambahkan.';msg.className='notice ok';}
+        setTimeout(async()=>{closeFolderModal();await loadBotGroups();await selectBotFolder(_activeGroupId);},800);
+      }catch(err){
+        if(msg){msg.textContent=err.message;msg.className='notice error';}
+      }
     }
 
-    async function saveBotLabel(botId, labelOverride){
-      const label = labelOverride !== null ? labelOverride : (document.getElementById('botLabelInput')?.value||'').trim();
+    async function applyFolderSettings(){
+      if(!_activeGroupId) return;
+      if(!confirm('Apply default settings folder ke semua bot di dalamnya?')) return;
       try{
-        await api(`/api/bots/${botId}/label`,{method:'POST',body:JSON.stringify({label})});
-        const bot = state.bots.find(b=>b.id===botId);
-        if(bot) bot.label = label || undefined;
-        closeBotLabelModal();
-        await loadBotLabels();
-        renderBotList();
+        const data = await api(`/api/bot-groups/${_activeGroupId}/apply-settings`,{method:'POST'});
+        alert(data.message||'Settings berhasil di-apply.');
+        await selectBotFolder(_activeGroupId);
       }catch(err){ alert(err.message); }
     }
 
-    window.openBotLabelModal = openBotLabelModal;
-    window.closeBotLabelModal = closeBotLabelModal;
-    window.saveBotLabel = saveBotLabel;
-    /* ===== END BOT LABEL SYSTEM ===== */
+    window.selectBotFolder = selectBotFolder;
+    window.openCreateFolderModal = openCreateFolderModal;
+    window.closeFolderModal = closeFolderModal;
+    window.createFolder = createFolder;
+    window.showFolderCtx = showFolderCtx;
+    window.closeFolderCtx = closeFolderCtx;
+    window.renameFolderPrompt = renameFolderPrompt;
+    window.deleteFolder = deleteFolder;
+    window.openFolderAddBotModal = openFolderAddBotModal;
+    window.addBotToFolder = addBotToFolder;
+    window.applyFolderSettings = applyFolderSettings;
+    /* ===== END BOT FOLDER/WORKSPACE SYSTEM ===== */
 
     /* ===== ASSISTANT (Barter Checker) ===== */
     const assistantState = {
