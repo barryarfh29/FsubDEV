@@ -564,51 +564,48 @@
 
     /* Bot Folder/Workspace System */
     .bot-folder-tabs{
-      margin-top:10px;margin-bottom:10px;
+      margin-top:12px;margin-bottom:12px;
       overflow-x:auto;
       -webkit-overflow-scrolling:touch;
       scrollbar-width:none;
     }
     .bot-folder-tabs::-webkit-scrollbar{display:none}
     .bot-folder-tabs-inner{
-      display:flex;gap:6px;align-items:center;
-      padding:4px;
-      border-radius:12px;
-      background:rgba(255,255,255,.03);
-      border:1px solid var(--line);
+      display:flex;gap:8px;align-items:center;
       white-space:nowrap;
-      min-height:42px;
+      padding:2px 0;
     }
     .bot-folder-tab{
-      display:inline-flex;align-items:center;gap:6px;
-      padding:8px 14px;
-      border-radius:9px;
-      font-size:12.5px;font-weight:760;
+      display:inline-flex;align-items:center;gap:7px;
+      padding:8px 16px;
+      border-radius:12px;
+      font-size:13px;font-weight:700;
       color:var(--muted);cursor:pointer;
-      border:1px solid transparent;
-      transition:.15s ease;flex:0 0 auto;
+      background:rgba(255,255,255,.055);
+      border:1px solid var(--line2);
+      transition:.18s ease;flex:0 0 auto;
       position:relative;
       user-select:none;
     }
-    .bot-folder-tab:hover{color:#e2e8f0;background:rgba(255,255,255,.05)}
+    .bot-folder-tab:hover{color:#e2e8f0;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
     .bot-folder-tab.active{
       color:#fff;
-      background:linear-gradient(180deg,#1e3a5f,#162d4a);
-      border-color:rgba(56,189,248,.22);
-      box-shadow:0 2px 8px rgba(0,0,0,.2);
+      background:rgba(255,122,0,.16);
+      border-color:rgba(255,122,0,.35);
+      box-shadow:0 0 0 1px rgba(255,122,0,.08);
     }
     .bot-folder-tab .folder-count{
-      font-size:10px;font-weight:700;
-      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);
-      border-radius:999px;padding:2px 6px;color:var(--muted);
-      line-height:1;
+      font-size:11px;font-weight:700;
+      background:rgba(255,255,255,.1);
+      border-radius:99px;padding:2px 7px;color:var(--muted);
+      line-height:1.2;
     }
     .bot-folder-tab.active .folder-count{
-      background:rgba(255,105,0,.18);border-color:rgba(255,105,0,.28);color:#ffd3a4;
+      background:rgba(255,122,0,.2);color:#ffd6a8;
     }
     .bot-folder-tab .folder-gear{
       display:none;align-items:center;justify-content:center;
-      width:18px;height:18px;border-radius:5px;
+      width:20px;height:20px;border-radius:6px;
       font-size:11px;color:var(--muted);
       background:rgba(255,255,255,.06);
       transition:.12s ease;
@@ -617,26 +614,45 @@
     .bot-folder-tab .folder-gear:hover{background:rgba(255,105,0,.2);color:#ffd3a4}
     .bot-folder-add{
       display:inline-flex;align-items:center;justify-content:center;
-      width:32px;height:32px;
-      border-radius:8px;
-      font-size:15px;font-weight:700;
+      padding:8px 14px;
+      border-radius:12px;
+      font-size:14px;font-weight:700;
       color:var(--muted);cursor:pointer;
       border:1px dashed rgba(255,255,255,.18);
       background:transparent;
-      transition:.15s ease;flex:0 0 auto;
+      transition:.18s ease;flex:0 0 auto;
     }
     .bot-folder-add:hover{color:#fff;border-color:rgba(255,105,0,.5);background:rgba(255,105,0,.08)}
     .bot-folder-group-bar{
       display:none;
-      align-items:center;gap:10px;flex-wrap:wrap;
-      padding:12px 0 8px;
+      align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding:14px 16px;margin-top:4px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:linear-gradient(180deg,rgba(15,23,42,.74),rgba(15,23,42,.48));
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     }
     .bot-folder-group-bar.show{display:flex}
     .bot-folder-group-bar .folder-name-display{
-      font-size:13.5px;font-weight:800;color:#fff;
+      font-size:14px;font-weight:850;color:#fff;letter-spacing:-.01em;
+    }
+    .bot-folder-group-bar .folder-actions{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
     }
     .bot-folder-group-bar button{
-      padding:7px 12px!important;font-size:12px!important;border-radius:9px!important;
+      padding:7px 14px!important;font-size:12.5px!important;border-radius:10px!important;
+      font-weight:760!important;
+    }
+    .btn-ghost{
+      background:transparent!important;
+      border:1px solid rgba(255,255,255,.14)!important;
+      color:#dce5f3!important;
+      box-shadow:none!important;
+    }
+    .btn-ghost:hover{
+      background:rgba(255,255,255,.06)!important;
+      border-color:rgba(255,255,255,.24)!important;
+      color:#fff!important;
     }
     .bot-folder-modal-backdrop{
       position:fixed;inset:0;z-index:10000;
@@ -646,30 +662,35 @@
     }
     .bot-folder-modal-backdrop.show{display:flex}
     .bot-folder-modal{
-      width:min(400px,100%);border:1px solid rgba(255,255,255,.12);
-      border-radius:18px;padding:18px;color:#f8fafc;
-      background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),#101a28;
-      box-shadow:0 28px 80px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.06);
+      width:min(420px,100%);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:24px;padding:22px;color:#f8fafc;
+      background:linear-gradient(180deg,rgba(15,23,42,.94),rgba(9,15,28,.96));
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      box-shadow:0 32px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
       transform:translateY(4px) scale(.98);opacity:0;
       animation:safeModalIn .16s ease forwards;
     }
-    .bot-folder-modal h3{margin:0 0 12px;font-size:16px;font-weight:850}
-    .bot-folder-modal input{margin-bottom:10px}
+    .bot-folder-modal h3{margin:0 0 14px;font-size:17px;font-weight:850;letter-spacing:-.02em}
+    .bot-folder-modal input{margin-bottom:12px;border-radius:14px;padding:11px 14px}
     .bot-folder-modal-actions{display:flex;gap:8px;justify-content:flex-end}
+    .bot-folder-modal-actions button{border-radius:14px!important;font-weight:850!important;padding:9px 16px!important}
     .bot-folder-ctx{
-      position:absolute;top:100%;left:0;z-index:9999;
-      min-width:140px;padding:5px;
-      border:1px solid var(--line2);border-radius:10px;
-      background:#101a28;box-shadow:0 12px 32px rgba(0,0,0,.4);
+      position:absolute;top:calc(100% + 4px);left:0;z-index:9999;
+      min-width:150px;padding:6px;
+      border:1px solid var(--line2);border-radius:12px;
+      background:linear-gradient(180deg,#131f30,#0d1623);
+      box-shadow:0 16px 40px rgba(0,0,0,.5);
       display:none;
     }
     .bot-folder-ctx.show{display:block}
     .bot-folder-ctx button{
-      width:100%;text-align:left;padding:7px 10px;border-radius:7px;
+      width:100%;text-align:left;padding:8px 12px;border-radius:8px;
       background:transparent!important;border:0;box-shadow:none!important;
-      color:#dce5f3;font-size:12px;font-weight:700;
+      color:#dce5f3;font-size:12.5px;font-weight:720;
+      transition:.12s ease;
     }
-    .bot-folder-ctx button:hover{background:rgba(255,255,255,.06)!important}
+    .bot-folder-ctx button:hover{background:rgba(255,255,255,.07)!important;color:#fff}
 
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
@@ -775,14 +796,14 @@
     }
     .bot-empty{
       display:none;
-      padding:28px 16px;
-      border-radius:12px;
-      background:transparent;
-      border:none;
+      padding:36px 20px;
+      border-radius:14px;
+      background:rgba(255,255,255,.02);
+      border:1px solid var(--line);
       color:var(--muted,#9aa8ba);
-      font-size:12.5px;
-      line-height:1.5;
-      margin:8px 0;
+      font-size:13px;
+      line-height:1.6;
+      margin:10px 0;
       text-align:center;
     }
     .bot-empty.show{display:block}
@@ -1583,10 +1604,12 @@
             </div>
             <div class="bot-folder-group-bar" id="botFolderGroupBar">
               <span class="folder-name-display" id="botFolderNameDisplay"></span>
-              <button style="padding:7px 12px;font-size:12px;border-radius:9px" onclick="openFolderAddBotModal()">+ Tambah Bot</button>
-              <button class="btn-secondary" style="padding:7px 12px;font-size:12px;border-radius:9px" onclick="applyFolderSettings()">⚙ Apply ke Semua</button>
+              <div class="folder-actions">
+                <button class="btn-ghost" onclick="applyFolderSettings()">⚙ Apply ke Semua</button>
+                <button onclick="openFolderAddBotModal()">+ Tambah Bot</button>
+              </div>
             </div>
-            <div id="botEmptyMain" class="bot-empty">🤖 Tidak ada bot ditemukan.</div>
+            <div id="botEmptyMain" class="bot-empty"><div style="font-size:32px;opacity:.3;margin-bottom:8px">📦</div>Belum ada bot di folder ini.</div>
             <div id="botList" class="bot-list"></div>
           </div>
 
