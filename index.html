@@ -1605,7 +1605,8 @@
             <div class="bot-folder-group-bar" id="botFolderGroupBar">
               <span class="folder-name-display" id="botFolderNameDisplay"></span>
               <div class="folder-actions">
-                <button class="btn-ghost" onclick="applyFolderSettings()">⚙ Apply ke Semua</button>
+                <button class="btn-ghost" onclick="if(_activeGroupId) openTokoSettingsModal(_activeGroupId)">⚙️ Setting Toko</button>
+                <button class="btn-ghost" onclick="applyFolderSettings()">🔄 Apply ke Semua</button>
                 <button onclick="openFolderAddBotModal()">+ Tambah Bot</button>
               </div>
             </div>
@@ -3730,6 +3731,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     /* ===== BOT FOLDER/WORKSPACE SYSTEM ===== */
     let _botGroups = [];
     let _activeGroupId = '';
+    let _activeGroupData = null;
     let _folderCtxEl = null;
 
     function botLabelColor(label){
@@ -3756,12 +3758,13 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       _botGroups.forEach(g => {
         html += `<span class="bot-folder-tab ${_activeGroupId===g.id?'active':''}" data-group="${esc(g.id)}" onclick="selectBotFolder('${esc(g.id)}')" oncontextmenu="event.preventDefault();showFolderCtx(event,'${esc(g.id)}','${esc(g.name)}')">${esc(g.name)} <span class="folder-count">${g.bot_count??0}</span><span class="folder-gear" onclick="event.stopPropagation();showFolderCtx(event,'${esc(g.id)}','${esc(g.name)}')">⚙</span></span>`;
       });
-      html += `<span class="bot-folder-add" onclick="openCreateFolderModal()" title="Buat Folder Baru">+</span>`;
+      html += `<span class="bot-folder-add" onclick="openCreateFolderModal()" title="Buat Toko Baru">+</span>`;
       wrap.innerHTML = html;
     }
 
     async function selectBotFolder(groupId){
       _activeGroupId = groupId;
+      _activeGroupData = null;
       const bar = $('botFolderGroupBar');
       const nameDisplay = $('botFolderNameDisplay');
       if(!groupId){
@@ -3771,16 +3774,15 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         renderBotList();
         return;
       }
-      // show loading
       const box = $('botList');
-      if(box) box.innerHTML = `<span class="muted small">Memuat folder...</span>`;
+      if(box) box.innerHTML = `<span class="muted small">Memuat toko...</span>`;
       renderFolderTabs();
       try{
         const data = await api(`/api/bot-groups/${groupId}`);
         state._folderBots = data.bots || [];
-        const group = data.group || _botGroups.find(g=>g.id===groupId) || {};
+        _activeGroupData = data.group || _botGroups.find(g=>g.id===groupId) || {};
         if(bar) bar.classList.add('show');
-        if(nameDisplay) nameDisplay.textContent = group.name || 'Folder';
+        if(nameDisplay) nameDisplay.textContent = _activeGroupData.name || 'Toko';
         renderBotList();
       }catch(err){
         state._folderBots = [];
@@ -3797,13 +3799,16 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         backdrop.className = 'bot-folder-modal-backdrop';
         document.body.appendChild(backdrop);
       }
+      const copyOpts = _botGroups.length ? `<label style="margin-top:10px">Copy setting dari:</label><select id="folderCopyFrom" style="border-radius:14px;padding:9px 12px"><option value="">— Tidak copy —</option>${_botGroups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('')}</select>` : '';
       backdrop.innerHTML = `
         <div class="bot-folder-modal">
-          <h3>📁 Buat Folder Baru</h3>
-          <input id="folderNameInput" type="text" placeholder="Nama folder, misal: Indonesia" autofocus />
+          <h3>🏪 Buat Toko Baru</h3>
+          <label style="margin-top:0">Nama Toko</label>
+          <input id="folderNameInput" type="text" placeholder="Misal: Toko Malaysia" autofocus />
+          ${copyOpts}
           <div class="bot-folder-modal-actions">
             <button class="btn-secondary" onclick="closeFolderModal()">Batal</button>
-            <button onclick="createFolder()">Buat</button>
+            <button onclick="createFolder()">Buat Toko</button>
           </div>
         </div>`;
       backdrop.classList.add('show');
@@ -3817,9 +3822,19 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
     async function createFolder(){
       const name = (document.getElementById('folderNameInput')?.value||'').trim();
-      if(!name) return alert('Nama folder wajib diisi.');
+      if(!name) return alert('Nama toko wajib diisi.');
+      const copyEl = document.getElementById('folderCopyFrom');
+      const copyFrom = copyEl ? copyEl.value : '';
+      let body = {name};
+      if(copyFrom){
+        const src = _botGroups.find(g=>g.id===copyFrom);
+        if(src){
+          if(src.default_settings) body.default_settings = src.default_settings;
+          if(src.default_channels) body.default_channels = src.default_channels;
+        }
+      }
       try{
-        await api('/api/bot-groups',{method:'POST',body:JSON.stringify({name})});
+        await api('/api/bot-groups',{method:'POST',body:JSON.stringify(body)});
         closeFolderModal();
         await loadBotGroups();
       }catch(err){ alert(err.message); }
@@ -3832,8 +3847,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const ctx = document.createElement('div');
       ctx.className = 'bot-folder-ctx show';
       ctx.innerHTML = `
+        <button onclick="openTokoSettingsModal('${esc(groupId)}')">⚙️ Setting Toko</button>
         <button onclick="renameFolderPrompt('${esc(groupId)}','${esc(groupName)}')">✏️ Rename</button>
-        <button onclick="deleteFolder('${esc(groupId)}','${esc(groupName)}')" style="color:#f87171">🗑 Hapus</button>
+        <button onclick="deleteFolder('${esc(groupId)}','${esc(groupName)}')" style="color:#f87171">🗑 Hapus Toko</button>
       `;
       tab.style.position = 'relative';
       tab.appendChild(ctx);
@@ -3847,7 +3863,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
     function renameFolderPrompt(groupId, oldName){
       closeFolderCtx();
-      const newName = prompt('Nama baru untuk folder:', oldName);
+      const newName = prompt('Nama baru untuk toko:', oldName);
       if(!newName || newName.trim()===oldName) return;
       renameFolder(groupId, newName.trim());
     }
@@ -3858,13 +3874,14 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         await loadBotGroups();
         if(_activeGroupId===groupId){
           const nameDisplay = $('botFolderNameDisplay');
-          if(nameDisplay) nameDisplay.textContent = `📂 ${newName}`;
+          if(nameDisplay) nameDisplay.textContent = newName;
+          if(_activeGroupData) _activeGroupData.name = newName;
         }
       }catch(err){ alert(err.message); }
     }
 
     async function deleteFolder(groupId, groupName){
-      if(!confirm(`Hapus folder "${groupName}"? Bot di dalamnya tidak dihapus, hanya dipindah keluar folder.`)) return;
+      if(!confirm(`Hapus toko "${groupName}"? Bot di dalamnya tidak dihapus, hanya dikeluarkan dari toko.`)) return;
       closeFolderCtx();
       try{
         await api(`/api/bot-groups/${groupId}`,{method:'DELETE'});
@@ -3882,10 +3899,11 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         backdrop.className = 'bot-folder-modal-backdrop';
         document.body.appendChild(backdrop);
       }
+      const tokoName = _activeGroupData ? _activeGroupData.name : 'Toko';
       backdrop.innerHTML = `
         <div class="bot-folder-modal">
-          <h3>+ Tambah Bot ke Folder</h3>
-          <p class="muted small" style="margin-bottom:10px">Bot akan otomatis mewarisi setting default folder ini.</p>
+          <h3>+ Tambah Bot ke ${esc(tokoName)}</h3>
+          <p class="muted small" style="margin-bottom:10px">Bot akan otomatis mewarisi semua setting toko ini (channel, protect content, caption, dll).</p>
           <label style="margin-top:0">Bot Token</label>
           <input id="folderBotTokenInput" type="password" placeholder="Token dari BotFather" />
           <div class="bot-folder-modal-actions">
@@ -3903,7 +3921,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const msg = document.getElementById('folderAddBotMsg');
       try{
         const data = await api(`/api/bot-groups/${_activeGroupId}/add-bot`,{method:'POST',body:JSON.stringify({token})});
-        if(msg){msg.textContent=data.message||'Bot berhasil ditambahkan.';msg.className='notice ok';}
+        if(msg){msg.textContent=data.message||'Bot ditambahkan & setting toko di-apply.';msg.className='notice ok';}
         setTimeout(async()=>{closeFolderModal();await loadBotGroups();await selectBotFolder(_activeGroupId);},800);
       }catch(err){
         if(msg){msg.textContent=err.message;msg.className='notice error';}
@@ -3912,12 +3930,81 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
     async function applyFolderSettings(){
       if(!_activeGroupId) return;
-      if(!confirm('Apply default settings folder ke semua bot di dalamnya?')) return;
+      const tokoName = _activeGroupData ? _activeGroupData.name : 'toko';
+      if(!confirm(`Sync setting toko "${tokoName}" ke semua bot di dalamnya?`)) return;
       try{
         const data = await api(`/api/bot-groups/${_activeGroupId}/apply-settings`,{method:'POST'});
-        alert(data.message||'Settings berhasil di-apply.');
+        alert(data.message||'Setting toko berhasil di-apply ke semua bot.');
         await selectBotFolder(_activeGroupId);
       }catch(err){ alert(err.message); }
+    }
+
+    /* --- TOKO SETTINGS MODAL --- */
+    async function openTokoSettingsModal(groupId){
+      closeFolderCtx();
+      const group = _botGroups.find(g=>g.id===groupId);
+      if(!group) return;
+      let detail;
+      try{ detail = await api(`/api/bot-groups/${groupId}`); }catch(e){ alert(e.message); return; }
+      const g = detail.group || group;
+      const ds = g.default_settings || {};
+      const dc = g.default_channels || {};
+      let backdrop = document.getElementById('botFolderModalBackdrop');
+      if(!backdrop){
+        backdrop = document.createElement('div');
+        backdrop.id = 'botFolderModalBackdrop';
+        backdrop.className = 'bot-folder-modal-backdrop';
+        document.body.appendChild(backdrop);
+      }
+      const reqCh = (dc.required_channels||[]).map(c=>c.input||(c.username?'@'+c.username:'')|| c.chat_id||c||'').join('\n');
+      backdrop.innerHTML = `<div class="bot-folder-modal" style="width:min(520px,100%);max-height:85vh;overflow-y:auto">
+<h3>\u2699\uFE0F Setting Toko: ${esc(g.name)}</h3>
+<p class="muted small" style="margin-bottom:14px">Default settings untuk semua bot baru di toko ini.</p>
+<label>Protect Content</label>
+<div class="toggle-row" style="margin:0 0 10px;padding:8px 10px"><span style="font-size:12.5px">Aktifkan Protect Content</span><div id="tokoProtectToggle" class="toggle ${ds.protect_content?'on':''}" onclick="this.classList.toggle('on')"></div></div>
+<label>Anti External Telegram Links</label>
+<div class="toggle-row" style="margin:0 0 10px;padding:8px 10px"><span style="font-size:12.5px">Blokir link/username Telegram eksternal</span><div id="tokoAntiExtToggle" class="toggle ${ds.anti_external_telegram_links?'on':''}" onclick="this.classList.toggle('on')"></div></div>
+<label>Storage Channel</label>
+<input id="tokoStorageCh" type="text" placeholder="@channel atau chat ID" value="${esc(dc.storage_channel?.input||dc.storage_channel||'')}" />
+<label>Required Channels (Force Sub) \u2014 1 per baris</label>
+<textarea id="tokoRequiredCh" style="min-height:70px" placeholder="@channel1&#10;@channel2">${esc(reqCh)}</textarea>
+<label>Media Caption Template</label>
+<textarea id="tokoCaption" style="min-height:60px" placeholder="Template caption...">${esc(ds.media_caption_template||'')}</textarea>
+<label>Content Admin IDs (koma)</label>
+<input id="tokoContentAdmins" type="text" placeholder="123456,789012" value="${esc((ds.content_admin_ids||[]).join(','))}" />
+<label>Upload Admin IDs (koma)</label>
+<input id="tokoUploadAdmins" type="text" placeholder="123456,789012" value="${esc((ds.upload_admin_ids||[]).join(','))}" />
+<label>Get Admin IDs (koma)</label>
+<input id="tokoGetAdmins" type="text" placeholder="123456,789012" value="${esc((ds.get_admin_ids||[]).join(','))}" />
+<label>Broadcast Admin IDs (koma)</label>
+<input id="tokoBroadcastAdmins" type="text" placeholder="123456,789012" value="${esc((ds.broadcast_admin_ids||[]).join(','))}" />
+<div class="bot-folder-modal-actions" style="margin-top:16px"><button class="btn-secondary" onclick="closeFolderModal()">Batal</button><button onclick="saveTokoSettings('${esc(groupId)}')">Simpan Setting</button></div>
+<div id="tokoSettingsMsg" class="notice hidden" style="margin-top:10px"></div>
+</div>`;
+      backdrop.classList.add('show');
+    }
+
+    async function saveTokoSettings(groupId){
+      const protect = document.getElementById('tokoProtectToggle')?.classList.contains('on')??false;
+      const antiExt = document.getElementById('tokoAntiExtToggle')?.classList.contains('on')??false;
+      const storageCh = (document.getElementById('tokoStorageCh')?.value||'').trim();
+      const reqRaw = (document.getElementById('tokoRequiredCh')?.value||'').trim();
+      const requiredChannels = reqRaw ? reqRaw.split('\n').map(s=>s.trim()).filter(Boolean) : [];
+      const caption = document.getElementById('tokoCaption')?.value||'';
+      const pIds = function(s){if(!s)return[];return s.split(',').map(function(x){return x.trim()}).filter(Boolean).map(function(x){var n=parseInt(x,10);return isNaN(n)?x:n;});};
+      const body = {
+        default_settings:{protect_content:protect,anti_external_telegram_links:antiExt,media_caption_template:caption,content_admin_ids:pIds(document.getElementById('tokoContentAdmins')?.value),upload_admin_ids:pIds(document.getElementById('tokoUploadAdmins')?.value),get_admin_ids:pIds(document.getElementById('tokoGetAdmins')?.value),broadcast_admin_ids:pIds(document.getElementById('tokoBroadcastAdmins')?.value)},
+        default_channels:{storage_channel:storageCh,required_channels:requiredChannels}
+      };
+      const msg = document.getElementById('tokoSettingsMsg');
+      try{
+        await api(`/api/bot-groups/${groupId}`,{method:'PUT',body:JSON.stringify(body)});
+        if(msg){msg.textContent='Setting toko berhasil disimpan.';msg.className='notice ok';}
+        await loadBotGroups();
+        setTimeout(function(){closeFolderModal();},800);
+      }catch(err){
+        if(msg){msg.textContent=err.message;msg.className='notice error';}
+      }
     }
 
     window.selectBotFolder = selectBotFolder;
@@ -3931,6 +4018,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.openFolderAddBotModal = openFolderAddBotModal;
     window.addBotToFolder = addBotToFolder;
     window.applyFolderSettings = applyFolderSettings;
+    window.openTokoSettingsModal = openTokoSettingsModal;
+    window.saveTokoSettings = saveTokoSettings;
     /* ===== END BOT FOLDER/WORKSPACE SYSTEM ===== */
 
     /* ===== ASSISTANT (Barter Checker) ===== */
