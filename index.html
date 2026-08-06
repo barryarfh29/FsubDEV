@@ -4200,20 +4200,15 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         return;
       }
       styleEl.textContent = `
-        :root{--orange:${color};--orange2:${color}}
-        .nav-btn{background:linear-gradient(180deg,${color},${color})!important;box-shadow:0 6px 13px ${color}33!important}
-        .nav-btn.active{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 8px 17px ${color}44!important}
-        button,.btn{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 6px 12px ${color}28!important}
-        .btn-secondary{background:#202e40!important;box-shadow:none!important}
-        .btn-ghost{background:transparent!important;box-shadow:none!important}
-        .btn-red{background:linear-gradient(180deg,#ef4444,#dc2626)!important}
-        .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a)!important}
-        .btn-amber{background:linear-gradient(180deg,#f59e0b,#d97706)!important}
-        .bot-folder-tab.active{background:${color}28;border-color:${color}55}
-        .bot-folder-tab.active .folder-count{background:${color}33;color:#fff}
-        .toggle.on{background:linear-gradient(180deg,${color},${color}dd)}
-        .brand-logo{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 7px 14px ${color}33!important}
-        input:focus,textarea:focus,select:focus{border-color:${color}bb;box-shadow:0 0 0 3px ${color}22}
+        #appView{--orange:${color};--orange2:${color}}
+        #appView .nav-btn{background:linear-gradient(180deg,${color},${color})!important;box-shadow:0 6px 13px ${color}33!important}
+        #appView .nav-btn.active{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 8px 17px ${color}44!important}
+        #appView button:not(.btn-secondary):not(.btn-ghost):not(.btn-red):not(.btn-green):not(.btn-amber):not(.login-main-btn),#appView .btn:not(.btn-secondary):not(.btn-ghost):not(.btn-red):not(.btn-green):not(.btn-amber){background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 6px 12px ${color}28!important}
+        #appView .bot-folder-tab.active{background:${color}28;border-color:${color}55}
+        #appView .bot-folder-tab.active .folder-count{background:${color}33;color:#fff}
+        #appView .toggle.on{background:linear-gradient(180deg,${color},${color}dd)}
+        #appView .brand-logo{background:linear-gradient(180deg,${color},${color}dd)!important;box-shadow:0 7px 14px ${color}33!important}
+        #appView input:focus,#appView textarea:focus,#appView select:focus{border-color:${color}bb;box-shadow:0 0 0 3px ${color}22}
         .group-switcher-btn .gs-dot{background:${color}!important}
       `;
     }
