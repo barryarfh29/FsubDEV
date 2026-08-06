@@ -2697,12 +2697,18 @@ Contoh:
         api("/api/template-presets").catch(() => ({presets:[]})),
         api("/api/settings/global-runtime").catch(() => ({settings:{}}))
       ]);
-      state.bots = data.bots || [];
-      // Frontend filter: kalau toko aktif, filter bot berdasarkan group_id
       state._allBots = data.bots || [];
+      state.bots = data.bots || [];
+      // Frontend filter: kalau toko aktif, coba ambil bot dari group endpoint
       const _gid = getActiveGroupId();
       if(_gid){
-        state.bots = state._allBots.filter(b=>b.group_id===_gid);
+        try{
+          const gData = await api(`/api/bot-groups/${_gid}`);
+          state.bots = gData.bots || [];
+        }catch(e){
+          // Fallback: filter lokal berdasarkan group_id
+          state.bots = state._allBots.filter(b=>b.group_id===_gid);
+        }
       }
       state.stats = data.stats || {};
       state.settings = data.settings || {};
@@ -4241,12 +4247,40 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 
     async function reloadActivePanel(){
       const activePage = document.querySelector('.page.active')?.id || '';
-      if(activePage === 'page-bot' || activePage === 'page-template'){
-        await loadDashboard();
-      } else if(activePage === 'page-contentplan'){
-        if(window.loadContentPlans) await loadContentPlans();
+      const gid = getActiveGroupId();
+      if(gid){
+        // Fetch bot list from group endpoint for accurate filtering
+        try{
+          const gData = await api(`/api/bot-groups/${gid}`);
+          const groupBots = gData.bots || [];
+          // Also load dashboard for stats/settings but override bots with group data
+          const [data, presetData, globalData] = await Promise.all([
+            api("/api/dashboard"),
+            api("/api/template-presets").catch(() => ({presets:[]})),
+            api("/api/settings/global-runtime").catch(() => ({settings:{}}))
+          ]);
+          state._allBots = data.bots || [];
+          state.bots = groupBots;
+          state.stats = data.stats || {};
+          state.settings = data.settings || {};
+          state.templatePresets = presetData.presets || [];
+          state.globalRuntime = {...DEFAULT_GLOBAL_RUNTIME, ...(globalData.settings || {})};
+          if(!state.bots.find(b => b.id === state.selectedBotId)) state.selectedBotId = state.bots[0]?.id || "";
+          if(!state.bots.find(b => b.id === state.templateSelectedBotId)){
+            state.templateSelectedBotId = "";
+            state.templateReady = false;
+          }
+          render();
+        }catch(e){
+          // Fallback to normal loadDashboard
+          await loadDashboard();
+        }
       } else {
         await loadDashboard();
+      }
+      // Also reload content plans if on that page
+      if(document.querySelector('.page.active')?.id === 'page-contentplan'){
+        if(window.loadContentPlans) await loadContentPlans();
       }
     }
 
