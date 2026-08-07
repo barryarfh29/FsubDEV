@@ -2707,9 +2707,17 @@ Contoh:
       if(_gid){
         try{
           const gData = await api(`/api/bot-groups/${_gid}`);
-          state.bots = gData.bots || [];
+          console.log('[TOKO] GET /api/bot-groups response:', JSON.stringify(gData).slice(0,200));
+          // Support multiple response formats from backend
+          const groupBots = gData.bots || gData.group?.bots || [];
+          if(groupBots.length){
+            state.bots = groupBots;
+          } else {
+            // Fallback: filter from dashboard data
+            state.bots = state._allBots.filter(b=>b.group_id===_gid);
+          }
         }catch(e){
-          // Fallback: filter lokal berdasarkan group_id
+          console.error('[TOKO] Failed to load group bots:', e.message);
           state.bots = state._allBots.filter(b=>b.group_id===_gid);
         }
       }
