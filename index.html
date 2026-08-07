@@ -3171,17 +3171,23 @@ Contoh:
         } else {
           data = await api("/api/bots", {method:"POST", body:JSON.stringify(body)});
         }
+        // Inject bot locally if returned in response
+        if(data.bot){
+          const exists = state.bots.some(b=>b.id===data.bot.id);
+          if(!exists){ state.bots.push(data.bot); state._allBots.push(data.bot); }
+        }
         state.selectedBotId = data.bot?.id || data.bot_id || state.selectedBotId;
         $("botToken").value = "";
         showMsg("addBotMsg", data.message || "Bot tersimpan.", "ok");
+        render();
       }catch(err){
         showMsg("addBotMsg", err.message, "error");
         $("saveBotBtn").disabled = false;
         return;
       }
-      // Always reload after success — outside try/catch so errors here don't hide success
+      // Also reload from backend (may not include new bot immediately due to backend timing)
       $("saveBotBtn").disabled = false;
-      await new Promise(r=>setTimeout(r,400));
+      await new Promise(r=>setTimeout(r,1000));
       try{ await loadBotGroups(); }catch(e){}
       try{ await loadDashboard(); }catch(e){}
     }
