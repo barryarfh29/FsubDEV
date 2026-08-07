@@ -4127,10 +4127,21 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
 <div class="toggle-row" style="margin:0 0 10px;padding:8px 10px"><span style="font-size:12.5px">Aktifkan Protect Content</span><div id="tokoProtectToggle" class="toggle ${ds.protect_content?'on':''}" onclick="this.classList.toggle('on')"></div></div>
 <label>Anti External Telegram Links</label>
 <div class="toggle-row" style="margin:0 0 10px;padding:8px 10px"><span style="font-size:12.5px">Blokir link/username Telegram eksternal</span><div id="tokoAntiExtToggle" class="toggle ${ds.anti_external_telegram_links?'on':''}" onclick="this.classList.toggle('on')"></div></div>
-<label>Storage Channel</label>
-<input id="tokoStorageCh" type="text" placeholder="@channel atau chat ID" value="${esc(dc.storage_channel?.input||dc.storage_channel||'')}" />
-<label>Required Channels (Force Sub) \u2014 1 per baris</label>
+<div style="height:1px;background:var(--line);margin:14px 0"></div>
+<h4 style="margin:0 0 8px;font-size:13.5px;font-weight:800">📦 Channel Database Toko</h4>
+<p class="muted small" style="margin:0 0 8px">Set channel database untuk semua bot di toko ini sekaligus.</p>
+<div style="display:flex;gap:8px;align-items:flex-end">
+<input id="tokoStorageCh" type="text" placeholder="@channel atau chat ID" value="${esc(dc.storage_channel?.input||dc.storage_channel||'')}" style="flex:1" />
+<button type="button" class="btn-green" style="white-space:nowrap;padding:9px 12px;font-size:11.5px" onclick="tokoSyncStorageChannel('${esc(groupId)}')">Set & Sync</button>
+</div>
+<div id="tokoStorageMsg" class="notice hidden" style="margin-top:6px"></div>
+<div style="height:1px;background:var(--line);margin:14px 0"></div>
+<h4 style="margin:0 0 8px;font-size:13.5px;font-weight:800">🔗 Channel Wajib Join Toko (Force Sub)</h4>
+<p class="muted small" style="margin:0 0 8px">Set channel force sub untuk semua bot di toko ini. 1 per baris.</p>
 <textarea id="tokoRequiredCh" style="min-height:70px" placeholder="@channel1&#10;@channel2">${esc(reqCh)}</textarea>
+<button type="button" class="btn-green" style="margin-top:8px;white-space:nowrap;padding:8px 12px;font-size:11.5px" onclick="tokoSyncRequiredChannels('${esc(groupId)}')">Simpan & Sync ke Semua Bot</button>
+<div id="tokoRequiredMsg" class="notice hidden" style="margin-top:6px"></div>
+<div style="height:1px;background:var(--line);margin:14px 0"></div>
 <label>Media Caption Template</label>
 <textarea id="tokoCaption" style="min-height:60px" placeholder="Template caption...">${esc(ds.media_caption_template||'')}</textarea>
 <label>Content Admin IDs (koma)</label>
@@ -4285,6 +4296,34 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.moveBotToGroup = moveBotToGroup;
     window.openQuickMoveModal = openQuickMoveModal;
     window.quickMoveBot = quickMoveBot;
+    window.tokoSyncStorageChannel = tokoSyncStorageChannel;
+    window.tokoSyncRequiredChannels = tokoSyncRequiredChannels;
+
+    async function tokoSyncStorageChannel(groupId){
+      const channel = (document.getElementById('tokoStorageCh')?.value||'').trim();
+      if(!channel) return;
+      const msg = document.getElementById('tokoStorageMsg');
+      if(msg){msg.textContent='Menyinkronkan...';msg.className='notice';}
+      try{
+        const data = await api(`/api/bot-groups/${groupId}/storage-channel`,{method:'POST',body:JSON.stringify({channel})});
+        if(msg){msg.textContent=data.message||`Channel database di-set & sync ke ${data.synced_bots||0} bot.`;msg.className='notice ok';}
+      }catch(err){
+        if(msg){msg.textContent=err.message;msg.className='notice error';}
+      }
+    }
+
+    async function tokoSyncRequiredChannels(groupId){
+      const raw = (document.getElementById('tokoRequiredCh')?.value||'').trim();
+      const channels = raw ? raw.split('\n').map(s=>s.trim()).filter(Boolean) : [];
+      const msg = document.getElementById('tokoRequiredMsg');
+      if(msg){msg.textContent='Menyinkronkan...';msg.className='notice';}
+      try{
+        const data = await api(`/api/bot-groups/${groupId}/required-channels`,{method:'POST',body:JSON.stringify({channels})});
+        if(msg){msg.textContent=data.message||`Channel wajib join di-set & sync ke ${data.synced_bots||0} bot.`;msg.className='notice ok';}
+      }catch(err){
+        if(msg){msg.textContent=err.message;msg.className='notice error';}
+      }
+    }
 
     /* --- GROUP SWITCHER (TOPBAR) --- */
     function toggleGroupSwitcher(){
