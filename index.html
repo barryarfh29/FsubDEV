@@ -1,4 +1,4 @@
-﻿<!doctype html>
+﻿`<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
@@ -2825,13 +2825,14 @@ Contoh:
         const name = botDisplayName(bot);
         const maintenancePill = bot.maintenance_mode ? `<span class="pill warn">MAINTENANCE</span>` : "";
         const labelBadge = bot.label ? `<span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:760;background:${botLabelColor(bot.label)};color:#fff;margin-top:3px">${esc(bot.label)}</span>` : "";
+        const moveBtn = (!state._folderBots && _botGroups.length) ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted);font-size:11px;cursor:pointer;flex:0 0 auto" title="Pindahkan ke Toko" onclick="event.stopPropagation();openQuickMoveModal('${esc(bot.id)}','${esc(name)}')">📥</span>` : "";
         return `<div class="bot-card ${active}" onclick="selectBot('${esc(bot.id)}')">
           <div style="flex:1;min-width:0">
             <div class="bot-name">${esc(name)}</div>
             <div class="bot-meta">${esc(bot.owner_label || "Owner")} ${bot.owner_masked ? `· ${esc(bot.owner_masked)}` : ""}</div>
             ${labelBadge}
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">${maintenancePill}<span class="pill ${pill}">${status}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">${moveBtn}${maintenancePill}<span class="pill ${pill}">${status}</span></div>
         </div>`;
       }).join("");
     }
@@ -4160,6 +4161,43 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       }
     }
 
+    function openQuickMoveModal(botId, botName){
+      if(!_botGroups.length) return alert('Belum ada toko. Buat toko dulu.');
+      let backdrop = document.getElementById('botFolderModalBackdrop');
+      if(!backdrop){
+        backdrop = document.createElement('div');
+        backdrop.id = 'botFolderModalBackdrop';
+        backdrop.className = 'bot-folder-modal-backdrop';
+        document.body.appendChild(backdrop);
+      }
+      const items = _botGroups.map(g=>{
+        const color = getGroupTheme(g.id);
+        return `<div class="gs-item" style="cursor:pointer;padding:11px 14px;border-radius:10px;margin-bottom:4px" onclick="quickMoveBot('${esc(botId)}','${esc(g.id)}','${esc(botName)}','${esc(g.name)}')"><span class="gs-dot" style="background:${color}"></span>${esc(g.name)}<span class="gs-count">${g.bot_count??0}</span></div>`;
+      }).join('');
+      backdrop.innerHTML = `
+        <div class="bot-folder-modal">
+          <h3>📥 Pindahkan Bot</h3>
+          <p class="muted small" style="margin-bottom:12px">Pindahkan <strong>${esc(botName)}</strong> ke toko:</p>
+          <div>${items}</div>
+          <div id="quickMoveMsg" class="notice hidden" style="margin-top:10px"></div>
+          <div class="bot-folder-modal-actions" style="margin-top:12px">
+            <button class="btn-secondary" onclick="closeFolderModal()">Batal</button>
+          </div>
+        </div>`;
+      backdrop.classList.add('show');
+    }
+
+    async function quickMoveBot(botId, groupId, botName, groupName){
+      const msg = document.getElementById('quickMoveMsg');
+      try{
+        const data = await api(`/api/bot-groups/${groupId}/move-bot/${botId}`,{method:'POST'});
+        if(msg){msg.textContent=data.message||`${botName} dipindahkan ke ${groupName}.`;msg.className='notice ok';}
+        setTimeout(async()=>{closeFolderModal();await loadBotGroups();await loadDashboard();},600);
+      }catch(err){
+        if(msg){msg.textContent=err.message;msg.className='notice error';}
+      }
+    }
+
     function openMoveBotModal(){
       if(!_activeGroupId) return;
       let backdrop = document.getElementById('botFolderModalBackdrop');
@@ -4223,6 +4261,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
     window.selectNewTokoColor = selectNewTokoColor;
     window.openMoveBotModal = openMoveBotModal;
     window.moveBotToGroup = moveBotToGroup;
+    window.openQuickMoveModal = openQuickMoveModal;
+    window.quickMoveBot = quickMoveBot;
 
     /* --- GROUP SWITCHER (TOPBAR) --- */
     function toggleGroupSwitcher(){
