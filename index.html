@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>FSub Panel</title>
   <!-- v74 start template example link | FUNCTIONAL VERSION: connected to backend API. v63 Caption Media via website. -->
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
   <style>
     :root{
       --bg:#0a1018;
@@ -756,6 +757,42 @@
     }
     .toko-color-dot:hover{transform:scale(1.15)}
     .toko-color-dot.selected{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.2)}
+
+    /* Quill WYSIWYG Dark Theme Override */
+    .rich-editor-wrap{margin-bottom:8px}
+    .rich-editor-wrap .ql-toolbar.ql-snow{
+      border:1px solid var(--line2)!important;border-radius:10px 10px 0 0!important;
+      background:#0d1623!important;
+    }
+    .rich-editor-wrap .ql-toolbar .ql-stroke{stroke:#9aa8ba!important}
+    .rich-editor-wrap .ql-toolbar .ql-fill{fill:#9aa8ba!important}
+    .rich-editor-wrap .ql-toolbar .ql-picker-label{color:#9aa8ba!important}
+    .rich-editor-wrap .ql-toolbar button:hover .ql-stroke,
+    .rich-editor-wrap .ql-toolbar .ql-active .ql-stroke{stroke:#fff!important}
+    .rich-editor-wrap .ql-toolbar button:hover .ql-fill,
+    .rich-editor-wrap .ql-toolbar .ql-active .ql-fill{fill:#fff!important}
+    .rich-editor-wrap .ql-container.ql-snow{
+      border:1px solid var(--line2)!important;border-top:0!important;
+      border-radius:0 0 10px 10px!important;
+      background:#0b1018!important;color:#f8fafc!important;
+      min-height:180px;font-size:13px;
+    }
+    .rich-editor-wrap .ql-editor{min-height:180px;color:#f8fafc;line-height:1.6}
+    .rich-editor-wrap .ql-editor.ql-blank::before{color:#6f7f93!important;font-style:normal}
+    .rich-editor-wrap .ql-snow .ql-picker-options{background:#131f30!important;border:1px solid var(--line2)!important;border-radius:8px!important}
+    .rich-editor-wrap .ql-snow .ql-picker-item{color:#dce5f3!important}
+    .rich-editor-wrap .ql-snow .ql-picker-item:hover{color:#fff!important}
+    .rich-mode-tabs{display:flex;gap:0;margin-bottom:0}
+    .rich-mode-tab{
+      padding:6px 14px;font-size:11.5px;font-weight:760;
+      border:1px solid var(--line2);border-bottom:0;
+      background:rgba(255,255,255,.03);color:var(--muted);
+      cursor:pointer;transition:.12s ease;
+    }
+    .rich-mode-tab:first-child{border-radius:8px 0 0 0}
+    .rich-mode-tab:last-child{border-radius:0 8px 0 0}
+    .rich-mode-tab.active{background:#0d1623;color:#fff}
+    .rich-code-editor{display:none;min-height:180px;font-family:monospace;font-size:12px;line-height:1.5;border-radius:0 0 10px 10px;border:1px solid var(--line2);border-top:0}
 
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
@@ -2333,13 +2370,19 @@ Contoh:
             </div>
             <div id="cpRichSection" class="hidden" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(13,22,35,.5)">
               <label style="margin-top:0;margin-bottom:6px">Rich Message Template (HTML)</label>
-              <textarea id="cpRichTemplate" style="min-height:200px;font-family:monospace,monospace;font-size:12px;line-height:1.5" placeholder="&lt;h2&gt;{title}&lt;/h2&gt;&#10;&lt;p&gt;Klik link di bawah:&lt;/p&gt;&#10;&lt;p&gt;&lt;b&gt;{link}&lt;/b&gt;&lt;/p&gt;&#10;&lt;hr/&gt;&#10;&lt;p&gt;&lt;i&gt;{footer}&lt;/i&gt;&lt;/p&gt;"></textarea>
+              <div class="rich-mode-tabs">
+                <span class="rich-mode-tab active" onclick="cpSwitchRichMode('visual')">Editor</span>
+                <span class="rich-mode-tab" onclick="cpSwitchRichMode('code')">&lt;/&gt;</span>
+              </div>
+              <div class="rich-editor-wrap">
+                <div id="cpRichEditor"></div>
+              </div>
+              <textarea id="cpRichTemplate" class="rich-code-editor" placeholder="<h2>{title}</h2>&#10;<p>{link}</p>"></textarea>
               <div class="muted small" style="margin-top:6px;line-height:1.6">
-                <b>Variabel:</b> {title}, {link}, {code}, {footer}, {bot_name}, {bot_username}, {date}, {index}, {total}, {chain_depth}<br>
-                <b>Tag HTML:</b> &lt;h1&gt;-&lt;h6&gt;, &lt;p&gt;, &lt;hr/&gt;, &lt;blockquote&gt;, &lt;b&gt;, &lt;i&gt;, &lt;u&gt;, &lt;s&gt;, &lt;code&gt;, &lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;, &lt;table&gt;, &lt;img&gt;, &lt;details&gt;
+                <b>Variabel:</b> {title}, {link}, {code}, {footer}, {bot_name}, {bot_username}, {date}, {index}, {total}, {chain_depth}
               </div>
               <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
-                <button type="button" class="btn-secondary" style="font-size:11px;padding:6px 10px" onclick="cpUseDefaultRichTemplate()">Gunakan Template Default</button>
+                <button type="button" class="btn-secondary" style="font-size:11px;padding:6px 10px" onclick="cpUseDefaultRichTemplate()">Contoh Template</button>
                 <span class="muted small">Kalau kosong, pakai caption template biasa (plain text).</span>
               </div>
               <div style="height:1px;background:var(--line);margin:14px 0"></div>
@@ -5286,10 +5329,70 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.cpRemoveButton=cpRemoveButton;
 
       function cpUseDefaultRichTemplate(){
+        const html=`<h2>{title}</h2><p>📥 Download sekarang:</p><p><b>{link}</b></p><hr><blockquote>{footer}</blockquote><p><i>📅 {date} • {bot_name}</i></p>`;
+        if(window._cpQuill){
+          window._cpQuill.root.innerHTML=html;
+        }
         const ta=document.getElementById('cpRichTemplate');
-        if(ta) ta.value=`<h2>{title}</h2>\n<p>📥 Download sekarang:</p>\n<p><b>{link}</b></p>\n<hr/>\n<blockquote>{footer}</blockquote>\n<p><i>📅 {date} • {bot_name}</i></p>`;
+        if(ta) ta.value=html;
       }
+
+      let _cpRichMode='visual';
+
+      function cpInitQuill(){
+        if(window._cpQuill) return;
+        const container=document.getElementById('cpRichEditor');
+        if(!container) return;
+        window._cpQuill=new Quill(container,{
+          theme:'snow',
+          placeholder:'Tulis rich message di sini...',
+          modules:{
+            toolbar:[
+              ['bold','italic','underline','strike'],
+              [{'header':[1,2,3,false]}],
+              ['blockquote','code-block'],
+              [{'list':'ordered'},{'list':'bullet'}],
+              ['link'],
+              ['clean']
+            ]
+          }
+        });
+      }
+
+      function cpSwitchRichMode(mode){
+        _cpRichMode=mode;
+        const tabs=document.querySelectorAll('.rich-mode-tabs .rich-mode-tab');
+        tabs.forEach((t,i)=>t.classList.toggle('active',i===(mode==='visual'?0:1)));
+        const editorWrap=document.querySelector('.rich-editor-wrap');
+        const codeTA=document.getElementById('cpRichTemplate');
+        if(mode==='visual'){
+          if(editorWrap)editorWrap.style.display='';
+          if(codeTA){codeTA.style.display='none';
+            if(window._cpQuill) window._cpQuill.root.innerHTML=codeTA.value||'';
+          }
+        }else{
+          if(editorWrap)editorWrap.style.display='none';
+          if(codeTA){codeTA.style.display='';
+            if(window._cpQuill) codeTA.value=window._cpQuill.root.innerHTML||'';
+          }
+        }
+      }
+
+      function cpGetRichHtml(){
+        if(_cpRichMode==='visual' && window._cpQuill){
+          return window._cpQuill.root.innerHTML||'';
+        }
+        return document.getElementById('cpRichTemplate')?.value||'';
+      }
+
+      function cpSetRichHtml(html){
+        const ta=document.getElementById('cpRichTemplate');
+        if(ta) ta.value=html||'';
+        if(window._cpQuill) window._cpQuill.root.innerHTML=html||'';
+      }
+
       window.cpUseDefaultRichTemplate=cpUseDefaultRichTemplate;
+      window.cpSwitchRichMode=cpSwitchRichMode;
 
       function hideForm(){ document.getElementById('cpFormSection')?.classList.remove('show'); }
       function showForm(){ document.getElementById('cpFormSection')?.classList.add('show'); }
@@ -5309,6 +5412,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const richTog=document.getElementById('cpRichMsgToggle'); if(richTog)richTog.classList.remove('on');
         const richSec=document.getElementById('cpRichSection'); if(richSec)richSec.classList.add('hidden');
         const richTpl=document.getElementById('cpRichTemplate'); if(richTpl)richTpl.value='';
+        if(window._cpQuill) window._cpQuill.root.innerHTML='';
         document.getElementById('cpFormTitle').textContent='Buat Content Baru';
         hideMsg('cpFormMsg');
         cpRenderScheduleList();
@@ -5340,6 +5444,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.getElementById('cpRichMsgToggle').classList.toggle('on',richOn);
         document.getElementById('cpRichSection').classList.toggle('hidden',!richOn);
         document.getElementById('cpRichTemplate').value=plan.rich_message_template||'';
+        if(window._cpQuill) window._cpQuill.root.innerHTML=plan.rich_message_template||'';
         cpState.buttons = (plan.buttons||[]).map(b=>({text:b.text||'',url:b.url||'',style:b.style||'success'}));
         document.getElementById('cpFormTitle').textContent='Edit Plan';
         hideMsg('cpFormMsg');
@@ -5379,7 +5484,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const footer=(document.getElementById('cpFooterText')?.value||'');
         const recycleThumbnails=document.getElementById('cpRecycleThumbnailsToggle')?.classList.contains('on')??false;
         const useRichMessage=document.getElementById('cpRichMsgToggle')?.classList.contains('on')??false;
-        const richMessageTemplate=(document.getElementById('cpRichTemplate')?.value||'');
+        const richMessageTemplate=cpGetRichHtml();
         const buttons=(cpState.buttons||[]).filter(b=>b.text&&b.url);
         const enabled=document.getElementById('cpEnabledToggle')?.classList.contains('on')??true;
         const chain=cpState.chainBotIds.filter(Boolean);
@@ -5535,6 +5640,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.getElementById('cpRefreshHistoryBtn')?.addEventListener('click',()=>{ if(cpState.currentHistoryPlanId) cpShowHistory(cpState.currentHistoryPlanId,''); });
         const tog=document.getElementById('cpEnabledToggle');
         if(tog) tog.addEventListener('click',()=>tog.classList.toggle('on'));
+        // Init Quill editor
+        cpInitQuill();
       }
 
       window.loadContentPlans=loadContentPlans;
@@ -5813,5 +5920,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       catch(err){ logout(); showMsg("loginMsg", "Session habis. Silakan login ulang.", "error"); }
     })();
   </script>
+  <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 </body>
 </html>
