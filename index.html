@@ -2702,23 +2702,22 @@ Contoh:
       ]);
       state._allBots = data.bots || [];
       state.bots = data.bots || [];
-      // Frontend filter: kalau toko aktif, coba ambil bot dari group endpoint
+      // Frontend filter: kalau toko aktif, ambil bot dari group endpoint atau filter lokal
       const _gid = getActiveGroupId();
       if(_gid){
         try{
           const gData = await api(`/api/bot-groups/${_gid}`);
-          console.log('[TOKO] GET /api/bot-groups response:', JSON.stringify(gData).slice(0,200));
-          // Support multiple response formats from backend
           const groupBots = gData.bots || gData.group?.bots || [];
           if(groupBots.length){
             state.bots = groupBots;
           } else {
-            // Fallback: filter from dashboard data
-            state.bots = state._allBots.filter(b=>b.group_id===_gid);
+            // Backend tidak return bots array — filter dari dashboard data atau pakai apa adanya
+            const filtered = state._allBots.filter(b=>b.group_id===_gid);
+            state.bots = filtered.length ? filtered : state._allBots;
           }
         }catch(e){
-          console.error('[TOKO] Failed to load group bots:', e.message);
-          state.bots = state._allBots.filter(b=>b.group_id===_gid);
+          const filtered = state._allBots.filter(b=>b.group_id===_gid);
+          state.bots = filtered.length ? filtered : state._allBots;
         }
       }
       state.stats = data.stats || {};
