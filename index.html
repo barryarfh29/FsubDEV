@@ -1701,19 +1701,19 @@
 
       <section class="page" id="page-template">
         <div class="bot-search" id="templateBotPicker">
-          <input id="botSearchTemplate" type="search" placeholder="Cari bot untuk Template... contoh: @Botkil" autocomplete="off" />
+          <input id="botSearchTemplate" type="search" placeholder="Filter bot..." autocomplete="off" />
         </div>
-        <div id="botHintTemplate" class="bot-search-hint">Klik bot dari hasil pencarian untuk memilih.</div>
-        <div id="botLiveTemplate" class="bot-live-results"></div>
+        <div id="botHintTemplate" class="bot-search-hint hidden"></div>
+        <div id="templateBotGrid" class="bot-list" style="margin-bottom:12px"></div>
         <div class="bot-select-row single hidden">
           <select id="botSelectTemplate" onchange="syncSelectBot('botSelectTemplate')"></select>
         </div>
-        <div id="botEmptyTemplate" class="bot-empty">Bot tidak ditemukan.</div>
+        <div id="botEmptyTemplate" class="bot-empty">Belum ada bot di toko ini.</div>
+        <div id="botLiveTemplate" class="bot-live-results hidden"></div>
 
-        <div id="templateChooseCard" class="card">
-          <h2>Pilih Bot Dulu</h2>
-          <p>Cari dan klik bot dari hasil pencarian di atas. Setelah bot dipilih, setting Template, Proteksi, Admin, dan Caption Media akan muncul.</p>
-          <div class="notice">Agar tidak salah edit, halaman Template sekarang dikunci sampai kamu memilih bot dari pencarian.</div>
+        <div id="templateChooseCard" class="card hidden">
+          <h2>Pilih Bot</h2>
+          <p>Klik salah satu bot di atas untuk mulai setup.</p>
         </div>
 
         <div class="card hidden" id="templateSettingsCard">
@@ -2896,34 +2896,50 @@ Contoh:
     function renderTemplateGate(){
       const choose = $("templateChooseCard");
       const settings = $("templateSettingsCard");
-      const input = $("botSearchTemplate");
-      const picker = $("templateBotPicker");
-      const hint = $("botHintTemplate");
-      const live = $("botLiveTemplate");
+      const grid = $("templateBotGrid");
       const empty = $("botEmptyTemplate");
       if(!choose || !settings) return;
 
       const activePage = document.querySelector(".page.active")?.id || "";
       const bot = templateBot();
 
-      // Mode normal: halaman Setup langsung memakai bot terpilih.
-      // Mode ganti bot: tampilkan pencarian sampai user memilih bot baru.
+      // Auto-select first bot if available
       if(activePage === "page-template" && !state.templatePickerOpen && bot){
         state.templateSelectedBotId = bot.id;
         state.templateReady = true;
         localStorage.setItem(TEMPLATE_SELECTED_KEY, bot.id);
       }
 
-      const ready = Boolean(bot && state.templateReady && state.templateSelectedBotId && !state.templatePickerOpen);
+      // Always render bot grid
+      renderTemplateBotGrid();
+
+      const ready = Boolean(bot && state.templateReady && state.templateSelectedBotId);
       choose.classList.toggle("hidden", ready);
       settings.classList.toggle("hidden", !ready);
+      if(empty) empty.classList.toggle("show", !state.bots.length);
+    }
 
-      [picker, hint, live, empty].forEach(el => el && el.classList.toggle("hidden", ready));
-      if(ready && input){
-        input.value = "";
-      }else if(input){
-        input.placeholder = "Cari bot untuk Template... contoh: @Botkil";
-      }
+    function renderTemplateBotGrid(){
+      const grid = $("templateBotGrid");
+      if(!grid) return;
+      const input = $("botSearchTemplate");
+      const query = input ? input.value.trim().toLowerCase() : "";
+      const bots = state.bots.filter(b => !query || botSearchText(b).includes(query));
+      const selectedId = state.templateSelectedBotId;
+
+      grid.innerHTML = bots.map(bot => {
+        const active = bot.id === selectedId ? 'active' : '';
+        const pill = bot.is_running ? 'run' : 'stop';
+        const status = bot.is_running ? 'RUNNING' : 'STOPPED';
+        const name = botDisplayName(bot);
+        return `<div class="bot-card ${active}" onclick="selectBotFromSearch('${esc(bot.id)}','botSearchTemplate')">
+          <div style="flex:1;min-width:0">
+            <div class="bot-name">${esc(name)}</div>
+            <div class="bot-meta">${esc(bot.owner_label||'Owner')}</div>
+          </div>
+          <span class="pill ${pill}">${status}</span>
+        </div>`;
+      }).join('');
     }
 
 
@@ -3835,6 +3851,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         el.addEventListener("input", () => {
           renderBotList();
           renderBotSelects();
+          if(id === 'botSearchTemplate') renderTemplateBotGrid();
         });
         el.addEventListener("focus", () => {
           renderBotList();
