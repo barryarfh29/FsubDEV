@@ -2537,9 +2537,17 @@ Contoh:
 
     function headers(){
       const h = { "Content-Type":"application/json", Authorization:`Bearer ${state.token}` };
-      const groupId = getActiveGroupId();
-      if(groupId) h["x-group-id"] = groupId;
       return h;
+    }
+
+    // Append group_id as query param to avoid CORS preflight issues with custom headers
+    function apiUrl(path){
+      const gid = getActiveGroupId();
+      if(gid){
+        const sep = path.includes('?') ? '&' : '?';
+        return `${API_BASE}${path}${sep}group_id=${encodeURIComponent(gid)}`;
+      }
+      return `${API_BASE}${path}`;
     }
     function selectedBot(){ return state.bots.find(b => b.id === state.selectedBotId) || state.bots[0] || null; }
     function templateBot(){
@@ -2597,9 +2605,9 @@ Contoh:
     }
 
     async function api(path, options={}){
-      const url = `${API_BASE}${path}`;
+      const url = apiUrl(path);
       const hdrs = {...headers(), ...(options.headers||{})};
-      console.log('[API]', options.method||'GET', url, 'x-group-id:', hdrs['x-group-id']||'(none)');
+      console.log('[API]', options.method||'GET', url, 'group_id:', getActiveGroupId()||'(none)');
       try{
         const res = await fetch(url, { ...options, headers:hdrs });
         const raw = await res.text();
@@ -5439,8 +5447,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           const fd=new FormData();
           fd.append('file',file);
           fd.append('mode',mode);
-          const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/import-captions`,{
-            method:'POST',headers:(function(){var h={Authorization:`Bearer ${state.token}`};var g=getActiveGroupId();if(g)h['x-group-id']=g;return h;})(),body:fd
+          const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/import-captions`+(getActiveGroupId()?'?group_id='+encodeURIComponent(getActiveGroupId()):''),{
+            method:'POST',headers:{Authorization:`Bearer ${state.token}`},body:fd
           });
           const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
@@ -5484,7 +5492,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           if(isZip){fd.append('file',fileArr[0]);}
           else{fileArr.forEach((f,i)=>{fd.append('file'+i,f);});}
           fd.append('mode',mode);
-          const res=await fetch(endpoint,{method:'POST',headers:(function(){var h={Authorization:'Bearer '+state.token};var g=getActiveGroupId();if(g)h['x-group-id']=g;return h;})(),body:fd});
+          const res=await fetch(endpoint+(getActiveGroupId()?'?group_id='+encodeURIComponent(getActiveGroupId()):''),{method:'POST',headers:{Authorization:'Bearer '+state.token},body:fd});
           const raw=await res.text();let data={};
           if(raw){try{data=JSON.parse(raw);}catch{data={detail:raw};}}
           if(!res.ok)throw new Error(data.detail||data.message||'Upload gagal');
@@ -5517,8 +5525,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           while(retries<MAX_RETRIES){
             retries++;
             await new Promise(r=>setTimeout(r,2000));
-            const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/upload-status/${jobId}`,{
-              headers:(function(){var h={Authorization:'Bearer '+state.token};var g=getActiveGroupId();if(g)h['x-group-id']=g;return h;})()});
+            const res=await fetch(`${API_BASE}/api/content-plans/${planId}/thumbnails/upload-status/${jobId}`+(getActiveGroupId()?'?group_id='+encodeURIComponent(getActiveGroupId()):''),{
+              headers:{Authorization:'Bearer '+state.token}});
             const raw=await res.text();let data={};
             if(raw){try{data=JSON.parse(raw);}catch{data={};}}
             const processed=data.processed||0;const t=data.total||total||1;
