@@ -2323,6 +2323,21 @@ Contoh:
               <div id="cpRecycleThumbnailsToggle" class="toggle" onclick="this.classList.toggle('on')"></div>
             </div>
 
+            <!-- Toggle Rich Message + Buttons -->
+            <div class="toggle-row" style="margin-top:12px">
+              <div>
+                <strong>🔗 Gunakan Rich Message</strong>
+                <p>Kalau aktif, pesan dikirim dengan tombol URL interaktif.</p>
+              </div>
+              <div id="cpRichMsgToggle" class="toggle" onclick="this.classList.toggle('on');cpToggleRichSection()"></div>
+            </div>
+            <div id="cpRichSection" class="hidden" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(13,22,35,.5)">
+              <label style="margin-top:0;margin-bottom:8px">Tombol URL</label>
+              <div id="cpButtonsList" style="display:flex;flex-direction:column;gap:8px"></div>
+              <button type="button" class="btn-secondary" style="margin-top:8px;font-size:11.5px;padding:6px 12px" onclick="cpAddButton()">+ Tambah Tombol</button>
+              <p class="muted small" style="margin-top:6px">Warna tombol hanya berlaku di mode Rich Message.</p>
+            </div>
+
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
               <button id="cpSaveBtn" type="button">💾 Simpan Plan</button>
               <button id="cpCancelBtn2" type="button" class="btn-secondary">Batal</button>
@@ -5094,6 +5109,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         editingPlanId: null,
         chainBotIds: [],
         schedules: [{hour:8,minute:0,batch:1}],
+        buttons: [],
         currentHistoryPlanId: null
       };
 
@@ -5217,6 +5233,47 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.cpAddSchedule=cpAddSchedule;
       window.cpRemoveSchedule=cpRemoveSchedule;
 
+      // --- Rich Message Buttons ---
+      function cpToggleRichSection(){
+        const sec=document.getElementById('cpRichSection');
+        const on=document.getElementById('cpRichMsgToggle')?.classList.contains('on');
+        if(sec) sec.classList.toggle('hidden',!on);
+      }
+
+      function cpRenderButtons(){
+        const list=document.getElementById('cpButtonsList');
+        if(!list)return;
+        if(!cpState.buttons) cpState.buttons=[];
+        list.innerHTML=cpState.buttons.map((b,i)=>`<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)">
+          <span class="muted small" style="min-width:32px">Label</span>
+          <input type="text" value="${esc(b.text||'')}" placeholder="Teks tombol" style="flex:1;min-width:80px" onchange="cpState.buttons[${i}].text=this.value" />
+          <span class="muted small">URL</span>
+          <input type="text" value="${esc(b.url||'')}" placeholder="https://..." style="flex:1;min-width:100px" onchange="cpState.buttons[${i}].url=this.value" />
+          <select style="width:80px;padding:6px 4px;border-radius:8px;font-size:11px" onchange="cpState.buttons[${i}].style=this.value">
+            <option value="success" ${b.style==='success'?'selected':''}>Hijau</option>
+            <option value="primary" ${b.style==='primary'?'selected':''}>Biru</option>
+            <option value="danger" ${b.style==='danger'?'selected':''}>Merah</option>
+          </select>
+          <span style="cursor:pointer;font-size:14px;opacity:.6" onclick="cpRemoveButton(${i})">❌</span>
+        </div>`).join('');
+      }
+
+      function cpAddButton(){
+        if(!cpState.buttons) cpState.buttons=[];
+        cpState.buttons.push({text:'',url:'',style:'success'});
+        cpRenderButtons();
+      }
+
+      function cpRemoveButton(i){
+        if(!cpState.buttons) return;
+        cpState.buttons.splice(i,1);
+        cpRenderButtons();
+      }
+
+      window.cpToggleRichSection=cpToggleRichSection;
+      window.cpAddButton=cpAddButton;
+      window.cpRemoveButton=cpRemoveButton;
+
       function hideForm(){ document.getElementById('cpFormSection')?.classList.remove('show'); }
       function showForm(){ document.getElementById('cpFormSection')?.classList.add('show'); }
       function hideHistory(){ document.getElementById('cpHistorySection')?.classList.add('hidden'); }
@@ -5227,13 +5284,17 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         window._cpEditingPlanId=null;
         cpState.chainBotIds=[''];
         cpState.schedules=[{hour:8,minute:0,batch:1}];
+        cpState.buttons=[];
         const ids=['cpName','cpSourceChannel','cpDistribChannel','cpCaptionTemplate','cpFooterText'];
         ids.forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
         const tog=document.getElementById('cpEnabledToggle'); if(tog)tog.classList.add('on');
         const rcTog=document.getElementById('cpRecycleThumbnailsToggle'); if(rcTog)rcTog.classList.remove('on');
+        const richTog=document.getElementById('cpRichMsgToggle'); if(richTog)richTog.classList.remove('on');
+        const richSec=document.getElementById('cpRichSection'); if(richSec)richSec.classList.add('hidden');
         document.getElementById('cpFormTitle').textContent='Buat Content Baru';
         hideMsg('cpFormMsg');
         cpRenderScheduleList();
+        cpRenderButtons();
         renderChainForm();
       }
 
@@ -5256,9 +5317,15 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.getElementById('cpFooterText').value=plan.footer_text||'';
         document.getElementById('cpRecycleThumbnailsToggle').classList.toggle('on',Boolean(plan.recycle_thumbnails));
         document.getElementById('cpEnabledToggle').classList.toggle('on',Boolean(plan.enabled));
+        // Rich Message
+        const richOn = Boolean(plan.use_rich_message);
+        document.getElementById('cpRichMsgToggle').classList.toggle('on',richOn);
+        document.getElementById('cpRichSection').classList.toggle('hidden',!richOn);
+        cpState.buttons = (plan.buttons||[]).map(b=>({text:b.text||'',url:b.url||'',style:b.style||'success'}));
         document.getElementById('cpFormTitle').textContent='Edit Plan';
         hideMsg('cpFormMsg');
         cpRenderScheduleList();
+        cpRenderButtons();
         renderChainForm();
       }
 
@@ -5292,6 +5359,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const caption=(document.getElementById('cpCaptionTemplate')?.value||'');
         const footer=(document.getElementById('cpFooterText')?.value||'');
         const recycleThumbnails=document.getElementById('cpRecycleThumbnailsToggle')?.classList.contains('on')??false;
+        const useRichMessage=document.getElementById('cpRichMsgToggle')?.classList.contains('on')??false;
+        const buttons=(cpState.buttons||[]).filter(b=>b.text&&b.url);
         const enabled=document.getElementById('cpEnabledToggle')?.classList.contains('on')??true;
         const chain=cpState.chainBotIds.filter(Boolean);
 
@@ -5314,7 +5383,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         hideMsg('cpFormMsg');
 
         try{
-          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,schedules:schedules,caption_template:caption,footer_text:footer,recycle_thumbnails:recycleThumbnails,enabled};
+          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,schedules:schedules,caption_template:caption,footer_text:footer,recycle_thumbnails:recycleThumbnails,use_rich_message:useRichMessage,buttons:buttons,enabled};
           if(cpState.editingPlanId){
             await api(`/api/content-plans/${cpState.editingPlanId}`,{method:'PUT',body:JSON.stringify(body)});
             showMsg('cpFormMsg','Plan berhasil diperbarui.','ok');
