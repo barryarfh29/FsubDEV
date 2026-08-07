@@ -2526,9 +2526,10 @@ Contoh:
     }
 
     // Append group_id as query param to avoid CORS preflight issues with custom headers
+    // Skip appending for bot-groups endpoints (already have group context in URL)
     function apiUrl(path){
       const gid = getActiveGroupId();
-      if(gid){
+      if(gid && !path.includes('/api/bot-groups/')){
         const sep = path.includes('?') ? '&' : '?';
         return `${API_BASE}${path}${sep}group_id=${encodeURIComponent(gid)}`;
       }
@@ -3159,7 +3160,6 @@ Contoh:
         const gid = getActiveGroupId();
         let data;
         if(gid){
-          // Tambah bot langsung ke toko aktif
           data = await api(`/api/bot-groups/${gid}/add-bot`, {method:"POST", body:JSON.stringify(body)});
         } else {
           data = await api("/api/bots", {method:"POST", body:JSON.stringify(body)});
@@ -3167,10 +3167,16 @@ Contoh:
         state.selectedBotId = data.bot?.id || data.bot_id || state.selectedBotId;
         $("botToken").value = "";
         showMsg("addBotMsg", data.message || "Bot tersimpan.", "ok");
-        await loadBotGroups();
-        await loadDashboard();
-      }catch(err){ showMsg("addBotMsg", err.message, "error"); }
-      finally{ $("saveBotBtn").disabled = false; }
+      }catch(err){
+        showMsg("addBotMsg", err.message, "error");
+        $("saveBotBtn").disabled = false;
+        return;
+      }
+      // Always reload after success — outside try/catch so errors here don't hide success
+      $("saveBotBtn").disabled = false;
+      await new Promise(r=>setTimeout(r,400));
+      try{ await loadBotGroups(); }catch(e){}
+      try{ await loadDashboard(); }catch(e){}
     }
 
     function channelTargetBot(){
