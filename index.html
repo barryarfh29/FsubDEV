@@ -777,9 +777,9 @@
       border:1px solid var(--line2)!important;border-top:0!important;
       border-radius:0 0 10px 10px!important;
       background:rgba(0,0,0,.2)!important;color:#f8fafc!important;
-      min-height:200px;font-size:14px;
+      min-height:150px;max-height:400px;overflow-y:auto;font-size:14px;
     }
-    .rich-editor-wrap .ql-editor{min-height:200px;color:#f8fafc;line-height:1.6;padding:12px 14px}
+    .rich-editor-wrap .ql-editor{min-height:150px;color:#f8fafc;line-height:1.6;padding:12px 14px}
     .rich-editor-wrap .ql-editor.ql-blank::before{color:#6f7f93!important;font-style:normal}
     .rich-editor-wrap .ql-editor a{color:#38bdf8!important;text-decoration:underline}
     .rich-editor-wrap .ql-snow .ql-picker-options{background:#131f30!important;border:1px solid var(--line2)!important;border-radius:8px!important}
@@ -798,7 +798,7 @@
     .rich-mode-tab:first-child{border-radius:8px 0 0 0}
     .rich-mode-tab:last-child{border-radius:0 8px 0 0}
     .rich-mode-tab.active{background:rgba(0,0,0,.3);color:#fff}
-    .rich-code-editor{display:none;min-height:200px;font-family:monospace;font-size:12px;line-height:1.5;border-radius:0 0 10px 10px;border:1px solid var(--line2);border-top:0;background:rgba(0,0,0,.2)!important;color:#f8fafc!important;padding:12px 14px!important}
+    .rich-code-editor{display:none;min-height:150px;max-height:400px;overflow-y:auto;font-family:monospace;font-size:12px;line-height:1.5;border-radius:0 0 10px 10px;border:1px solid var(--line2);border-top:0;background:rgba(0,0,0,.2)!important;color:#f8fafc!important;padding:12px 14px!important}
 
     @media(max-width:900px){
       .shell{grid-template-columns:1fr}
@@ -5517,7 +5517,17 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const recycleThumbnails=document.getElementById('cpRecycleThumbnailsToggle')?.classList.contains('on')??false;
         const useRichMessage=document.getElementById('cpRichMsgToggle')?.classList.contains('on')??false;
         const richMessageTemplate=cpGetRichHtml();
-        const buttons=(cpState.buttons||[]).filter(b=>b.text&&b.url);
+        // Collect buttons directly from DOM inputs to ensure latest values
+        const buttonRows=document.querySelectorAll('#cpButtonsList > div');
+        const buttons=[];
+        buttonRows.forEach(function(row){
+          const inputs=row.querySelectorAll('input[type="text"]');
+          const sel=row.querySelector('select');
+          const text=(inputs[0]?.value||'').trim();
+          const url=(inputs[1]?.value||'').trim();
+          const style=sel?.value||'success';
+          if(text && url) buttons.push({text,url,style});
+        });
         const enabled=document.getElementById('cpEnabledToggle')?.classList.contains('on')??true;
         const chain=cpState.chainBotIds.filter(Boolean);
 
