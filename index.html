@@ -3156,10 +3156,18 @@ Contoh:
       $("saveBotBtn").disabled = true;
       try{
         const body = {token};
-        const data = await api("/api/bots", {method:"POST", body:JSON.stringify(body)});
-        state.selectedBotId = data.bot?.id || state.selectedBotId;
+        const gid = getActiveGroupId();
+        let data;
+        if(gid){
+          // Tambah bot langsung ke toko aktif
+          data = await api(`/api/bot-groups/${gid}/add-bot`, {method:"POST", body:JSON.stringify(body)});
+        } else {
+          data = await api("/api/bots", {method:"POST", body:JSON.stringify(body)});
+        }
+        state.selectedBotId = data.bot?.id || data.bot_id || state.selectedBotId;
         $("botToken").value = "";
         showMsg("addBotMsg", data.message || "Bot tersimpan.", "ok");
+        await loadBotGroups();
         await loadDashboard();
       }catch(err){ showMsg("addBotMsg", err.message, "error"); }
       finally{ $("saveBotBtn").disabled = false; }
