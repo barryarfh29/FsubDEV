@@ -2332,6 +2332,17 @@ Contoh:
               <div id="cpRichMsgToggle" class="toggle" onclick="this.classList.toggle('on');cpToggleRichSection()"></div>
             </div>
             <div id="cpRichSection" class="hidden" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(13,22,35,.5)">
+              <label style="margin-top:0;margin-bottom:6px">Rich Message Template (HTML)</label>
+              <textarea id="cpRichTemplate" style="min-height:200px;font-family:monospace,monospace;font-size:12px;line-height:1.5" placeholder="&lt;h2&gt;{title}&lt;/h2&gt;&#10;&lt;p&gt;Klik link di bawah:&lt;/p&gt;&#10;&lt;p&gt;&lt;b&gt;{link}&lt;/b&gt;&lt;/p&gt;&#10;&lt;hr/&gt;&#10;&lt;p&gt;&lt;i&gt;{footer}&lt;/i&gt;&lt;/p&gt;"></textarea>
+              <div class="muted small" style="margin-top:6px;line-height:1.6">
+                <b>Variabel:</b> {title}, {link}, {code}, {footer}, {bot_name}, {bot_username}, {date}, {index}, {total}, {chain_depth}<br>
+                <b>Tag HTML:</b> &lt;h1&gt;-&lt;h6&gt;, &lt;p&gt;, &lt;hr/&gt;, &lt;blockquote&gt;, &lt;b&gt;, &lt;i&gt;, &lt;u&gt;, &lt;s&gt;, &lt;code&gt;, &lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;, &lt;table&gt;, &lt;img&gt;, &lt;details&gt;
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+                <button type="button" class="btn-secondary" style="font-size:11px;padding:6px 10px" onclick="cpUseDefaultRichTemplate()">Gunakan Template Default</button>
+                <span class="muted small">Kalau kosong, pakai caption template biasa (plain text).</span>
+              </div>
+              <div style="height:1px;background:var(--line);margin:14px 0"></div>
               <label style="margin-top:0;margin-bottom:8px">Tombol URL</label>
               <div id="cpButtonsList" style="display:flex;flex-direction:column;gap:8px"></div>
               <button type="button" class="btn-secondary" style="margin-top:8px;font-size:11.5px;padding:6px 12px" onclick="cpAddButton()">+ Tambah Tombol</button>
@@ -5274,6 +5285,12 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.cpAddButton=cpAddButton;
       window.cpRemoveButton=cpRemoveButton;
 
+      function cpUseDefaultRichTemplate(){
+        const ta=document.getElementById('cpRichTemplate');
+        if(ta) ta.value=`<h2>{title}</h2>\n<p>📥 Download sekarang:</p>\n<p><b>{link}</b></p>\n<hr/>\n<blockquote>{footer}</blockquote>\n<p><i>📅 {date} • {bot_name}</i></p>`;
+      }
+      window.cpUseDefaultRichTemplate=cpUseDefaultRichTemplate;
+
       function hideForm(){ document.getElementById('cpFormSection')?.classList.remove('show'); }
       function showForm(){ document.getElementById('cpFormSection')?.classList.add('show'); }
       function hideHistory(){ document.getElementById('cpHistorySection')?.classList.add('hidden'); }
@@ -5291,6 +5308,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const rcTog=document.getElementById('cpRecycleThumbnailsToggle'); if(rcTog)rcTog.classList.remove('on');
         const richTog=document.getElementById('cpRichMsgToggle'); if(richTog)richTog.classList.remove('on');
         const richSec=document.getElementById('cpRichSection'); if(richSec)richSec.classList.add('hidden');
+        const richTpl=document.getElementById('cpRichTemplate'); if(richTpl)richTpl.value='';
         document.getElementById('cpFormTitle').textContent='Buat Content Baru';
         hideMsg('cpFormMsg');
         cpRenderScheduleList();
@@ -5321,6 +5339,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const richOn = Boolean(plan.use_rich_message);
         document.getElementById('cpRichMsgToggle').classList.toggle('on',richOn);
         document.getElementById('cpRichSection').classList.toggle('hidden',!richOn);
+        document.getElementById('cpRichTemplate').value=plan.rich_message_template||'';
         cpState.buttons = (plan.buttons||[]).map(b=>({text:b.text||'',url:b.url||'',style:b.style||'success'}));
         document.getElementById('cpFormTitle').textContent='Edit Plan';
         hideMsg('cpFormMsg');
@@ -5360,6 +5379,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const footer=(document.getElementById('cpFooterText')?.value||'');
         const recycleThumbnails=document.getElementById('cpRecycleThumbnailsToggle')?.classList.contains('on')??false;
         const useRichMessage=document.getElementById('cpRichMsgToggle')?.classList.contains('on')??false;
+        const richMessageTemplate=(document.getElementById('cpRichTemplate')?.value||'');
         const buttons=(cpState.buttons||[]).filter(b=>b.text&&b.url);
         const enabled=document.getElementById('cpEnabledToggle')?.classList.contains('on')??true;
         const chain=cpState.chainBotIds.filter(Boolean);
@@ -5383,7 +5403,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         hideMsg('cpFormMsg');
 
         try{
-          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,schedules:schedules,caption_template:caption,footer_text:footer,recycle_thumbnails:recycleThumbnails,use_rich_message:useRichMessage,buttons:buttons,enabled};
+          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,schedules:schedules,caption_template:caption,footer_text:footer,recycle_thumbnails:recycleThumbnails,use_rich_message:useRichMessage,rich_message_template:richMessageTemplate,buttons:buttons,enabled};
           if(cpState.editingPlanId){
             await api(`/api/content-plans/${cpState.editingPlanId}`,{method:'PUT',body:JSON.stringify(body)});
             showMsg('cpFormMsg','Plan berhasil diperbarui.','ok');
