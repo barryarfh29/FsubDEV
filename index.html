@@ -5151,10 +5151,11 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         if(!list)return;
         if(!cpState.schedules) cpState.schedules=[{hour:8,minute:0,batch:1}];
         list.innerHTML=cpState.schedules.map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)">
+          <span class="muted small" style="min-width:28px">Jam</span>
           <input type="number" min="0" max="23" step="1" value="${s.hour??8}" style="width:54px;text-align:center" onchange="cpState.schedules[${i}].hour=parseInt(this.value)||0;cpUpdateScheduleLabel()" placeholder="HH" />
-          <span class="muted">:</span>
+          <span class="muted small">Menit</span>
           <input type="number" min="0" max="59" step="1" value="${s.minute??0}" style="width:54px;text-align:center" onchange="cpState.schedules[${i}].minute=parseInt(this.value)||0;cpUpdateScheduleLabel()" placeholder="MM" />
-          <span class="muted small" style="margin:0 4px">batch</span>
+          <span class="muted small">Batch</span>
           <input type="number" min="1" max="500" step="1" value="${s.batch??1}" style="width:60px;text-align:center" onchange="cpState.schedules[${i}].batch=parseInt(this.value)||1" placeholder="1" />
           <span style="cursor:pointer;font-size:14px;margin-left:auto;opacity:.6" onclick="cpRemoveSchedule(${i})" title="Hapus jadwal">❌</span>
         </div>`).join('');
