@@ -5476,7 +5476,11 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.getElementById('cpRichMsgToggle').classList.toggle('on',richOn);
         document.getElementById('cpRichSection').classList.toggle('hidden',!richOn);
         document.getElementById('cpRichTemplate').value=plan.rich_message_template||'';
+        // Init Quill if rich message is ON (section now visible)
+        if(richOn) cpInitQuill();
         if(window._cpQuill) window._cpQuill.root.innerHTML=plan.rich_message_template||'';
+        var fb=document.getElementById('cpRichEditorFallback');
+        if(fb) fb.innerHTML=plan.rich_message_template||'';
         cpState.buttons = (plan.buttons||[]).map(b=>({text:b.text||'',url:b.url||'',style:b.style||'success'}));
         document.getElementById('cpFormTitle').textContent='Edit Plan';
         hideMsg('cpFormMsg');
