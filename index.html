@@ -1665,22 +1665,7 @@
             <div class="bot-search">
               <input id="botSearchMain" type="search" placeholder="Cari bot... contoh: username atau nama bot" autocomplete="off" />
             </div>
-            <div class="bot-folder-tabs" id="botFolderTabsWrap">
-              <div class="bot-folder-tabs-inner" id="botFolderTabs">
-                <span class="bot-folder-tab active" data-group="" onclick="selectBotFolder('')">Semua</span>
-                <span class="bot-folder-add" onclick="openCreateFolderModal()" title="Buat Folder Baru">+</span>
-              </div>
-            </div>
-            <div class="bot-folder-group-bar" id="botFolderGroupBar">
-              <span class="folder-name-display" id="botFolderNameDisplay"></span>
-              <div class="folder-actions">
-                <button class="btn-ghost" onclick="if(_activeGroupId) openTokoSettingsModal(_activeGroupId)">⚙️ Setting</button>
-                <button class="btn-ghost" onclick="applyFolderSettings()">🔄 Apply</button>
-                <button class="btn-ghost" onclick="openMoveBotModal()">📥 Pindahkan Bot</button>
-                <button onclick="openFolderAddBotModal()">+ Bot Baru</button>
-              </div>
-            </div>
-            <div id="botEmptyMain" class="bot-empty"><div style="font-size:32px;opacity:.3;margin-bottom:8px">📦</div>Belum ada bot di folder ini.</div>
+            <div id="botEmptyMain" class="bot-empty"><div style="font-size:32px;opacity:.3;margin-bottom:8px">📦</div>Belum ada bot di toko ini.</div>
             <div id="botList" class="bot-list"></div>
           </div>
 
@@ -2803,16 +2788,11 @@ Contoh:
       const box = $("botList");
       const empty = $("botEmptyMain");
       const query = $("botSearchMain") ? $("botSearchMain").value : "";
-      let bots;
-      if(state._folderBots){
-        bots = state._folderBots.filter(bot => botMatches(bot, query));
-      } else {
-        bots = state.bots.filter(bot => botMatches(bot, query));
-      }
+      const bots = state.bots.filter(bot => botMatches(bot, query));
 
-      if(!state.bots.length && !state._folderBots){
-        box.innerHTML = `<p class="muted small">Belum ada bot.</p>`;
-        if(empty) empty.classList.remove("show");
+      if(!state.bots.length){
+        box.innerHTML = ``;
+        if(empty) empty.classList.add("show");
         return;
       }
 
@@ -2825,7 +2805,7 @@ Contoh:
         const name = botDisplayName(bot);
         const maintenancePill = bot.maintenance_mode ? `<span class="pill warn">MAINTENANCE</span>` : "";
         const labelBadge = bot.label ? `<span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:760;background:${botLabelColor(bot.label)};color:#fff;margin-top:3px">${esc(bot.label)}</span>` : "";
-        const moveBtn = (!state._folderBots && _botGroups.length) ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted);font-size:11px;cursor:pointer;flex:0 0 auto" title="Pindahkan ke Toko" onclick="event.stopPropagation();openQuickMoveModal('${esc(bot.id)}','${esc(name)}')">📥</span>` : "";
+        const moveBtn = "";
         return `<div class="bot-card ${active}" onclick="selectBot('${esc(bot.id)}')">
           <div style="flex:1;min-width:0">
             <div class="bot-name">${esc(name)}</div>
@@ -3856,7 +3836,6 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const data = await api('/api/bot-groups');
         _botGroups = data.groups || [];
       }catch(e){ _botGroups = []; }
-      renderFolderTabs();
     }
 
     function renderFolderTabs(){
