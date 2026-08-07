@@ -3836,6 +3836,12 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const data = await api('/api/bot-groups');
         _botGroups = data.groups || [];
       }catch(e){ _botGroups = []; }
+      // Auto-select first toko if none active
+      if(!getActiveGroupId() && _botGroups.length){
+        localStorage.setItem('active_group_id', _botGroups[0].id);
+        applyGroupTheme(_botGroups[0].id);
+        updateGroupSwitcherLabel();
+      }
     }
 
     function renderFolderTabs(){
@@ -4263,7 +4269,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       const dd = $('groupSwitcherDropdown');
       if(!dd) return;
       const activeId = getActiveGroupId();
-      let html = `<div class="gs-item ${activeId===''?'active':''}" onclick="switchGroup('')"><span class="gs-dot" style="background:#ff7a00"></span>Semua Bot<span class="gs-count">${state._allBots?state._allBots.length:(state.bots?state.bots.length:0)}</span></div>`;
+      let html = '';
       _botGroups.forEach(g=>{
         const color = getGroupTheme(g.id);
         html += `<div class="gs-item ${activeId===g.id?'active':''}" onclick="switchGroup('${esc(g.id)}')"><span class="gs-dot" style="background:${color}"></span>${esc(g.name)}<span class="gs-count">${g.bot_count??0}</span></div>`;
