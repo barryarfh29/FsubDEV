@@ -5353,9 +5353,12 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         cpRenderDistribChannels();
       }
 
+      var _dcQuills=[];
+
       function cpRenderDistribChannels(){
         const list=document.getElementById('cpDistribChannelsList');
         if(!list)return;
+        _dcQuills=[];
         if(!cpState.distribChannels||!cpState.distribChannels.length) cpState.distribChannels=[{chat_id:'',rich_message_template:'',buttons:[]}];
         list.innerHTML=cpState.distribChannels.map((ch,i)=>{
           const btns=(ch.buttons||[]).map((b,bi)=>`<div style="display:flex;align-items:center;gap:5px;margin-top:4px">
@@ -5375,12 +5378,22 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
               ${cpState.distribChannels.length>1?`<span style="cursor:pointer;font-size:13px;opacity:.6" onclick="cpRemoveDistribChannel(${i})" title="Hapus channel">❌</span>`:''}
             </div>
             <label style="margin:0 0 4px;font-size:11px">Rich Message Template</label>
-            <textarea data-dc-tpl="${i}" style="min-height:80px;font-family:monospace;font-size:11.5px;line-height:1.4;margin-bottom:6px" placeholder="<b>{title}</b>&#10;{link}&#10;{footer}">${esc(ch.rich_message_template||'')}</textarea>
+            <div class="rich-editor-wrap" style="margin-bottom:8px"><div id="cpDcEditor_${i}"></div></div>
             <label style="margin:0 0 4px;font-size:11px">Tombol URL</label>
             ${btns}
             <button type="button" class="btn-secondary" style="margin-top:6px;font-size:10.5px;padding:4px 9px" onclick="cpAddDistribBtn(${i})">+ Tombol</button>
           </div>`;
         }).join('');
+        // Init Quill for each channel
+        if(typeof Quill!=='undefined'){
+          cpState.distribChannels.forEach(function(ch,i){
+            var el=document.getElementById('cpDcEditor_'+i);
+            if(!el)return;
+            var q=new Quill(el,{theme:'snow',placeholder:'Template untuk channel ini...',modules:{toolbar:[['bold','italic','strike'],[{'header':[1,2,3,false]}],['blockquote','code-block'],['link'],[{'list':'ordered'},{'list':'bullet'}],['clean']]}});
+            q.root.innerHTML=ch.rich_message_template||'';
+            _dcQuills.push(q);
+          });
+        }
       }
 
       function cpAddDistribBtn(chIdx){
@@ -5397,14 +5410,14 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       }
 
       function cpCollectDistribChannels(){
-        // Read latest values from DOM
         const cards=document.querySelectorAll('#cpDistribChannelsList > div');
         const result=[];
         cards.forEach((card,i)=>{
           const idInput=card.querySelector('[data-dc-id="'+i+'"]');
-          const tplInput=card.querySelector('[data-dc-tpl="'+i+'"]');
           const chatId=(idInput?.value||'').trim();
-          const tpl=(tplInput?.value||'');
+          // Get rich template from Quill or fallback
+          let tpl='';
+          if(_dcQuills[i]) tpl=_dcQuills[i].root.innerHTML||'';
           const buttons=[];
           card.querySelectorAll('[data-dc="'+i+'"][data-field="text"]').forEach((el)=>{
             const bi=el.dataset.bi;
