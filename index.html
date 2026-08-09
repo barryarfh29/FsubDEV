@@ -2320,9 +2320,11 @@ Contoh:
                 <div class="muted small" style="margin-top:3px">Bot terdalam harus sudah ada di channel/group ini.</div>
               </div>
               <div class="half">
-                <label for="cpDistribChannel">📤 Channel Tujuan <span class="muted" style="font-weight:400">(tempat link dikirim)</span></label>
-                <input id="cpDistribChannel" type="text" placeholder="@channelpublik atau -100789012" />
-                <div class="muted small" style="margin-top:3px">Bot terluar wajib menjadi admin di channel ini.</div>
+                <label>📤 Channel Tujuan <span class="muted" style="font-weight:400">(tempat link dikirim)</span></label>
+                <input id="cpDistribChannel" type="hidden" />
+                <div id="cpDistribChannelsList" style="display:flex;flex-direction:column;gap:10px"></div>
+                <button type="button" class="btn-secondary" style="margin-top:8px;font-size:11.5px;padding:6px 12px" onclick="cpAddDistribChannel()">+ Tambah Channel Tujuan</button>
+                <div class="muted small" style="margin-top:4px">Bot terluar wajib menjadi admin di setiap channel tujuan.</div>
               </div>
             </div>
 
@@ -5171,6 +5173,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         chainBotIds: [],
         schedules: [{hour:8,minute:0,batch:1}],
         buttons: [],
+        distribChannels: [{chat_id:'',rich_message_template:'',buttons:[]}],
         currentHistoryPlanId: null
       };
 
@@ -5336,6 +5339,94 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.cpAddButton=cpAddButton;
       window.cpRemoveButton=cpRemoveButton;
 
+      // --- Multi-Channel Distribution ---
+      function cpAddDistribChannel(data){
+        if(!cpState.distribChannels) cpState.distribChannels=[];
+        cpState.distribChannels.push(data||{chat_id:'',rich_message_template:'',buttons:[]});
+        cpRenderDistribChannels();
+      }
+
+      function cpRemoveDistribChannel(i){
+        if(!cpState.distribChannels) return;
+        cpState.distribChannels.splice(i,1);
+        if(!cpState.distribChannels.length) cpState.distribChannels.push({chat_id:'',rich_message_template:'',buttons:[]});
+        cpRenderDistribChannels();
+      }
+
+      function cpRenderDistribChannels(){
+        const list=document.getElementById('cpDistribChannelsList');
+        if(!list)return;
+        if(!cpState.distribChannels||!cpState.distribChannels.length) cpState.distribChannels=[{chat_id:'',rich_message_template:'',buttons:[]}];
+        list.innerHTML=cpState.distribChannels.map((ch,i)=>{
+          const btns=(ch.buttons||[]).map((b,bi)=>`<div style="display:flex;align-items:center;gap:5px;margin-top:4px">
+            <input type="text" value="${esc(b.text||'')}" placeholder="Label" style="flex:1;min-width:60px;padding:6px 8px;font-size:11.5px" data-dc="${i}" data-bi="${bi}" data-field="text" />
+            <input type="text" value="${esc(b.url||'')}" placeholder="https://..." style="flex:1;min-width:80px;padding:6px 8px;font-size:11.5px" data-dc="${i}" data-bi="${bi}" data-field="url" />
+            <select style="width:70px;padding:5px 3px;font-size:11px" data-dc="${i}" data-bi="${bi}" data-field="style">
+              <option value="success" ${b.style==='success'?'selected':''}>Hijau</option>
+              <option value="primary" ${b.style==='primary'?'selected':''}>Biru</option>
+              <option value="danger" ${b.style==='danger'?'selected':''}>Merah</option>
+            </select>
+            <span style="cursor:pointer;font-size:12px;opacity:.6" onclick="cpRemoveDistribBtn(${i},${bi})">❌</span>
+          </div>`).join('');
+          return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(13,22,35,.4)">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <span class="muted small" style="font-weight:700">Ch ${i+1}</span>
+              <input type="text" value="${esc(ch.chat_id||'')}" placeholder="@channel atau -100xxx" style="flex:1;padding:7px 10px;font-size:12px" data-dc-id="${i}" onchange="cpState.distribChannels[${i}].chat_id=this.value" />
+              ${cpState.distribChannels.length>1?`<span style="cursor:pointer;font-size:13px;opacity:.6" onclick="cpRemoveDistribChannel(${i})" title="Hapus channel">❌</span>`:''}
+            </div>
+            <label style="margin:0 0 4px;font-size:11px">Rich Message Template</label>
+            <textarea data-dc-tpl="${i}" style="min-height:80px;font-family:monospace;font-size:11.5px;line-height:1.4;margin-bottom:6px" placeholder="<b>{title}</b>&#10;{link}&#10;{footer}">${esc(ch.rich_message_template||'')}</textarea>
+            <label style="margin:0 0 4px;font-size:11px">Tombol URL</label>
+            ${btns}
+            <button type="button" class="btn-secondary" style="margin-top:6px;font-size:10.5px;padding:4px 9px" onclick="cpAddDistribBtn(${i})">+ Tombol</button>
+          </div>`;
+        }).join('');
+      }
+
+      function cpAddDistribBtn(chIdx){
+        if(!cpState.distribChannels[chIdx]) return;
+        if(!cpState.distribChannels[chIdx].buttons) cpState.distribChannels[chIdx].buttons=[];
+        cpState.distribChannels[chIdx].buttons.push({text:'',url:'',style:'success'});
+        cpRenderDistribChannels();
+      }
+
+      function cpRemoveDistribBtn(chIdx,btnIdx){
+        if(!cpState.distribChannels[chIdx]?.buttons) return;
+        cpState.distribChannels[chIdx].buttons.splice(btnIdx,1);
+        cpRenderDistribChannels();
+      }
+
+      function cpCollectDistribChannels(){
+        // Read latest values from DOM
+        const cards=document.querySelectorAll('#cpDistribChannelsList > div');
+        const result=[];
+        cards.forEach((card,i)=>{
+          const idInput=card.querySelector('[data-dc-id="'+i+'"]');
+          const tplInput=card.querySelector('[data-dc-tpl="'+i+'"]');
+          const chatId=(idInput?.value||'').trim();
+          const tpl=(tplInput?.value||'');
+          const buttons=[];
+          card.querySelectorAll('[data-dc="'+i+'"][data-field="text"]').forEach((el)=>{
+            const bi=el.dataset.bi;
+            const row=card.querySelectorAll('[data-dc="'+i+'"][data-bi="'+bi+'"]');
+            let text='',url='',style='success';
+            row.forEach(r=>{
+              if(r.dataset.field==='text') text=r.value.trim();
+              if(r.dataset.field==='url') url=r.value.trim();
+              if(r.dataset.field==='style') style=r.value;
+            });
+            if(text&&url) buttons.push({text,url,style});
+          });
+          if(chatId) result.push({chat_id:chatId,rich_message_template:tpl,buttons});
+        });
+        return result;
+      }
+
+      window.cpAddDistribChannel=cpAddDistribChannel;
+      window.cpRemoveDistribChannel=cpRemoveDistribChannel;
+      window.cpAddDistribBtn=cpAddDistribBtn;
+      window.cpRemoveDistribBtn=cpRemoveDistribBtn;
+
       function cpUseDefaultRichTemplate(){
         const html=`<h2>{title}</h2><p>📥 Download sekarang:</p><p><b>{link}</b></p><hr><blockquote>{footer}</blockquote><p><i>📅 {date} • {bot_name}</i></p>`;
         if(window._cpQuill){
@@ -5437,7 +5528,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         cpState.chainBotIds=[''];
         cpState.schedules=[{hour:8,minute:0,batch:1}];
         cpState.buttons=[];
-        const ids=['cpName','cpSourceChannel','cpDistribChannel','cpCaptionTemplate','cpFooterText'];
+        cpState.distribChannels=[{chat_id:'',rich_message_template:'',buttons:[]}];
+        const ids=['cpName','cpSourceChannel','cpCaptionTemplate','cpFooterText'];
         ids.forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
         const tog=document.getElementById('cpEnabledToggle'); if(tog)tog.classList.add('on');
         const rcTog=document.getElementById('cpRecycleThumbnailsToggle'); if(rcTog)rcTog.classList.remove('on');
@@ -5449,6 +5541,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         hideMsg('cpFormMsg');
         cpRenderScheduleList();
         cpRenderButtons();
+        cpRenderDistribChannels();
         renderChainForm();
       }
 
@@ -5467,6 +5560,13 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         document.getElementById('cpSourceChannel').value=src?.input||(src?.username?`@${src.username}`:src?.chat_id?String(src.chat_id):'');
         const dist=plan.distribution_channel;
         document.getElementById('cpDistribChannel').value=dist?.input||(dist?.username?`@${dist.username}`:dist?.chat_id?String(dist.chat_id):'');
+        // Load multi-channel distribution
+        if(plan.distribution_channels && plan.distribution_channels.length){
+          cpState.distribChannels=plan.distribution_channels.map(c=>({chat_id:c.chat_id||c.input||'',rich_message_template:c.rich_message_template||'',buttons:(c.buttons||[]).map(b=>({text:b.text||'',url:b.url||'',style:b.style||'success'}))}));
+        } else {
+          const singleDist=dist?.input||(dist?.username?`@${dist.username}`:dist?.chat_id?String(dist.chat_id):'');
+          cpState.distribChannels=[{chat_id:singleDist,rich_message_template:plan.rich_message_template||'',buttons:(plan.buttons||[]).map(b=>({text:b.text||'',url:b.url||'',style:b.style||'success'}))}];
+        }
         document.getElementById('cpCaptionTemplate').value=plan.caption_template||'';
         document.getElementById('cpFooterText').value=plan.footer_text||'';
         document.getElementById('cpRecycleThumbnailsToggle').classList.toggle('on',Boolean(plan.recycle_thumbnails));
@@ -5486,6 +5586,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         hideMsg('cpFormMsg');
         cpRenderScheduleList();
         cpRenderButtons();
+        cpRenderDistribChannels();
         renderChainForm();
       }
 
@@ -5510,7 +5611,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       async function cpSavePlan(){
         const name=(document.getElementById('cpName')?.value||'').trim();
         const src=(document.getElementById('cpSourceChannel')?.value||'').trim();
-        const dist=(document.getElementById('cpDistribChannel')?.value||'').trim();
+        const distribChannels=cpCollectDistribChannels();
+        const dist=distribChannels.length?distribChannels[0].chat_id:'';
         const schedules=cpState.schedules||[{hour:8,minute:0,batch:1}];
         // Backward compat: first schedule as fallback fields
         const hour=schedules[0]?.hour??8;
@@ -5554,7 +5656,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         hideMsg('cpFormMsg');
 
         try{
-          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,schedules:schedules,caption_template:caption,footer_text:footer,recycle_thumbnails:recycleThumbnails,use_rich_message:useRichMessage,rich_message_template:richMessageTemplate,buttons:buttons,enabled};
+          const body={name,bot_chain:chain,source_channel:src,distribution_channel:dist,distribution_channels:distribChannels,batch_limit:batch,schedule_hour:hour,schedule_minute:minute,schedules:schedules,caption_template:caption,footer_text:footer,recycle_thumbnails:recycleThumbnails,use_rich_message:useRichMessage,rich_message_template:richMessageTemplate,buttons:buttons,enabled};
           if(cpState.editingPlanId){
             await api(`/api/content-plans/${cpState.editingPlanId}`,{method:'PUT',body:JSON.stringify(body)});
             showMsg('cpFormMsg','Plan berhasil diperbarui.','ok');
