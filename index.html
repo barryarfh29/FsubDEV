@@ -5384,8 +5384,9 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             <button type="button" class="btn-secondary" style="margin-top:6px;font-size:10.5px;padding:4px 9px" onclick="cpAddDistribBtn(${i})">+ Tombol</button>
           </div>`;
         }).join('');
-        // Init Quill for each channel
-        if(typeof Quill!=='undefined'){
+        // Init Quill for each channel (slight delay to ensure DOM is rendered)
+        setTimeout(function(){
+          if(typeof Quill==='undefined')return;
           cpState.distribChannels.forEach(function(ch,i){
             var el=document.getElementById('cpDcEditor_'+i);
             if(!el)return;
@@ -5393,7 +5394,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
             q.root.innerHTML=ch.rich_message_template||'';
             _dcQuills.push(q);
           });
-        }
+        },50);
       }
 
       function cpAddDistribBtn(chIdx){
@@ -5806,7 +5807,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.loadContentPlans=loadContentPlans;
       window.cpTogglePlan=cpTogglePlan;
       window.cpTriggerPlan=cpTriggerPlan;
-      window.cpEditPlan=function(planId){ const plan=cpState.plans.find(p=>p.id===planId); if(!plan)return; fillForm(plan); showForm(); if(window.loadThumbnails) window.loadThumbnails(planId); document.querySelectorAll('.cpFormTab').forEach(b=>b.classList.remove('active')); document.querySelector('.cpFormTab[data-cptab="config"]')?.classList.add('active'); document.getElementById('cpTabConfig')?.classList.remove('hidden'); document.getElementById('cpTabThumbpool')?.classList.add('hidden'); };
+      window.cpEditPlan=function(planId){ const plan=cpState.plans.find(p=>p.id===planId); if(!plan)return; showForm(); fillForm(plan); if(window.loadThumbnails) window.loadThumbnails(planId); document.querySelectorAll('.cpFormTab').forEach(b=>b.classList.remove('active')); document.querySelector('.cpFormTab[data-cptab="config"]')?.classList.add('active'); document.getElementById('cpTabConfig')?.classList.remove('hidden'); document.getElementById('cpTabThumbpool')?.classList.add('hidden'); };
       window.cpDeletePlan=cpDeletePlan;
       window.cpShowHistory=cpShowHistory;
       window.cpChainBotChange=function(i,val){ cpState.chainBotIds[i]=val; renderChainForm(); };
