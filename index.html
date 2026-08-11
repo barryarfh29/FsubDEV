@@ -1671,6 +1671,7 @@
         <button class="nav-btn" data-page="setting" type="button"><span class="nav-icon"></span> Setting</button>
         <button class="nav-btn" data-page="assistant" type="button"><span class="nav-icon"></span> Assistant</button>
         <button class="nav-btn" data-page="contentplan" type="button"><span class="nav-icon"></span> Buat Content</button>
+        <button class="nav-btn" data-page="autoclear" type="button"><span class="nav-icon"></span> Auto Clear</button>
       </nav>
 
     </aside>
@@ -2502,6 +2503,68 @@ Contoh:
         </div>
       </section>
       <!-- ===== END PAGE CONTENT PLAN ===== -->
+
+      <!-- ===== PAGE AUTO CLEAR ===== -->
+      <section class="page" id="page-autoclear">
+        <div class="grid">
+          <div class="card">
+            <h2>⚙️ Konfigurasi Auto Clear</h2>
+            <p>Otomatis hapus postingan gambling/casino di channel yang ditentukan.</p>
+
+            <div class="toggle-row" style="margin-top:0;margin-bottom:12px">
+              <div>
+                <strong>Aktifkan Auto Clear</strong>
+                <p>Postingan yang mengandung keyword akan otomatis terhapus sesuai jadwal.</p>
+              </div>
+              <div id="acEnabledToggle" class="toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+
+            <label>Channel IDs (satu per baris)</label>
+            <textarea id="acChannelIds" style="min-height:70px" placeholder="-1001234567890&#10;-1009876543210"></textarea>
+            <div class="muted small" style="margin-top:3px">Format: angka negatif -100xxx. Bot harus admin dengan izin "Delete Messages".</div>
+
+            <label style="margin-top:12px">Keywords (pisahkan koma)</label>
+            <textarea id="acKeywords" style="min-height:50px" placeholder="casino, mega888, 918kiss, pragmatic, slot, cuci, deposit"></textarea>
+            <div class="muted small" style="margin-top:3px">Case-insensitive. Backend juga punya regex patterns bawaan untuk variasi gambling.</div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:flex-end">
+              <div>
+                <label style="margin:0 0 5px">Jam Hapus (WIB)</label>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input id="acHour" type="number" min="0" max="23" step="1" value="0" style="width:60px;text-align:center" />
+                  <span class="muted">:</span>
+                  <input id="acMinute" type="number" min="0" max="59" step="1" value="0" style="width:60px;text-align:center" />
+                </div>
+              </div>
+              <button id="acSaveBtn" type="button" onclick="acSaveConfig()">💾 Simpan Konfigurasi</button>
+            </div>
+            <div id="acConfigMsg" class="notice hidden" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <div>
+                <h2>📋 Monitor Hari Ini</h2>
+                <p style="margin:0">Postingan yang terdeteksi dan akan dihapus.</p>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input id="acDate" type="date" style="width:140px;padding:6px 8px;font-size:12px;border-radius:8px" onchange="acLoadTracked()" />
+                <button class="btn-secondary" style="padding:6px 10px;font-size:11px" onclick="acLoadTracked()">🔄</button>
+                <button class="btn-red" style="padding:6px 10px;font-size:11px" onclick="acTriggerNow()">🗑 Hapus Sekarang</button>
+              </div>
+            </div>
+            <div id="acTrackedBadge" class="muted small" style="margin-bottom:8px"></div>
+            <div id="acTrackedList" style="max-height:400px;overflow-y:auto"><span class="muted small">Klik Refresh untuk muat data.</span></div>
+            <div id="acTriggerMsg" class="notice hidden" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <h2>ℹ️ Cara Kerja</h2>
+            <p style="line-height:1.7">Bot akan otomatis mendeteksi postingan yang mengandung keyword gambling di channel yang kamu tentukan. Postingan yang terdeteksi akan dihapus setiap hari pada jam yang diset.<br><br>Bot harus menjadi <b>admin di channel</b> tersebut dengan izin <b>"Delete Messages"</b>.<br><br>Selain keyword exact match, backend juga punya regex patterns bawaan untuk variasi gambling (MEGA 888, 918 KISS, Modal: RM, CUCI: RM, Daily Bonus, dll) — jadi user tidak perlu masukkan semua variasi.</p>
+          </div>
+        </div>
+      </section>
+      <!-- ===== END PAGE AUTO CLEAR ===== -->
 
     </main>
   </div>
@@ -5020,7 +5083,8 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       backup:["Backup","Download backup MongoDB dengan aman."],
       setting:["Setting","Default owner dan pengaturan global panel."],
       assistant:["Assistant","Barter Checker Assistant — userbot Telegram untuk cek barter otomatis."],
-      contentplan:["Buat Content","Sistem Bot Chain — Kelola dan jalankan distribusi konten otomatis."]
+      contentplan:["Buat Content","Sistem Bot Chain — Kelola dan jalankan distribusi konten otomatis."],
+      autoclear:["Auto Clear","Otomatis hapus postingan gambling/casino di channel Telegram."]
     };
 
     function initNav(){
@@ -5058,6 +5122,10 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           }
           if(page === "contentplan"){
             loadContentPlans();
+          }
+          if(page === "autoclear"){
+            acLoadConfig();
+            acLoadTracked();
           }
           render();
         });
@@ -6270,6 +6338,67 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window._initThumbnailPool=initThumbnailPool;
     })();
     // ===== END THUMBNAIL POOL MODULE =====
+
+    // ===== AUTO CLEAR MODULE =====
+    async function acLoadConfig(){
+      try{
+        const data=await api('/api/auto-clear/config');
+        const c=data.config||{};
+        document.getElementById('acEnabledToggle')?.classList.toggle('on',Boolean(c.enabled));
+        document.getElementById('acChannelIds').value=(c.channel_ids||[]).join('\n');
+        document.getElementById('acKeywords').value=(c.keywords||[]).join(', ');
+        document.getElementById('acHour').value=c.clear_hour??0;
+        document.getElementById('acMinute').value=c.clear_minute??0;
+      }catch(e){}
+    }
+
+    async function acSaveConfig(){
+      const enabled=document.getElementById('acEnabledToggle')?.classList.contains('on')??false;
+      const channelIds=(document.getElementById('acChannelIds')?.value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+      const keywords=(document.getElementById('acKeywords')?.value||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const clearHour=parseInt(document.getElementById('acHour')?.value??'0',10);
+      const clearMinute=parseInt(document.getElementById('acMinute')?.value??'0',10);
+      try{
+        const data=await api('/api/auto-clear/config',{method:'POST',body:JSON.stringify({enabled,channel_ids:channelIds,keywords,clear_hour:clearHour,clear_minute:clearMinute})});
+        showMsg('acConfigMsg',data.message||'Konfigurasi disimpan.','ok');
+      }catch(e){showMsg('acConfigMsg',e.message,'error');}
+    }
+
+    async function acLoadTracked(){
+      const box=document.getElementById('acTrackedList');
+      const badge=document.getElementById('acTrackedBadge');
+      const dateInput=document.getElementById('acDate');
+      const date=dateInput?.value||'';
+      const qs=date?'?date='+date:'';
+      if(box) box.innerHTML='<span class="muted small">Memuat...</span>';
+      try{
+        const data=await api('/api/auto-clear/tracked'+qs);
+        const items=data.items||[];
+        if(badge) badge.textContent=`${data.total||items.length} postingan terdeteksi (${data.date||'hari ini'})`;
+        if(!items.length){box.innerHTML='<span class="muted small">Tidak ada postingan terdeteksi.</span>';return;}
+        box.innerHTML=items.map(it=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02);margin-bottom:4px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:11.5px;color:var(--muted)">Chat: <code>${esc(String(it.chat_id))}</code> · Msg: <code>${it.message_id}</code></div>
+            <div style="font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((it.matched_text||'').slice(0,120))}</div>
+          </div>
+          <span class="pill ${it.deleted?'run':'warn'}" style="flex:0 0 auto">${it.deleted?'Deleted':'Tracked'}</span>
+        </div>`).join('');
+      }catch(e){if(box) box.innerHTML=`<span class="muted small">${esc(e.message)}</span>`;}
+    }
+
+    async function acTriggerNow(){
+      if(!confirm('Hapus semua postingan yang terdeteksi hari ini sekarang?'))return;
+      try{
+        const data=await api('/api/auto-clear/trigger',{method:'POST'});
+        showMsg('acTriggerMsg',`Selesai — Dihapus: ${data.deleted||0}, Gagal: ${data.failed||0}`,'ok');
+        acLoadTracked();
+      }catch(e){showMsg('acTriggerMsg',e.message,'error');}
+    }
+
+    window.acSaveConfig=acSaveConfig;
+    window.acLoadTracked=acLoadTracked;
+    window.acTriggerNow=acTriggerNow;
+    // ===== END AUTO CLEAR MODULE =====
 
     (async function init(){
       initNav();
