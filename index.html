@@ -2336,6 +2336,14 @@ Contoh:
               <p class="muted small" style="margin:0 0 10px">Konten dari channel tujuan di-copy ke mirror dengan caption berbeda. Foto sama, caption beda.</p>
               <div id="cpMirrorChannelsList" style="display:flex;flex-direction:column;gap:10px"></div>
               <button type="button" class="btn-secondary" style="margin-top:8px;font-size:11.5px;padding:6px 12px" onclick="cpAddMirrorChannel()">+ Tambah Mirror Channel</button>
+
+              <!-- Registered Mirrors via /mirror command -->
+              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+                <label style="margin:0 0 4px;font-size:12px">📡 Mirror Channels Terdaftar <span class="muted" style="font-weight:400">(via /mirror)</span></label>
+                <p class="muted small" style="margin:0 0 8px">Kirim <code>/mirror</code> di channel manapun yang bot sudah admin → channel otomatis terdaftar di sini.</p>
+                <div id="cpRegisteredMirrorsList" style="margin-bottom:6px"><span class="muted small">Memuat...</span></div>
+                <button type="button" class="btn-secondary" style="font-size:10.5px;padding:5px 10px" onclick="cpLoadRegisteredMirrors()">🔄 Refresh List</button>
+              </div>
             </div>
 
             <div class="setup-divider"></div>
@@ -5590,6 +5598,40 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
       window.cpAddMirrorBtn=cpAddMirrorBtn;
       window.cpRemoveMirrorBtn=cpRemoveMirrorBtn;
 
+      // --- Registered Mirrors (via /mirror command) ---
+      async function cpLoadRegisteredMirrors(){
+        const box=document.getElementById('cpRegisteredMirrorsList');
+        if(!box)return;
+        const gid=getActiveGroupId();
+        if(!gid){box.innerHTML='<span class="muted small">Pilih toko dulu.</span>';return;}
+        box.innerHTML='<span class="muted small">Memuat...</span>';
+        try{
+          const data=await api(`/api/bot-groups/${gid}/mirrors`);
+          const mirrors=data.mirrors||[];
+          if(!mirrors.length){box.innerHTML='<span class="muted small">Belum ada channel terdaftar. Kirim /mirror di channel bot.</span>';return;}
+          box.innerHTML=mirrors.map(m=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02);margin-bottom:4px">
+            <span style="font-size:12.5px">📢</span>
+            <span style="flex:1;font-size:12px;font-weight:700">${esc(m.title||'Channel')}</span>
+            <code style="font-size:10.5px">${esc(String(m.chat_id||''))}</code>
+            <span style="cursor:pointer;font-size:12px;opacity:.6" onclick="cpDeleteRegisteredMirror('${esc(m.id)}')">❌</span>
+          </div>`).join('');
+        }catch(e){
+          box.innerHTML=`<span class="muted small">${esc(e.message)}</span>`;
+        }
+      }
+
+      async function cpDeleteRegisteredMirror(mirrorId){
+        const gid=getActiveGroupId();
+        if(!gid||!mirrorId)return;
+        try{
+          await api(`/api/bot-groups/${gid}/mirrors/${mirrorId}`,{method:'DELETE'});
+          cpLoadRegisteredMirrors();
+        }catch(e){alert(e.message);}
+      }
+
+      window.cpLoadRegisteredMirrors=cpLoadRegisteredMirrors;
+      window.cpDeleteRegisteredMirror=cpDeleteRegisteredMirror;
+
       function cpUseDefaultRichTemplate(){
         const html=`<h2>{title}</h2><p>📥 Download sekarang:</p><p><b>{link}</b></p><hr><blockquote>{footer}</blockquote><p><i>📅 {date} • {bot_name}</i></p>`;
         if(window._cpQuill){
@@ -5707,6 +5749,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         cpRenderButtons();
         cpRenderDistribChannels();
         cpRenderMirrorChannels();
+        cpLoadRegisteredMirrors();
         renderChainForm();
       }
 
@@ -5759,6 +5802,7 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
           cpState.mirrorChannels=[];
         }
         cpRenderMirrorChannels();
+        cpLoadRegisteredMirrors();
         renderChainForm();
       }
 
