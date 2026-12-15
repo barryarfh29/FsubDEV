@@ -5897,7 +5897,18 @@ Field: ${(data.updated_fields || []).join(", ")}`, "ok");
         const src=(document.getElementById('cpSourceChannel')?.value||'').trim();
         const distribChannels=cpCollectDistribChannels();
         const dist=distribChannels.length?distribChannels[0].chat_id:'';
-        const schedules=cpState.schedules||[{hour:8,minute:0,batch:1}];
+        const schedules=(()=>{
+          const rows=document.querySelectorAll('#cpScheduleList > div');
+          if(!rows.length) return cpState.schedules||[{hour:8,minute:0,batch:1}];
+          return Array.from(rows).map(row=>{
+            const inputs=row.querySelectorAll('input[type="number"]');
+            return {
+              hour:parseInt(inputs[0]?.value)||0,
+              minute:parseInt(inputs[1]?.value)||0,
+              batch:parseInt(inputs[2]?.value)||1
+            };
+          });
+        })();
         // Backward compat: first schedule as fallback fields
         const hour=schedules[0]?.hour??8;
         const minute=schedules[0]?.minute??0;
